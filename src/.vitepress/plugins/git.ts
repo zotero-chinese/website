@@ -2,6 +2,7 @@ import type { PageData } from 'vitepress'
 import type { ContributorInfo } from '../data/contributors.ts'
 // 本提交已把 changelogOmitted 简化为 number，GitChangelogOmitted 类型不再需要
 import type { GitCommit, GitContributor, GitPageData } from '../data/git-types.ts'
+import type { Translator } from '../data/translatorsLittle.data.ts'
 import { execFileSync } from 'node:child_process'
 import { globSync } from 'node:fs'
 import { contributorInfos } from '../data/contributors.ts'
@@ -23,6 +24,11 @@ const STYLES_SOURCE: GitSource = {
   dir: 'src/styles/detail',
   repoUrl: 'https://github.com/zotero-chinese/styles',
 }
+
+/**
+ * 转换器历史不读本地仓库，只借用仓库地址拼接 issue 链接。
+ */
+const TRANSLATORS_REPO_URL = 'https://github.com/l0o0/translators_CN'
 
 /** wiki 页面在 srcDir 下的路径前缀 */
 const WIKI_PAGE_PREFIX = 'wiki/'
@@ -457,10 +463,60 @@ function resolveStyleContributors(style: StyleMetadata): GitContributor[] {
   return [...merged.values()]
 }
 
+/** 拆出 `header.creator` 里的署名，末项常是 `and contributors` */
+function parseCreators(creator: string | undefined): string[] {
+  return (creator ?? '')
+    .split(',')
+    .map((part) => part.replace(/<[^>]*>/g, '').trim())
+    .filter((name) => name && !/^(and\s+)?contributors$|^with$/i.test(name))
+}
+
+/** 把转换器署名映射为页面上的贡献者 */
+function resolveTranslatorContributor(name: string): GitContributor {
+  const info = findContributorInfo(name, undefined, undefined)
+  const github = info?.github
+
+  return {
+    name: info?.name || name,
+    avatar: info?.avatar || (github ? `https://github.com/${github}.png` : undefined),
+    url: info?.links?.[0] || (github ? `https://github.com/${github}` : undefined),
+  }
+}
+
+/** 转换器详情页的 Git 信息，全部取自 `dashboard.json`，历史没有 hash */
+function resolveTranslatorGit(translator: Translator): GitPageData | undefined {
+  const trends = translator.trends ?? []
+  const names = [...parseCreators(translator.header.creator), ...trends.map(({ author }) => author)]
+
+  // 先署名后提交人，去重避免同一人占两行
+  const contributors = new Map<string, GitContributor>()
+  for (const name of names) {
+    const contributor = resolveTranslatorContributor(name)
+    const key = normalizeName(contributor.name)
+    if (!contributors.has(key)) contributors.set(key, contributor)
+  }
+
+  const changelog = [...trends]
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    .map(({ author, date, message }) => ({
+      time: Date.parse(date),
+      message: formatMessage(message, TRANSLATORS_REPO_URL),
+      author: resolveTranslatorContributor(author),
+    }))
+
+  if (!contributors.size && !changelog.length) return undefined
+
+  const git: GitPageData = {}
+  if (contributors.size) git.contributors = [...contributors.values()]
+  if (changelog.length) git.changelog = changelog
+  return git
+}
+
 /**
  * 把 Git 信息写入页面数据，供客户端 `useData().page.git` 直接读取。
  *
- * 只在两类页面生效：wiki 子模块的文档页，以及带 `styleData` 的 CSL 样式详情页。
+ * 只在三类页面生效：wiki 子模块的文档页、带 `styleData` 的 CSL 样式详情页，
+ * 以及带 `params.translator` 的转换器详情页。
  */
 export function attachGitInfo(page: PageData): void {
   const style = page.frontmatter?.styleData as StyleMetadata | undefined
@@ -472,10 +528,22 @@ export function attachGitInfo(page: PageData): void {
     return
   }
 
-  if (!page.filePath?.startsWith(WIKI_PAGE_PREFIX)) return
+  if (page.filePath?.startsWith(WIKI_PAGE_PREFIX)) {
+    const commits = getWikiHistory().get(page.filePath.slice(WIKI_PAGE_PREFIX.length))
+    if (!commits?.length) return
 
-  const commits = getWikiHistory().get(page.filePath.slice(WIKI_PAGE_PREFIX.length))
-  if (!commits?.length) return
+    page.git = resolvePageGit(commits)
+    return
+  }
 
-  page.git = resolvePageGit(commits)
+  // 转换器详情页：trends 已转成 page.git，原字段不必再下发
+  const translator = page.params?.translator as Translator | undefined
+  if (!translator?.header) return
+
+  const git = resolveTranslatorGit(translator)
+  if (!git) return
+
+  page.git = git
+  const { trends: _omitted, ...rest } = translator
+  page.params = { ...page.params, translator: rest }
 }
