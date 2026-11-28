@@ -8,6 +8,7 @@ import type {
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { attachGitInfo } from '../plugins/git.ts'
+import { getStyleFieldLabels } from '../data/styleFields.ts'
 import { getDefaultTitle, getTextSummary } from '../utils/markdown.ts'
 
 const siteUrl = 'https://zotero-chinese.com'
@@ -35,7 +36,7 @@ interface StyleFrontmatter {
   title?: string
   dir?: string
   style_class?: string
-  field?: string
+  field: string[]
   summary?: string
   publisher?: string
   contributor?: { name: string }[]
@@ -110,7 +111,8 @@ function cslPageMeta(pageData: PageData): { title?: string; description?: string
   const bits: string[] = []
   // 把样式属性（引注格式、学科）写入描述，覆盖「GB/T 7714」「参考文献格式」等长尾搜索
   if (style.style_class) bits.push(`引注格式：${style.style_class}`)
-  if (style.field) bits.push(`学科：${style.field}`)
+  const fieldLabels = getStyleFieldLabels(style.field)
+  if (fieldLabels.length !== 0) bits.push(`学科：${fieldLabels.join('、')}`)
   if (style.publisher) bits.push(`出版机构：${style.publisher}`)
   const contributors = [...(style.author ?? []), ...(style.contributor ?? [])]
     .map((v) => v.name)
