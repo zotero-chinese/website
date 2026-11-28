@@ -37,7 +37,7 @@ async function loadPreview() {
   -->
   <el-popover trigger="hover" width="90%" @show="loadPreview">
     <template #reference>
-      <a :href="`/styles/${props.style.dir}`">{{ props.style.title }}</a>
+      <a :href="`/styles/${props.style.dir}/`">{{ props.style.title }}</a>
     </template>
     <ClientOnly>
       <div v-if="preview" class="csl-preview">

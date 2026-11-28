@@ -2,6 +2,8 @@
 import { useData } from 'vitepress'
 import { computed } from 'vue'
 
+import { getStyleFieldLabel } from '@data/styleFields'
+
 const { page } = useData()
 
 // 样式数据由 MarkdownTransform 在构建时注入 frontmatter（`styleData`），
@@ -53,6 +55,13 @@ const styleFormatMap: { [key: string]: string } = {
 const styleFormat = computed(() => {
   return styleFormatMap[style.value?.citation_format || ''] || style.value?.citation_format
 })
+
+const fields = computed(() =>
+  (style.value?.field ?? []).map((value) => ({
+    value,
+    label: getStyleFieldLabel(value),
+  })),
+)
 </script>
 
 <template>
@@ -96,6 +105,16 @@ const styleFormat = computed(() => {
 
       <el-descriptions-item label="格式">
         {{ styleClass }}, {{ styleFormat }}
+      </el-descriptions-item>
+
+      <el-descriptions-item label="学科">
+        <template v-if="fields.length !== 0">
+          <template v-for="(item, index) in fields" :key="item.value">
+            <span v-if="index !== 0">、</span>
+            <a :href="`/styles/#field=${encodeURIComponent(item.value)}`">{{ item.label }}</a>
+          </template>
+        </template>
+        <template v-else>未分类</template>
       </el-descriptions-item>
 
       <el-descriptions-item label="标签">

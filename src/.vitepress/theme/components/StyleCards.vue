@@ -2,6 +2,7 @@
 import type { Ref } from 'vue'
 
 import { data as styles } from '@data/styles.data'
+import { getStyleFieldOptions } from '@data/styleFields'
 
 import MarketSearch from '@theme/components/MarketSearch.vue'
 import MarketTagsFilter from '@theme/components/MarketTagsFilter.vue'
@@ -21,15 +22,7 @@ const allTags = [...new Set(styles.flatMap((style) => style.tags ?? []))]
     }
   })
 
-const allFields = [...new Set(styles.flatMap((style) => style.field))]
-  .filter((v) => !!v)
-  .sort((a, b) => a.localeCompare(b, 'zh'))
-  .map((v) => {
-    return {
-      label: v,
-      value: v,
-    }
-  })
+const allFields = getStyleFieldOptions(styles.flatMap((style) => style.field))
 
 const query = useUrlSearchParams('hash-params', { removeFalsyValues: true })
 const format = toRef(query, 'format', '') as Ref<string>
