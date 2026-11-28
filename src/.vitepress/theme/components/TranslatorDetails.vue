@@ -171,18 +171,4 @@ const translatorTypes = useTranslatorType(translator.value?.header.translatorTyp
 
     <template v-else> 多个条目 </template>
   </details>
-
-  <h2>变更历史</h2>
-  <div class="no-list">
-    <el-timeline>
-      <el-timeline-item
-        v-for="(trend, index) in translator?.trends"
-        :key="index"
-        :timestamp="trend.date"
-      >
-        {{ trend.message }}, by
-        <a :href="`https://github.com/${trend.author}`">{{ trend.author }}</a>
-      </el-timeline-item>
-    </el-timeline>
-  </div>
 </template>

@@ -31,11 +31,12 @@ const latest = computed(() => {
 const rows = computed(() =>
   props.commits.map((commit) => ({
     ...commit,
-    shortHash: commit.hash.slice(0, HASH_LETTERS),
+    // 转换器页的历史来自 trends，没有 hash
+    shortHash: commit.hash?.slice(0, HASH_LETTERS),
     date: dateFormatter.format(commit.time),
     iso: new Date(commit.time).toISOString(),
     // 末尾那条是最早的提交，与上面几条不属于连续区间
-    isInitial: commit.hash === props.initialHash,
+    isInitial: commit.hash !== undefined && commit.hash === props.initialHash,
   })),
 )
 
@@ -71,24 +72,26 @@ const omittedText = computed(() => {
 
     <div class="git-changelog-body">
       <div id="git-changelog-list" class="git-changelog-list">
-        <template v-for="commit in rows" :key="commit.hash">
+        <template v-for="(commit, index) in rows" :key="commit.hash ?? index">
           <template v-if="commit.isInitial && omittedText">
             <span class="git-changelog-commit-icon git-changelog-omitted-icon" />
             <p class="git-changelog-omitted">{{ omittedText }}</p>
           </template>
           <span class="git-changelog-commit-icon" />
           <div class="git-changelog-item">
-            <a
-              v-if="commit.commitUrl"
-              :href="commit.commitUrl"
-              class="git-changelog-hash"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <code>{{ commit.shortHash }}</code>
-            </a>
-            <code v-else class="git-changelog-hash">{{ commit.shortHash }}</code>
-            <span class="git-changelog-divider">-</span>
+            <template v-if="commit.shortHash">
+              <a
+                v-if="commit.commitUrl"
+                :href="commit.commitUrl"
+                class="git-changelog-hash"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <code>{{ commit.shortHash }}</code>
+              </a>
+              <code v-else class="git-changelog-hash">{{ commit.shortHash }}</code>
+              <span class="git-changelog-divider">-</span>
+            </template>
             <span class="git-changelog-message" v-html="commit.message" />
             <GitContributors
               :contributors="[commit.author, ...(commit.coAuthors ?? [])]"

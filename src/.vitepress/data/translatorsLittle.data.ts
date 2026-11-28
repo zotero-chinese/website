@@ -58,7 +58,8 @@ export interface Translator {
   header: TranslatorHeader
   testCases: Array<testCase>
   zhLabel: string
-  trends: Array<{
+  /** 上游 CI 用 `git log -n 3` 生成，构建期会转成 `page.git` 并从页面数据中移除 */
+  trends?: Array<{
     author: string
     date: string
     message: string

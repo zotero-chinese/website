@@ -10,7 +10,8 @@ export interface GitContributor {
 
 /** 一条提交记录 */
 export interface GitCommit {
-  hash: string
+  /** 转换器页的历史来自 `trends`，没有 hash */
+  hash?: string
   /** Unix 时间戳（毫秒） */
   time: number
   /** 已转义的提交信息，其中的 issue 编号已替换为链接 */
