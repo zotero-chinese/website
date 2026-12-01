@@ -113,7 +113,7 @@ jobs:
       # 状态文件丢失只会退化为全量推送（安全但浪费配额），不会推错页面。
       # restore-keys 让滚动缓存能接上前一天的记录。
       - name: Restore SEO State
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: .seo-push-state.json
           key: seo-push-state-${{ github.run_id }}
@@ -135,7 +135,7 @@ jobs:
       # 只保存成功推送后的状态：脚本失败时不会把未成功的 URL 记成已推送
       - name: Save SEO State
         if: success()
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: .seo-push-state.json
           key: seo-push-state-${{ github.run_id }}
