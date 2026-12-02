@@ -5,13 +5,19 @@ import type {
   TransformPageContext,
   UserConfig,
 } from 'vitepress'
+import type { PluginFullInfo } from '../data/pluginData.ts'
+import type { Translator } from '../data/translatorsLittle.data.ts'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { attachGitInfo } from '../plugins/git.ts'
+import { getTransformedPlugins } from '../data/pluginData.ts'
 import { getStyleFieldLabels } from '../data/styleFields.ts'
+import { attachGitInfo } from '../plugins/git.ts'
+import { useItemType } from '../theme/composables/localize.ts'
 import { getDefaultTitle, getTextSummary } from '../utils/markdown.ts'
+import { getSupportedZoteroVersions } from '../utils/plugin.ts'
 
 const siteUrl = 'https://zotero-chinese.com'
+const ogCoverUrl = `${siteUrl}/og-cover.png`
 
 /**
  * 站点名称，用于拼接页面标题
@@ -133,6 +139,69 @@ function cslPageMeta(pageData: PageData): { title?: string; description?: string
   }
 }
 
+let duplicatePluginNamesZh: Set<string> | null = null
+let duplicatePluginNamesEn: Set<string> | null = null
+
+function ensureDuplicatePluginNames() {
+  if (duplicatePluginNamesZh && duplicatePluginNamesEn) return
+  const plugins = getTransformedPlugins()
+  const zhCounts = new Map<string, number>()
+  const enCounts = new Map<string, number>()
+  for (const p of plugins) {
+    const zhName = p.nameZh && p.nameZh !== p.name ? `${p.nameZh}（${p.name}）` : p.name
+    zhCounts.set(zhName, (zhCounts.get(zhName) ?? 0) + 1)
+    enCounts.set(p.name, (enCounts.get(p.name) ?? 0) + 1)
+  }
+  duplicatePluginNamesZh = new Set([...zhCounts.entries()].filter(([, c]) => c > 1).map(([k]) => k))
+  duplicatePluginNamesEn = new Set([...enCounts.entries()].filter(([, c]) => c > 1).map(([k]) => k))
+}
+
+/**
+ * 为插件独立详情页（`/plugins/[owner]/[repo]` 与 `/en/plugins/[owner]/[repo]`）生成标题与描述
+ */
+function pluginPageMeta(pageData: PageData): { title?: string; description?: string } | undefined {
+  const plugin = pageData.params?.plugin as PluginFullInfo | undefined
+  if (!plugin) return undefined
+
+  ensureDuplicatePluginNames()
+  const isEn = pageData.relativePath.startsWith('en/')
+  const versions = getSupportedZoteroVersions(plugin.releases).join('/')
+
+  if (isEn) {
+    const disambiguated = duplicatePluginNamesEn!.has(plugin.name)
+      ? `${plugin.name} (${plugin.author.name})`
+      : plugin.name
+    const description =
+      `${plugin.name} by ${plugin.author.name} (${plugin.stars} GitHub stars)${versions ? `, supports Zotero ${versions}` : ''}. ${plugin.description} Download XPI packages and mirrors on Zotero Chinese Community.`
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 165)
+    return {
+      title: `${disambiguated} - Zotero Plugin Download`,
+      description,
+    }
+  }
+
+  const baseName =
+    plugin.nameZh && plugin.nameZh !== plugin.name
+      ? `${plugin.nameZh}（${plugin.name}）`
+      : plugin.name
+  const displayName = duplicatePluginNamesZh!.has(baseName)
+    ? `${baseName}（${plugin.author.name}）`
+    : baseName
+  const summary = plugin.summaryZh || plugin.description
+  const description =
+    `${displayName}（作者：${plugin.author.name}，GitHub ★${plugin.stars}${versions ? `，适配 Zotero ${versions}` : ''}）：${summary}。提供中文社区高速镜像与多渠道下载。`
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, MAX_DESCRIPTION_LENGTH)
+
+  return {
+    title: `${displayName} - Zotero 插件下载与介绍`,
+    description,
+  }
+}
+
 /**
  * 为转换器详情页生成标题与描述
  *
@@ -144,35 +213,40 @@ function translatorPageMeta(
 ): { title?: string; description?: string } | undefined {
   if (!pageData.filePath.includes('[translatorID]')) return undefined
 
-  // 转换器元数据位于 `params.translator.header` 下
-  const translator = pageData.params?.translator as
-    | {
-        header?: { label?: string; creator?: string; target?: string; translatorType?: number }
-        testCases?: { type?: string; items?: unknown }[]
-      }
-    | undefined
+  // 转换器元数据位于 `params.translator` 下
+  const translator = pageData.params?.translator as Translator | undefined
   const header = translator?.header
-  if (!header?.label) return undefined
+  if (!header?.label && !translator?.zhLabel) return undefined
 
-  const name = header.label
-  const targets = (header.target ?? '')
-    .split(/,\s*/)
-    .map((v) => v.trim())
-    .filter(Boolean)
-    // 正则形式的匹配规则对用户无意义，改写成可读提示
-    .map((v) => v.replace(/^\^?https\?:\/\//, '').replace(/\(.*$/, ''))
+  const zhLabel = translator?.zhLabel?.trim()
+  const enLabel = header?.label?.trim()
+  const name =
+    zhLabel && enLabel && zhLabel !== enLabel
+      ? `${zhLabel}（${enLabel}）`
+      : zhLabel || enLabel || '转换器'
+
+  const itemTypeSet = new Set<string>()
+  for (const tc of translator?.testCases ?? []) {
+    if (tc.items !== 'multiple') {
+      for (const item of tc.items) {
+        const label = useItemType(item.itemType)
+        if (label) itemTypeSet.add(label)
+      }
+    }
+  }
+  const itemTypesText = [...itemTypeSet].slice(0, 4).join('、')
+  const creator = (header?.creator ?? '').replace(/<[^>]*>/g, '').trim()
 
   const description = [
-    `「${name}」是 Zotero 中文社区维护的中文网页转换器，可在 Zotero 中一键抓取该网站上的文献条目信息。`,
-    targets.length ? `适用网站：${targets.slice(0, 3).join('、')}。` : '',
-    header.creator ? `维护者：${header.creator}。` : '',
+    `「${name}」是 Zotero 中文社区维护的中文网页转换器，支持一键抓取${itemTypesText ? `${itemTypesText}等` : '该网站'}文献条目信息至 Zotero。`,
+    creator ? `维护者：${creator}。` : '',
   ]
     .filter(Boolean)
     .join(' ')
     .slice(0, MAX_DESCRIPTION_LENGTH)
 
   return {
-    title: `${name} 网页转换器`,
+    title: `${name} - Zotero 中文转换器`,
     description,
   }
 }
@@ -227,11 +301,12 @@ export const transformPageData: UserConfig['transformPageData'] = (
     return
   }
 
+  const plugin = pluginPageMeta(pageData)
   const csl = cslPageMeta(pageData)
   const translator = translatorPageMeta(pageData)
   const content = contentPageMeta(pageData)
 
-  const title = csl?.title ?? translator?.title
+  const title = plugin?.title ?? csl?.title ?? translator?.title
   if (title) pageData.title = title
 
   // wiki 页面的标题补上「Zotero」上下文，提升与「zotero xxx」类查询的匹配度
@@ -250,6 +325,7 @@ export const transformPageData: UserConfig['transformPageData'] = (
   const landing = landingPageDescription(pageData)
   const description =
     (pageData.frontmatter.description as string | undefined) ||
+    plugin?.description ||
     csl?.description ||
     translator?.description ||
     content?.description ||
@@ -328,9 +404,39 @@ function landingPageDescription(pageData: PageData): string | undefined {
 function isIndexable(filePath: string): boolean {
   if (!filePath) return false // 虚拟页面（如 404）
   if (filePath === '404.md') return false
-  if (/^(AGENTS|README|code_of_conduct|contributors?)\.md$/i.test(filePath)) return false
+  if (/(^|\/)(AGENTS|README|readme|code_of_conduct|contributors?)\.md$/i.test(filePath))
+    return false
   if (/\.vitepress\//.test(filePath)) return false
   return true
+}
+
+/**
+ * 仅对确实同时存在中英文版本的路径生成 hreflang，避免对中文独占页面输出 404 的 `/en/...` alternate 链接。
+ */
+export function getBilingualHreflang(routePath: string): HeadConfig[] {
+  const bilingualStaticPaths = new Set(['/', '/plugins/', '/styles/', '/translators/'])
+  let zhPath: string | null = null
+  let enPath: string | null = null
+
+  if (routePath === '/en/' || routePath.startsWith('/en/')) {
+    const stripped = routePath.replace(/^\/en(?=\/|$)/, '') || '/'
+    if (bilingualStaticPaths.has(stripped) || /^\/plugins\/[^/]+\/[^/]+$/.test(stripped)) {
+      zhPath = stripped
+      enPath = routePath
+    }
+  } else if (bilingualStaticPaths.has(routePath) || /^\/plugins\/[^/]+\/[^/]+$/.test(routePath)) {
+    zhPath = routePath
+    enPath = routePath === '/' ? '/en/' : `/en${routePath}`
+  }
+
+  if (!zhPath || !enPath) return []
+  const zhUrl = new URL(zhPath, siteUrl).href
+  const enUrl = new URL(enPath, siteUrl).href
+  return [
+    ['link', { rel: 'alternate', hreflang: 'zh-CN', href: zhUrl }],
+    ['link', { rel: 'alternate', hreflang: 'en-US', href: enUrl }],
+    ['link', { rel: 'alternate', hreflang: 'x-default', href: zhUrl }],
+  ]
 }
 
 /**
@@ -338,7 +444,7 @@ function isIndexable(filePath: string): boolean {
  *
  * 结果始终以 `/` 开头；目录形式页面保留尾部斜杠。
  */
-function resolveRoutePath(page: string): string {
+export function resolveRoutePath(page: string): string {
   const isIndex = /(^|\/)index\.md$/.test(page)
   // 去掉 `index.md` 与 `.md` 后缀，并归一化斜杠；先去掉首尾斜杠再统一拼接，
   // 否则 `plugins/index.md` 会得到 `plugins/` 而被再次追加斜杠，产生 `//`。
@@ -370,7 +476,10 @@ export const transformHead: UserConfig['transformHead'] = async (ctx: TransformC
   //   `index.md`        -> `/`
   //   `plugins/index.md`-> `/plugins/`（输出为 plugins/index.html）
   //   `about.md`        -> `/about`（cleanUrls）
-  const canonical = `${siteUrl}${resolveRoutePath(page)}`
+  const routePath = resolveRoutePath(page)
+  const canonical = new URL(routePath, siteUrl).href
+  const isEn = siteData.lang === 'en-US' || routePath === '/en/' || routePath.startsWith('/en/')
+  const isArticle = /^(wiki|blog)\//.test(pageData.filePath)
 
   const head: HeadConfig[] = []
 
@@ -378,20 +487,37 @@ export const transformHead: UserConfig['transformHead'] = async (ctx: TransformC
     head.push(['link', { rel: 'canonical', href: canonical }])
   }
 
+  const plugin = pageData.params?.plugin as PluginFullInfo | undefined
+  if (plugin) {
+    const pluginKeywords = [
+      plugin.name,
+      plugin.nameZh,
+      plugin.repo,
+      plugin.author.name,
+      ...(plugin.keywords ?? []),
+      isEn ? 'Zotero Plugin' : 'Zotero 插件',
+      isEn ? 'Zotero Plugin Download' : 'Zotero 插件下载',
+    ].filter(Boolean)
+    head.push(['meta', { name: 'keywords', content: [...new Set(pluginKeywords)].join(', ') }])
+  }
+
+  head.push(['meta', { property: 'og:type', content: isArticle ? 'article' : 'website' }])
   head.push(['meta', { property: 'og:url', content: canonical }])
-  head.push(['meta', { property: 'og:image', content: `${siteUrl}/logo.png` }])
-  head.push(['meta', { property: 'og:site_name', content: siteName }])
-  head.push(['meta', { property: 'og:title', content: title }])
-  head.push(['meta', { property: 'og:description', content: description }])
+  head.push(['meta', { property: 'og:image', content: ogCoverUrl }])
+  head.push(['meta', { property: 'og:image:width', content: '1200' }])
+  head.push(['meta', { property: 'og:image:height', content: '630' }])
   head.push([
     'meta',
-    { property: 'og:locale', content: siteData.lang === 'en-US' ? 'en_US' : 'zh_CN' },
+    { property: 'og:site_name', content: isEn ? 'Zotero Chinese Community' : siteName },
   ])
-  // 摘要与图片：百度、必应、Twitter/X 等平台的通用卡片
-  head.push(['meta', { name: 'twitter:card', content: 'summary' }])
+  head.push(['meta', { property: 'og:title', content: title }])
+  head.push(['meta', { property: 'og:description', content: description }])
+  head.push(['meta', { property: 'og:locale', content: isEn ? 'en_US' : 'zh_CN' }])
+  // 摘要与图片：百度、必应、Twitter/X 等平台的通用大卡片
+  head.push(['meta', { name: 'twitter:card', content: 'summary_large_image' }])
   head.push(['meta', { name: 'twitter:title', content: title }])
   head.push(['meta', { name: 'twitter:description', content: description }])
-  head.push(['meta', { name: 'twitter:image', content: `${siteUrl}/logo.png` }])
+  head.push(['meta', { name: 'twitter:image', content: ogCoverUrl }])
 
   // 站点验证：值由构建环境提供（GitHub Actions 中来自 `${{ vars.* }}`）。
   // 三者互相独立，任一缺失都不应影响其余 head 标签的输出。
@@ -408,27 +534,18 @@ export const transformHead: UserConfig['transformHead'] = async (ctx: TransformC
     head.push(['meta', { name: 'msvalidate.01', content: bingVerification }])
   }
 
-  // 中英文页面互相声明，帮助搜索引擎识别语言版本而非重复内容。
-  // 注意 `en/` 前缀只对确实存在的英文页面生效。
-  const routePath = resolveRoutePath(page)
-  const isEn = page.startsWith('en/')
-  const counterpart = isEn ? routePath.replace(/^\/en(?=\/|$)/, '') || '/' : `/en${routePath}`
-  head.push([
-    'link',
-    {
-      rel: 'alternate',
-      hreflang: isEn ? 'zh-CN' : 'en',
-      href: `${siteUrl}${counterpart}`,
-    },
-  ])
-  head.push(['link', { rel: 'alternate', hreflang: 'x-default', href: canonical }])
+  // 仅对同时存在中英文版本的页面输出 hreflang，避免指向 404 的 `/en/...` 链接
+  head.push(...getBilingualHreflang(routePath))
 
-  head.push(...buildStructuredData({ canonical, title, description, pageData, siteData }))
+  head.push(
+    ...buildStructuredData({ canonical, routePath, title, description, pageData, siteData }),
+  )
 
   return head
 
   interface StructuredDataInput {
     canonical: string
+    routePath: string
     title: string
     description: string
     pageData: PageData
@@ -438,13 +555,14 @@ export const transformHead: UserConfig['transformHead'] = async (ctx: TransformC
   /**
    * 生成 JSON-LD 结构化数据
    *
-   * 首页输出 WebSite + Organization（带 SearchAction，便于搜索引擎识别站内搜索），
-   * 内容页输出 TechArticle / Article + BreadcrumbList。
+   * 首页输出 WebSite + Organization（带 SearchAction），
+   * 插件详情页输出 SoftwareApplication，博客输出 BlogPosting，
+   * 其余内容页输出 TechArticle / WebPage + BreadcrumbList。
    */
   function buildStructuredData(input: StructuredDataInput): HeadConfig[] {
-    const { canonical, title, description, pageData, siteData } = input
-    // 首页：文件路径为 `index.md`
-    const isHome = pageData.filePath === 'index.md'
+    const { canonical, routePath, title, description, pageData, siteData } = input
+    // 首页：中英文首页文件路径为 `index.md` / `en/index.md`
+    const isHome = pageData.filePath === 'index.md' || pageData.filePath === 'en/index.md'
 
     const organization = {
       '@type': 'Organization',
@@ -461,8 +579,8 @@ export const transformHead: UserConfig['transformHead'] = async (ctx: TransformC
       graph.push({
         '@type': 'WebSite',
         '@id': `${siteUrl}/#website`,
-        url: siteUrl,
-        name: siteName,
+        url: canonical,
+        name: isEn ? 'Zotero Chinese Community' : siteName,
         description,
         inLanguage: siteData.lang,
         publisher: { '@id': `${siteUrl}/#organization` },
@@ -479,42 +597,110 @@ export const transformHead: UserConfig['transformHead'] = async (ctx: TransformC
     } else if (isIndexable(pageData.filePath)) {
       graph.push(organization)
 
-      const isArticle = /^(wiki|blog)\//.test(pageData.filePath)
+      const pagePlugin = pageData.params?.plugin as PluginFullInfo | undefined
+      const isBlogPost = routePath.startsWith('/blog/posts/')
+      const isWikiArticle = pageData.filePath.startsWith('wiki/')
       const lastUpdated = pageData.lastUpdated
-      graph.push({
-        '@type': isArticle ? 'TechArticle' : 'WebPage',
-        '@id': `${canonical}#page`,
-        url: canonical,
-        name: title,
-        description,
-        inLanguage: siteData.lang,
-        isPartOf: { '@id': `${siteUrl}/#website` },
-        ...(isArticle
-          ? {
-              headline: title,
-              ...(lastUpdated
-                ? {
-                    dateModified: new Date(lastUpdated).toISOString(),
-                  }
-                : {}),
-            }
-          : {}),
-      })
 
-      // 面包屑：用 URL 分段构造，帮助搜索引擎理解站点层级
-      const segments = canonical.replace(siteUrl, '').split('/').filter(Boolean)
+      if (pagePlugin) {
+        const latest = pagePlugin.releases[0]
+        graph.push({
+          '@type': 'SoftwareApplication',
+          '@id': `${canonical}#software`,
+          name: isEn ? pagePlugin.name : pagePlugin.nameZh || pagePlugin.name,
+          alternateName:
+            pagePlugin.nameZh && pagePlugin.nameZh !== pagePlugin.name
+              ? pagePlugin.name
+              : undefined,
+          description,
+          url: canonical,
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'Windows, macOS, Linux',
+          softwareVersion: latest?.xpiVersion,
+          dateModified: latest?.releaseDate,
+          inLanguage: siteData.lang,
+          author: {
+            '@type': 'Person',
+            name: pagePlugin.author.name,
+            url: pagePlugin.author.url || undefined,
+          },
+          codeRepository: `https://github.com/${pagePlugin.repo}`,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: isEn ? 'USD' : 'CNY',
+          },
+          publisher: { '@id': `${siteUrl}/#organization` },
+        })
+      } else {
+        graph.push({
+          '@type': isBlogPost ? 'BlogPosting' : isWikiArticle ? 'TechArticle' : 'WebPage',
+          '@id': `${canonical}#page`,
+          url: canonical,
+          name: title,
+          description,
+          inLanguage: siteData.lang,
+          isPartOf: { '@id': `${siteUrl}/#website` },
+          ...(isBlogPost || isWikiArticle
+            ? {
+                headline: title,
+                image: ogCoverUrl,
+                ...(lastUpdated
+                  ? {
+                      dateModified: new Date(lastUpdated).toISOString(),
+                    }
+                  : {}),
+              }
+            : {}),
+        })
+      }
+
+      // 面包屑：用 URL 分段构造，跳过不存在落地页的虚拟中间目录（如插件 owner、posts、faqs）
+      const segments = routePath.split('/').filter(Boolean)
       if (segments.length > 0) {
-        const itemListElement = [{ '@type': 'ListItem', position: 1, name: '首页', item: siteUrl }]
-        let acc = ''
-        segments.forEach((segment, index) => {
-          acc += `/${segment}`
+        const startIdx = isEn && segments[0] === 'en' ? 1 : 0
+        const itemListElement: Array<{
+          '@type': string
+          position: number
+          name: string
+          item: string
+        }> = [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: isEn ? 'Home' : '首页',
+            item: isEn ? `${siteUrl}/en/` : `${siteUrl}/`,
+          },
+        ]
+        if (pagePlugin) {
           itemListElement.push({
             '@type': 'ListItem',
-            position: index + 2,
-            name: index === segments.length - 1 ? title : decodeURIComponent(segment),
-            item: `${siteUrl}${acc}`,
+            position: 2,
+            name: isEn ? 'Plugin Marketplace' : '插件商店',
+            item: isEn ? `${siteUrl}/en/plugins/` : `${siteUrl}/plugins/`,
           })
-        })
+          itemListElement.push({
+            '@type': 'ListItem',
+            position: 3,
+            name: title,
+            item: canonical,
+          })
+        } else {
+          const skipVirtualSegments = new Set(['posts', 'faqs', 'misc', 'development'])
+          let acc = isEn ? '/en' : ''
+          for (let i = startIdx; i < segments.length; i++) {
+            const segment = segments[i]
+            const isLast = i === segments.length - 1
+            acc += `/${segment}`
+            if (!isLast && skipVirtualSegments.has(segment)) continue
+            itemListElement.push({
+              '@type': 'ListItem',
+              position: itemListElement.length + 1,
+              name: isLast ? title : decodeURIComponent(segment),
+              item: isLast ? canonical : new URL(`${acc}/`, siteUrl).href,
+            })
+          }
+        }
         graph.push({
           '@type': 'BreadcrumbList',
           '@id': `${canonical}#breadcrumb`,

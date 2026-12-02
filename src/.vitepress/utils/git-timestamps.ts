@@ -1,6 +1,8 @@
 import type { SiteConfig } from 'vitepress'
+import type { Translator } from '../data/translatorsLittle.data.ts'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { getTransformedPlugins } from '../data/pluginData.ts'
 
 /**
  * 参与时间戳统计的 git 仓库（相对站点源目录）
@@ -72,6 +74,54 @@ export async function collectGitTimestamps(
  *
  * @returns 实际写入的条目数
  */
+/**
+ * 为动态数据驱动的页面（插件详情页、转换器详情页及对应列表页）提取精确更新时间，
+ * 避免它们在 sitemap 中全部共享动态路由模板文件的 git 提交时间。
+ */
+function buildDynamicTimestamps(srcDir: string): Map<string, number> {
+  const map = new Map<string, number>()
+
+  const toMs = (raw?: string): number | undefined => {
+    if (!raw) return undefined
+    const ms = new Date(raw).getTime()
+    return Number.isNaN(ms) ? undefined : ms
+  }
+
+  let latestPluginMs = 0
+  for (const plugin of getTransformedPlugins()) {
+    const ms = toMs(plugin.releases[0]?.releaseDate)
+    if (!ms) continue
+    map.set(`plugins/${plugin.repo}`, ms)
+    map.set(`en/plugins/${plugin.repo}`, ms)
+    if (ms > latestPluginMs) latestPluginMs = ms
+  }
+  if (latestPluginMs) {
+    map.set('plugins/', latestPluginMs)
+    map.set('en/plugins/', latestPluginMs)
+  }
+
+  const dashPath = path.resolve(srcDir, '.vitepress/data/_data/dashboard.json')
+  if (existsSync(dashPath)) {
+    try {
+      const dash = JSON.parse(readFileSync(dashPath, 'utf8')) as Record<string, Translator>
+      let latestTransMs = 0
+      for (const translator of Object.values(dash)) {
+        const ms = toMs(translator.header?.lastUpdated)
+        const id = translator.header?.translatorID
+        if (!ms || !id) continue
+        map.set(`translators/${id}`, ms)
+        if (ms > latestTransMs) latestTransMs = ms
+      }
+      if (latestTransMs) {
+        map.set('translators/', latestTransMs)
+        map.set('en/translators/', latestTransMs)
+      }
+    } catch {}
+  }
+
+  return map
+}
+
 export async function applySitemapLastmod(
   config: SiteConfig,
   cacheAllGitTimestamps: CacheTimestamps,
@@ -99,13 +149,16 @@ export async function applySitemapLastmod(
     sourceByUrl.set(url, slash(path.resolve(config.srcDir, page)))
   }
 
-  const timestamps = await collectGitTimestamps(
-    config.srcDir,
-    [...sourceByUrl.values()],
-    cacheAllGitTimestamps,
-    getGitTimestamp,
-  )
-  if (!timestamps.size) return 0
+  const [timestamps, dynamicTimestamps] = [
+    await collectGitTimestamps(
+      config.srcDir,
+      [...sourceByUrl.values()],
+      cacheAllGitTimestamps,
+      getGitTimestamp,
+    ),
+    buildDynamicTimestamps(config.srcDir),
+  ]
+  if (!timestamps.size && !dynamicTimestamps.size) return 0
 
   let written = 0
   const patched = xml.replace(/<url>([\s\S]*?)<\/url>/g, (block, inner: string) => {
@@ -120,7 +173,7 @@ export async function applySitemapLastmod(
       return block
     }
     const source = sourceByUrl.get(url)
-    const ts = source && timestamps.get(source)
+    const ts = dynamicTimestamps.get(url) ?? (source && timestamps.get(source))
     if (!ts) return block
     written++
     // 按 sitemap 0.9 的 schema，lastmod 必须紧跟在 loc 之后、

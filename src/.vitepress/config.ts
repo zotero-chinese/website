@@ -16,24 +16,33 @@ export default defineConfig({
 
   srcExclude: [
     'wiki/index.md',
-    // '**/README.md',
+    '**/README.md',
+    '**/readme.md',
+    '**/AGENTS.md',
     '**/_template.md',
     '**/.vitepress/**',
+    'styles/detail/*.md',
+    'styles/detail/.github/**',
+    'styles/detail/.gitee/**',
+    'styles/detail/lib/**',
     'styles/detail/src/index.md',
+    'styles/detail/src/**/items.md',
+    'blog/blog-repo/index.md',
     // 与 `wiki/user-guide/index.md` 经 rewrites 后同为 `/user-guide/`，会产生重复页面
     'en/wiki/**',
   ],
   // outDir: 'dist',
 
-  rewrites: {
-    'wiki/:id+': ':id+',
-    'styles/detail/src/:id+': 'styles/:id+',
-    'blog/blog-repo/posts/:id+': 'blog/posts/:id+',
-
-    // 'en/:id+': '/:id+',
-    'en/wiki/:id+': ':id+',
-    // 'en/styles/detail/src/:id+': '/styles/:id+',
-    // 'en/blog/blog-repo/posts/:id+': '/blog/posts/:id+',
+  // 使用函数形式重写路由，同时兼容 vitepress-plugin-llms 保留目录斜杠
+  rewrites(id) {
+    if (id.startsWith('wiki/')) return id.slice('wiki/'.length)
+    if (id.startsWith('styles/detail/src/')) {
+      return `styles/${id.slice('styles/detail/src/'.length)}`
+    }
+    if (id.startsWith('blog/blog-repo/posts/')) {
+      return `blog/posts/${id.slice('blog/blog-repo/posts/'.length)}`
+    }
+    return id
   },
   cleanUrls: true,
 
@@ -51,14 +60,6 @@ export default defineConfig({
             name: 'keywords',
             content:
               'Zotero, Zotero中文, Zotero中文社区, Zotero教程, Zotero下载, Zotero插件, Zotero插件商店, Zotero参考文献格式, Zotero引用格式, CSL样式, GB/T 7714, 中文引用格式, Zotero Translator, 文献管理软件',
-          },
-        ],
-        ['meta', { property: 'og:title', content: 'Zotero 中文社区' }],
-        [
-          'meta',
-          {
-            property: 'og:description',
-            content: 'Zotero 中文使用手册、插件商店、CSL 样式、Translator 及开发者文档',
           },
         ],
       ],
@@ -86,15 +87,6 @@ export default defineConfig({
             name: 'keywords',
             content:
               'Zotero, Zotero Chinese, Zotero Chinese Community, Zotero Plugin, Zotero Plugin Store, Zotero Plugin Market, Zotero Plugin Marketplace, Zotero Chinese CSL Style, GB/T 7714',
-          },
-        ],
-        ['meta', { property: 'og:title', content: 'Zotero Chinese Community' }],
-        [
-          'meta',
-          {
-            property: 'og:description',
-            content:
-              'Zotero Chinese Community, Zotero Plugin Store, Zotero Plugin Market, Zotero Chinese CSL Style',
           },
         ],
       ],

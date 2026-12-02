@@ -44,13 +44,11 @@ declare module 'vue' {
     IEpDocument: typeof import('~icons/ep/document')['default']
     IEpDownload: typeof import('~icons/ep/download')['default']
     IEpFilter: typeof import('~icons/ep/filter')['default']
-    IEpInfoFilled: typeof import('~icons/ep/info-filled')['default']
     IEpLink: typeof import('~icons/ep/link')['default']
     IEpRefresh: typeof import('~icons/ep/refresh')['default']
     IEpSearch: typeof import('~icons/ep/search')['default']
     IEpSort: typeof import('~icons/ep/sort')['default']
     IEpStarFilled: typeof import('~icons/ep/star-filled')['default']
     IEpUser: typeof import('~icons/ep/user')['default']
-    IEpWarnTriangleFilled: typeof import('~icons/ep/warn-triangle-filled')['default']
   }
 }

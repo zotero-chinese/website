@@ -72,7 +72,20 @@ export default defineConfig({
     DataAssets(),
 
     llmstxt({
-      ignoreFiles: ['translators/**', 'styles/**', 'plugins/**'],
+      ignoreFiles: [
+        'translators/**',
+        'styles/**',
+        'plugins/**',
+        'en/plugins/**',
+        'en/styles/**',
+        'en/translators/**',
+        'en/wiki/**',
+        '**/AGENTS.md',
+        '**/README.md',
+        '**/readme.md',
+        'blog/blog-repo/index.md',
+        'public/**',
+      ],
     }),
 
     // 开发环境下提供 CSL 样式文件的访问

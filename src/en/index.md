@@ -23,38 +23,38 @@ hero:
 features:
   - icon: 📖
     title: Chinese User Guide
-    details: One-stop Zotero Chinese tutorials!
-    link: /en/user-guide/
+    details: One-stop Zotero Chinese tutorials! (in Chinese)
+    link: /user-guide/
   - icon: 🛒
     title: Plugin Marketplace
-    details: Collection of useful Zotero plugins with domestic mirror downloads.
+    details: Collection of 350+ useful Zotero plugins with fast mirror downloads.
     link: /en/plugins/
   - icon: 📝
     title: Chinese CSL Styles
-    details: CSL styles supporting bilingual layout.
+    details: 310+ CSL styles supporting GB/T 7714 and bilingual citation layout.
     link: /en/styles/
   - icon: ❓
     title: FAQ - Item Import
-    details: Having trouble importing items? Find solutions here!
-    link: /en/user-guide/faqs/update-translators/
+    details: Having trouble importing items? Find solutions here! (in Chinese)
+    link: /user-guide/faqs/update-translators
   - icon: ❔
     title: FAQ - Citations & Bibliography
-    details: Citation and bibliography formatting issues? Fix them!
-    link: /en/user-guide/faqs/word-addon/
+    details: Citation and bibliography formatting issues? Fix them! (in Chinese)
+    link: /user-guide/faqs/word-addon
   - icon: 🌐
     title: Chinese Website Translators
-    details: Zotero translators maintained for Chinese websites.
+    details: Zotero translators maintained for Chinese academic websites.
     link: /en/translators/
   - icon: 📦
     title: Translator Developer Guide
-    details: Zotero translators maintained for Chinese websites.
-    link: /en/translator-dev-guide/
+    details: Learn how to build and maintain Zotero translators. (in Chinese)
+    link: /translator-dev-guide/
   - icon: 🧩
     title: Plugin Development Guide
-    details: It's actually easy to get started with Zotero plugin development!
-    link: /en/plugin-dev-guide/
+    details: Learn how to develop Zotero 7/8 plugins step by step.
+    link: https://zotero-plugin.dev
   - icon: 🔧
     title: Chinese CSL Specification
-    details: Learn how to customize a citation format that suits your needs.
-    link: /en/csl-dev-guide/
+    details: Learn how to customize a citation style that suits your needs. (in Chinese)
+    link: /csl-dev-guide/
 ---

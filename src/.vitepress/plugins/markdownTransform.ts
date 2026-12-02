@@ -19,11 +19,19 @@ export function MarkdownTransform(): Plugin {
 
       // CSL 样式部分
       if (/styles\/detail\/.*\.md/.test(id)) {
-        // 读取同目录 metadata.json，注入 frontmatter，
-        // 使详情页标题、元数据、下载链接等可在 SSR 阶段渲染（利于 SEO），
-        // 客户端也无需再 fetch
+        // 读取同目录 metadata.json，注入 frontmatter（剔除已在正文呈现的超大 citations/bibliography 字段），
+        // 使详情页标题、元数据、下载链接等可在 SSR 阶段渲染（利于 SEO），客户端也无需再 fetch
         const metaPath = path.join(path.dirname(id), 'metadata.json')
-        const styleData = existsSync(metaPath) ? readFileSync(metaPath, 'utf8').trim() : 'null'
+        let styleData = 'null'
+        if (existsSync(metaPath)) {
+          try {
+            const rawMeta = JSON.parse(readFileSync(metaPath, 'utf8')) as Record<string, unknown>
+            const { citations: _c, bibliography: _b, ...slimMeta } = rawMeta
+            styleData = JSON.stringify(slimMeta)
+          } catch {
+            styleData = readFileSync(metaPath, 'utf8').trim()
+          }
+        }
 
         // 为详情页增加 md 前言
         code = [

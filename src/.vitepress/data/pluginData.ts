@@ -201,6 +201,19 @@ export function readRawPlugins(): RawPlugin[] {
   return JSON.parse(readFileSync(pluginsLocalPath).toString()) as RawPlugin[]
 }
 
+let cachedTransformedPlugins: PluginFullInfo[] | null = null
+
+/**
+ * 构建期共享的转换后插件全量数据（进程内缓存，避免 plugins.data、dataAssets、
+ * pluginPaths、transform.config 与 git-timestamps 重复读取和解析 plugins.json）。
+ */
+export function getTransformedPlugins(): PluginFullInfo[] {
+  if (!cachedTransformedPlugins) {
+    cachedTransformedPlugins = transformPlugins(readRawPlugins())
+  }
+  return cachedTransformedPlugins
+}
+
 /**
  * 对原始数据做统一转换：
  * - 移除网站侧无用的 `star` 字段

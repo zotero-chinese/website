@@ -125,12 +125,12 @@ const translatorTypes = useTranslatorType(translator.value?.header.translatorTyp
                   >
                     <template v-if="attachment.mimeType === 'application/pdf'">
                       <el-icon>
-                        <img src="@wiki/assets/icons/item-type/attachment-pdf.svg" />
+                        <img src="@wiki/assets/icons/item-type/attachment-pdf.svg" alt="" />
                       </el-icon>
                     </template>
                     <template v-else>
                       <el-icon>
-                        <img src="@wiki/assets/icons/item-type/attachment-snapshot.svg" />
+                        <img src="@wiki/assets/icons/item-type/attachment-snapshot.svg" alt="" />
                       </el-icon>
                     </template>
                     {{ attachment.title }}
@@ -151,7 +151,7 @@ const translatorTypes = useTranslatorType(translator.value?.header.translatorTyp
                     effect="plain"
                     size="large"
                   >
-                    <img src="@wiki/assets/icons/item-type/note.svg" />
+                    <img src="@wiki/assets/icons/item-type/note.svg" alt="" />
                     {{ note }}
                   </el-tag>
                 </div>

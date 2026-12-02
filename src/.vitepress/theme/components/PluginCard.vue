@@ -7,6 +7,8 @@ import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useTimeAgoIntl } from '@vueuse/core'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
+import { getPluginDescription, getPluginDisplayName } from '../../utils/plugin'
+import ClientTooltip from './ClientTooltip.vue'
 import DownloadIcon from './icons/DownloadIcon.vue'
 import GitHubIcon from './icons/GitHubIcon.vue'
 import ShareIcon from './icons/ShareIcon.vue'
@@ -22,14 +24,8 @@ const emits = defineEmits(['showDownload', 'filterByAuthor'])
 const locale = usePluginLocale()
 const { lang } = useData()
 const allTags = computed(() => getPluginTags(lang.value))
-const displayName = computed(() =>
-  lang.value.startsWith('zh') ? props.plugin.nameZh || props.plugin.name : props.plugin.name,
-)
-const description = computed(() =>
-  lang.value.startsWith('zh')
-    ? props.plugin.summaryZh || props.plugin.description
-    : props.plugin.description,
-)
+const displayName = computed(() => getPluginDisplayName(props.plugin, lang.value))
+const description = computed(() => getPluginDescription(props.plugin, lang.value))
 // 相对时间（如“3 天前”），基于 Intl.RelativeTimeFormat，随语言切换
 const lastUpdatedText = useTimeAgoIntl(() => props.plugin.lastUpdated || Date.now(), {
   get locale() {
@@ -50,9 +46,14 @@ function filterByAuthor() {
   emits('filterByAuthor', props.plugin.author.name)
 }
 
+const detailUrl = computed(() =>
+  lang.value.startsWith('en')
+    ? `/en/plugins/${props.plugin.repo}`
+    : `/plugins/${props.plugin.repo}`,
+)
+
 async function copyLink() {
-  const base = `${window.location.origin}${window.location.pathname}`
-  const link = `${base}#plugin=${encodeURIComponent(props.plugin.repo)}`
+  const link = `${window.location.origin}${detailUrl.value}`
 
   try {
     await navigator.clipboard.writeText(link)
@@ -70,27 +71,24 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
   <el-card class="plugin-card" shadow="hover">
     <template #header>
       <div class="card-header">
-        <b>
-          <el-text tag="b" size="large">{{ displayName }}</el-text>
-        </b>
-        <el-text
-          v-if="displayName !== props.plugin.name"
-          class="original-name"
-          size="small"
-          type="info"
-        >
-          {{ props.plugin.name }}
-        </el-text>
+        <a :href="detailUrl" class="plugin-title-link">
+          <b>
+            <el-text tag="b" size="large">{{ displayName }}</el-text>
+          </b>
+          <el-text
+            v-if="displayName !== props.plugin.name"
+            class="original-name"
+            size="small"
+            type="info"
+          >
+            {{ props.plugin.name }}
+          </el-text>
+        </a>
       </div>
     </template>
 
     <el-space>
-      <el-tooltip
-        class="box-item"
-        effect="dark"
-        :content="locale.viewAuthorPlugins"
-        placement="bottom"
-      >
+      <ClientTooltip effect="dark" :content="locale.viewAuthorPlugins" placement="bottom">
         <el-text>
           <el-icon>
             <i-ep-avatar />
@@ -103,20 +101,19 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
             {{ props.plugin.author.name }}
           </el-button>
         </el-text>
-      </el-tooltip>
+      </ClientTooltip>
 
-      <el-tooltip class="box-item" effect="dark" :content="locale.pluginStars" placement="bottom">
+      <ClientTooltip effect="dark" :content="locale.pluginStars" placement="bottom">
         <el-text>
           <el-icon>
             <i-ep-star-filled />
           </el-icon>
           <span>{{ props.plugin.stars }}</span>
         </el-text>
-      </el-tooltip>
+      </ClientTooltip>
 
-      <el-tooltip
+      <ClientTooltip
         v-if="props.showLastUpdated && props.plugin.lastUpdated"
-        class="box-item"
         effect="dark"
         :content="releaseLabel"
         placement="bottom"
@@ -127,7 +124,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
           </el-icon>
           <time :datetime="props.plugin.lastUpdated">{{ lastUpdatedText }}</time>
         </el-text>
-      </el-tooltip>
+      </ClientTooltip>
     </el-space>
 
     <p class="desc">
@@ -141,8 +138,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
         :key="tag"
         :type="tag.startsWith('favorite') ? 'success' : 'info'"
       >
-        <el-tooltip
-          class="box-item"
+        <ClientTooltip
           effect="dark"
           :content="
             allTags.find((t: PluginTag) => t.value === tag.replace(/_zh|_en/, ''))?.description
@@ -150,7 +146,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
           placement="bottom"
         >
           {{ allTags.find((t: PluginTag) => t.value === tag.replace(/_zh|_en/, ''))?.label }}
-        </el-tooltip>
+        </ClientTooltip>
       </el-tag>
     </div>
 
@@ -172,7 +168,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
       </div>
 
       <div class="footer_right">
-        <el-tooltip :content="locale.visitHomepage">
+        <ClientTooltip :content="locale.visitHomepage">
           <el-button
             tag="a"
             :href="`https://github.com/${props.plugin.repo}#readme`"
@@ -182,13 +178,13 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
           >
             <el-icon><GitHubIcon /></el-icon>
           </el-button>
-        </el-tooltip>
+        </ClientTooltip>
 
-        <el-tooltip :content="locale.copyShareLink">
+        <ClientTooltip :content="locale.copyShareLink">
           <el-button :aria-label="locale.copyShareLink" @click="copyLink">
             <el-icon><ShareIcon /></el-icon>
           </el-button>
-        </el-tooltip>
+        </ClientTooltip>
       </div>
     </template>
   </el-card>
@@ -197,6 +193,16 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
 <style scoped>
 .plugin-card {
   container-type: inline-size;
+}
+
+.plugin-title-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.plugin-title-link:hover :deep(.el-text) {
+  color: var(--vp-c-brand-1);
 }
 
 .original-name {
