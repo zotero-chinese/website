@@ -9,6 +9,8 @@ import type { Translator } from './market-translators/data/translators.data.ts'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { getDefaultTitle, getTextSummary } from './markdown/text.ts'
+import { BLOG_POST_PREFIX, WIKI_PAGE_PREFIX } from './git/sources.ts'
+import { isFeedPage, isIndexable } from './page-kind.ts'
 import { getStyleFieldLabels } from './market-styles/data/style-fields.ts'
 import { useItemType } from '../theme/locales/zotero.ts'
 
@@ -65,8 +67,8 @@ function extractDescriptionFromSource(source: string): string {
 }
 
 /** 读取页面所属的 Markdown 源文件 */
-function readSource(relativePath: string): string | undefined {
-  const file = path.resolve('src', relativePath)
+function readSource(srcDir: string, relativePath: string): string | undefined {
+  const file = path.resolve(srcDir, relativePath)
   if (!existsSync(file)) return undefined
   try {
     return readFileSync(file, 'utf8')
@@ -152,14 +154,13 @@ function translatorPageMeta(
   }
 }
 
-/** wiki 文档页的描述：多数文档未写 `description`，从正文首段提取 */
-function contentPageMeta(pageData: PageData): { description?: string } | undefined {
-  // 必须用 filePath（rewrites 前，如 `repos/wiki/...`），relativePath 已是路由路径
-  if (!pageData.filePath) return undefined
-  if (!/^(repos\/wiki|blog)\//.test(pageData.filePath)) return undefined
+/** wiki 文档页与博客文章的描述：多数文档未写 `description`，从正文首段提取 */
+function contentPageMeta(pageData: PageData, srcDir: string): { description?: string } | undefined {
+  // 必须用 filePath（rewrites 前），relativePath 已是路由路径
+  if (!isFeedPage(pageData.filePath)) return undefined
   if (pageData.frontmatter.description) return undefined
 
-  const source = readSource(pageData.filePath)
+  const source = readSource(srcDir, pageData.filePath)
   if (!source) return undefined
 
   const extracted = extractDescriptionFromSource(source)
@@ -175,11 +176,14 @@ function contentPageMeta(pageData: PageData): { description?: string } | undefin
  * 生成每页唯一的 title 与 description（`transformPageData` 片段）。
  *
  * VitePress 会把缺失的 description 回填为站点级描述，导致数百个页面完全相同。
+ *
+ * 改写会覆盖 `pageData.title`，而订阅源需要改写前的原值，因此在改写的同一处
+ * 把它写进 `pageData.rawTitle`，由 `recordPage` 按顺序读取。
  */
-export const attachPageMeta: UserConfig['transformPageData'] = (
-  pageData: PageData,
-  _ctx: TransformPageContext,
-) => {
+export function attachSEOPageMeta(pageData: PageData, ctx: TransformPageContext): void {
+  // wiki 标题会被加上「Zotero 」前缀，订阅源展示的是改写前的源文件标题
+  pageData.rawTitle = pageData.title
+
   if (pageData.relativePath === '404.md') {
     pageData.frontmatter.head = [
       ...(pageData.frontmatter.head ?? []),
@@ -190,14 +194,14 @@ export const attachPageMeta: UserConfig['transformPageData'] = (
 
   const csl = cslPageMeta(pageData)
   const translator = translatorPageMeta(pageData)
-  const content = contentPageMeta(pageData)
+  const content = contentPageMeta(pageData, ctx.siteConfig.srcDir)
 
   const title = csl?.title ?? translator?.title
   if (title) pageData.title = title
 
   // wiki 标题补上「Zotero」上下文，提升与「zotero xxx」类查询的匹配度
   if (
-    pageData.filePath.startsWith('repos/wiki/') &&
+    pageData.filePath.startsWith(WIKI_PAGE_PREFIX) &&
     typeof pageData.title === 'string' &&
     pageData.title !== siteName &&
     !/zotero/i.test(pageData.title)
@@ -280,22 +284,6 @@ function landingPageDescription(pageData: PageData): string | undefined {
   const key = pageData.filePath
   if (key && LANDING_DESCRIPTIONS[key]) return LANDING_DESCRIPTIONS[key]
   return undefined
-}
-
-/**
- * 判断是否为应被搜索引擎收录的页面
- *
- * 传入的是 rewrites 之前的原始路径（`pageData.filePath`）。
- * 仓库自述、行为准则、贡献者名单等页面在站点导航中不可达，
- * 收录它们只会在搜索结果里制造噪音。
- */
-function isIndexable(filePath: string): boolean {
-  if (!filePath) return false // 虚拟页面（如 404）
-  if (filePath === '404.md') return false
-  if (/(^|\/)(AGENTS|README|readme|code_of_conduct|contributors?)\.md$/i.test(filePath))
-    return false
-  if (/\.vitepress\//.test(filePath)) return false
-  return true
 }
 
 /**
@@ -463,8 +451,8 @@ export const attachPageHead: UserConfig['transformHead'] = async (ctx: Transform
     } else if (isIndexable(pageData.filePath)) {
       graph.push(organization)
 
-      const isBlogPost = routePath.startsWith('/blog/posts/')
-      const isWikiArticle = pageData.filePath.startsWith('repos/wiki/')
+      const isBlogPost = pageData.filePath.startsWith(BLOG_POST_PREFIX)
+      const isWikiArticle = pageData.filePath.startsWith(WIKI_PAGE_PREFIX)
       const lastUpdated = pageData.lastUpdated
 
       graph.push({
