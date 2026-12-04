@@ -1,4 +1,4 @@
-import type { DefaultTheme } from 'vitepress'
+import type { DefaultTheme, UserConfig } from 'vitepress'
 import { head } from './head.ts'
 import { nav, navEn } from './nav.ts'
 import { sidebar } from './sidebar.ts'
@@ -9,7 +9,7 @@ import { sidebar } from './sidebar.ts'
  * `root` 为中文站点配置，`en` 为英文市场页配置；两者的 `<head>`、导航、
  * 页脚与 404 文案各自独立，因此都写在这里。
  */
-export const locales: DefaultTheme.Config['locales'] = {
+export const locales: UserConfig['locales'] = {
   root: {
     label: '中文',
     lang: 'zh-CN',

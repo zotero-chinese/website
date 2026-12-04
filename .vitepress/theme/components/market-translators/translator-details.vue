@@ -10,7 +10,7 @@ import {
   useItemField,
   useItemType,
   useTranslatorType,
-} from '../composables/localize'
+} from '../../locales/zotero.ts'
 
 const translator = toRef(useData().params.value?.translator) as Ref<Translator | undefined>
 const translatorTypes = useTranslatorType(translator.value?.header.translatorType ?? 0)

@@ -4,10 +4,10 @@ import { ID_INJECTION_KEY, ZINDEX_INJECTION_KEY } from 'element-plus/es'
 // @ts-expect-error no types
 import nprogress from 'nprogress'
 import DefaultTheme from 'vitepress/theme'
-import Market from './components/Market.vue'
+import Market from './components/market/market.vue'
 
-import SvgImage from './components/SvgImage.vue'
-import Layout from './Layout.vue'
+import SvgImage from './components/ui/svg-image.vue'
+import Layout from './layout.vue'
 
 // CSS
 import './styles/vars.css'

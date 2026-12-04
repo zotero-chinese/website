@@ -3,13 +3,13 @@ import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
 import type { PluginTag } from '@node/market-plugins/data/plugin-tags'
 import { getPluginDocUrl } from '@node/market-plugins/data/plugin-docs'
 import { getPluginTags } from '@node/market-plugins/data/plugin-tags'
-import { usePluginLocale } from '@theme/composables/usePluginLocale'
+import { usePluginLocale } from '@theme/composables/use-plugin-locale'
 import { useTimeAgoIntl } from '@vueuse/core'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
-import DownloadIcon from './icons/DownloadIcon.vue'
-import GitHubIcon from './icons/GitHubIcon.vue'
-import ShareIcon from './icons/ShareIcon.vue'
+import DownloadIcon from '../icons/download-icon.vue'
+import GitHubIcon from '../icons/github-icon.vue'
+import ShareIcon from '../icons/share-icon.vue'
 
 const props = defineProps<{
   plugin: PluginInfo

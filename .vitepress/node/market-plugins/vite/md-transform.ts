@@ -24,8 +24,8 @@ function injectPluginDocComponents(code: string): string {
   // 前置 script setup（参照 CSL 详情页的注入方式，保证组件可用）
   const scriptSetup = [
     '<script setup>',
-    'import PluginDocHeader from "@theme/components/PluginDocHeader.vue"',
-    'import PluginFeedback from "@theme/components/PluginFeedback.vue"',
+    'import PluginDocHeader from "@theme/components/market-plugins/plugin-doc-header.vue"',
+    'import PluginFeedback from "@theme/components/market-plugins/plugin-feedback.vue"',
     '</script>',
   ].join('\n')
 

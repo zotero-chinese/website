@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TranslatorLittle } from '@node/market-translators/data/translators.data'
-import { useItemType, useSortedItemTypes, useTranslatorType } from '../composables/localize'
+import { useItemType, useSortedItemTypes, useTranslatorType } from '../../locales/zotero.ts'
 
 const props = defineProps<{ translator: TranslatorLittle }>()
 

@@ -13,10 +13,10 @@
  */
 import { computed } from 'vue'
 import { useData } from 'vitepress'
-import { usePluginDownloads } from '@theme/composables/usePluginDownloads'
+import { usePluginDownloads } from '@theme/composables/use-plugin-downloads'
 import { data as plugins } from '@node/market-plugins/data/plugins.data'
 import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
-import GitHubIcon from './icons/GitHubIcon.vue'
+import GitHubIcon from '../icons/github-icon.vue'
 
 const { frontmatter } = useData()
 

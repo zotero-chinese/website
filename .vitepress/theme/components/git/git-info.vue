@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useData } from 'vitepress'
 import { computed } from 'vue'
-import GitChangelog from './GitChangelog.vue'
-import GitContributors from './GitContributors.vue'
+import GitChangelog from './git-changelog.vue'
+import GitContributors from './git-contributors.vue'
 
 const { page } = useData()
 

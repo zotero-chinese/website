@@ -36,7 +36,7 @@ export default defineConfig({
       {
         find: /^\.\/VPSocialLinks\.vue$/,
         replacement: fileURLToPath(
-          new URL('../theme/components/NavSocialLinks.vue', import.meta.url),
+          new URL('../theme/components/layout/nav-social-links.vue', import.meta.url),
         ),
       },
     ],
@@ -45,6 +45,8 @@ export default defineConfig({
     Inspect(),
     VueDevTools(),
     AutoImport({
+      // vite root 是 srcDir，显式指定到仓库根，生成物保持提交
+      dts: resolve('auto-imports.d.ts'),
       resolvers: [ElementPlusResolver()],
     }),
 
@@ -54,6 +56,8 @@ export default defineConfig({
      * @see https://github.com/unplugin/unplugin-vue-components?tab=readme-ov-file#usage
      */
     Components({
+      // vite root 是 srcDir，显式指定到仓库根，生成物保持提交
+      dts: resolve('components.d.ts'),
       dirs: ['.vitepress/theme/components'],
       // allow auto load markdown components under `./src/components/`
       extensions: ['vue', 'md'],

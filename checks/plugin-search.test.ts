@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { searchPlugins } from '../.vitepress/theme/composables/pluginSearch.ts'
+import { searchPlugins } from '../.vitepress/theme/utils/plugin-search.ts'
 import type { PluginInfo } from '../.vitepress/node/market-plugins/data/plugin-data.ts'
 
 const jasminum: PluginInfo = {

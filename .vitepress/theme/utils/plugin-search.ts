@@ -1,5 +1,5 @@
-import type { PluginInfo } from '../../../node/market-plugins/data/plugin-data.ts'
-import type { PluginDoc } from '../../../node/market-plugins/data/plugin-docs.data.ts'
+import type { PluginInfo } from '../../node/market-plugins/data/plugin-data.ts'
+import type { PluginDoc } from '../../node/market-plugins/data/plugin-docs.data.ts'
 
 /** Search source metadata and existing Chinese documentation without a second alias catalog. */
 export function searchPlugins(

@@ -4,11 +4,11 @@ import { data as _updateTime } from '@node/time.data'
 // @ts-expect-error data 是 vitepress 的隐式导出
 import { data as _pluginUpdateTime } from '@node/market-plugins/data/update-time.data'
 
-import { usePluginLocale } from '@theme/composables/usePluginLocale'
+import { usePluginLocale } from '@theme/composables/use-plugin-locale'
 import { useData } from 'vitepress'
 import { computed, defineAsyncComponent } from 'vue'
-import Loading from './Loading.vue'
-import MarketHero from './MarketHero.vue'
+import Loading from '../ui/loading.vue'
+import MarketHero from './market-hero.vue'
 
 const { frontmatter } = useData()
 const locale = usePluginLocale()
@@ -28,11 +28,11 @@ const description = computed(() => {
   return `${locale.value.dataUpdatedAt} ${formatted}`
 })
 
-const PluginCards = defineAsyncComponent(() => import('./PluginCards.vue'))
-const PluginCharts = defineAsyncComponent(() => import('./PluginCharts.vue'))
-const StyleCards = defineAsyncComponent(() => import('./StyleCards.vue'))
-const TranslatorCards = defineAsyncComponent(() => import('./TranslatorCards.vue'))
-const BlogIndex = defineAsyncComponent(() => import('./BlogIndex.vue'))
+const PluginCards = defineAsyncComponent(() => import('../market-plugins/plugin-cards.vue'))
+const PluginCharts = defineAsyncComponent(() => import('../market-plugins/plugin-charts.vue'))
+const StyleCards = defineAsyncComponent(() => import('../market-styles/style-cards.vue'))
+const TranslatorCards = defineAsyncComponent(() => import('../market-translators/translator-cards.vue'))
+const BlogIndex = defineAsyncComponent(() => import('../blog/blog-index.vue'))
 
 function getComponentByType(type: string) {
   switch (type) {

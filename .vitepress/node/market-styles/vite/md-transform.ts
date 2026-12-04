@@ -38,7 +38,7 @@ export function MarkdownTransform(): Plugin {
         '<!-- PLACEHOLDER FOR WEBSITE - BEFORE FILE -->',
         [
           '<script setup>',
-          'import StyleDetails from "@theme/components/StyleDetails.vue"',
+          'import StyleDetails from "@theme/components/market-styles/style-details.vue"',
           '</script>',
           '<StyleDetails />',
         ].join('\n'),
