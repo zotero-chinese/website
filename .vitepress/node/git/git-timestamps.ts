@@ -2,6 +2,7 @@ import type { SiteConfig } from 'vitepress'
 import type { Translator } from '../market-translators/data/translators.data.ts'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { getTransformedPlugins } from '../market-plugins/data/plugin-data.ts'
 
 /**
  * 参与统计的 git 仓库（相对源目录），顺序必须由深到浅：
@@ -54,7 +55,7 @@ export async function collectGitTimestamps(
 }
 
 /**
- * 为动态数据驱动的页面（转换器详情页及列表页）提取精确更新时间，
+ * 为动态数据驱动的页面（插件详情页、转换器详情页及对应列表页）提取精确更新时间，
  * 避免它们在 sitemap 中全部共享动态路由模板文件的 git 提交时间。
  */
 function buildDynamicTimestamps(): Map<string, number> {
@@ -64,6 +65,19 @@ function buildDynamicTimestamps(): Map<string, number> {
     if (!raw) return undefined
     const ms = new Date(raw).getTime()
     return Number.isNaN(ms) ? undefined : ms
+  }
+
+  let latestPluginMs = 0
+  for (const plugin of getTransformedPlugins()) {
+    const ms = toMs(plugin.releases[0]?.releaseDate)
+    if (!ms) continue
+    map.set(`plugins/${plugin.repo}`, ms)
+    map.set(`en/plugins/${plugin.repo}`, ms)
+    if (ms > latestPluginMs) latestPluginMs = ms
+  }
+  if (latestPluginMs) {
+    map.set('plugins/', latestPluginMs)
+    map.set('en/plugins/', latestPluginMs)
   }
 
   const dashPath = path.resolve('.vitepress/node/market-translators/data/raw/dashboard.json')
