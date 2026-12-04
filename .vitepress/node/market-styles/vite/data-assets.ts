@@ -7,7 +7,7 @@ const stylesRoot = path.resolve('src/repos/styles/src')
 const stylesOut = path.resolve('src/public/styles-data')
 
 /** 为每个 CSL 样式生成一份完整数据（含 citations/bibliography），供详情页与悬浮预览按需 fetch */
-export function DataAssets(): Plugin {
+export function StyleDataAssets(): Plugin {
   return {
     name: 'zotero-chinese:style-data-assets',
     buildStart() {

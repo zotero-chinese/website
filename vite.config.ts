@@ -1,6 +1,10 @@
 import { defineConfig } from 'vite-plus'
 
 export default defineConfig({
+  test: {
+    include: ['test/**/*.test.ts'],
+  },
+
   lint: {
     ignorePatterns: [
       '**/node_modules/**',
@@ -11,12 +15,7 @@ export default defineConfig({
     ],
   },
   fmt: {
-    ignorePatterns: [
-      '**/src/repos/**',
-      '**/node_modules/**',
-      '**/build/**',
-      '**/dist/**',
-    ],
+    ignorePatterns: ['**/src/repos/**', '**/node_modules/**', '**/build/**', '**/dist/**'],
     semi: false,
     singleQuote: true,
   },

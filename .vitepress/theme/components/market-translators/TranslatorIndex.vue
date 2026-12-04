@@ -2,15 +2,15 @@
 import type { Ref } from 'vue'
 
 import { data } from '@node/market-translators/data/translators.data'
-import MarketSearch from '@theme/components/market/market-search.vue'
-import MarketTagsFilter from '@theme/components/market/market-tags-filter.vue'
+import MarketSearch from '@theme/components/market/MarketSearch.vue'
+import MarketTagsFilter from '@theme/components/market/MarketTagsFilter.vue'
 
-import MarketToolBar from '@theme/components/market/market-toolbar.vue'
+import MarketToolBar from '@theme/components/market/MarketToolbar.vue'
 import { syncRef, useUrlSearchParams } from '@vueuse/core'
 import { computed, ref, toRef } from 'vue'
 
 import { useItemType, useSortedItemTypes } from '../../locales/zotero.ts'
-import TranslatorCard from './translator-card.vue'
+import TranslatorCard from './TranslatorCard.vue'
 
 const translatorTypes = data.allItemTypes
   .map((v) => {

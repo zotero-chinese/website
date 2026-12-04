@@ -4,18 +4,8 @@ import { dirname, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 /**
- * 将 CSL 样式文件复制到 Vite 的 `publicDir`（`src/public/styles`），
- * 之后完全交由 Vite 原生机制提供访问，dev 与构建行为一致：
- *
- * - 开发：public 目录由 Vite 开发服务器直接 serve
- * - 构建：public 目录由 Vite 在构建时原样复制到输出目录
- *
- * 产物路径与源码保持一致，例如：
- * `src/repos/styles/src/上海交通大学/上海交通大学.csl`
- * → `/styles/上海交通大学/上海交通大学.csl`
- * → https://zotero-chinese.com/styles/上海交通大学/上海交通大学.csl
- *
- * 注：`src/public/styles` 为构建产物，已加入 `.gitignore`。
+ * 把 CSL 样式文件复制到 Vite 的 `publicDir`（`src/public/styles`），
+ * 由 Vite 原生机制提供访问，dev 与构建行为一致。
  */
 export function CslAssets(): Plugin {
   const cslSourceDir = 'src/repos/styles/src'

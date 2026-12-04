@@ -1,13 +1,8 @@
 <script setup lang="ts">
 /**
- * 插件文档页末尾的反馈提示。
+ * 插件文档页末尾的反馈提示，由 wiki 的 md 变换注入到评论区上方。
  *
- * 由 markdownTransform 注入到 user-guide/plugins/ 目录下的所有文档末尾
- * （渲染位置在评论区上方）；插件仓库取自文档 frontmatter 的 `plugin` 字段，
- * 未标注时组件整体隐藏。
- *
- * 引导用户前往插件仓库提交 Issue，避免反馈沉没在网站评论区
- * （插件作者不一定能看到）。
+ * 引导用户去仓库提 Issue——本站评论区的反馈插件作者未必看得到。
  */
 import { computed } from 'vue'
 import { useData } from 'vitepress'

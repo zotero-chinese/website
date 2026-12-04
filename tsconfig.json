@@ -11,10 +11,8 @@
       // "@/*": ["./src/*"],
       "@theme/*": ["./.vitepress/theme/*"],
       "@node/*": ["./.vitepress/node/*"],
-      "@wiki/*": ["./src/repos/wiki/*"],
-      "@styles/*": ["./src/styles/*"],
-      "@translators/*": ["./src/translators/*"],
-      "@plugins/*": ["./src/plugins/*"]
+      // 仅用于 wiki 子模块内的静态资源（TranslatorDetails 的条目类型图标）
+      "@wiki/*": ["./src/repos/wiki/*"]
     },
     "resolveJsonModule": true,
 
@@ -31,13 +29,14 @@
     "skipLibCheck": true
   },
   "include": [
-    "env.d.ts",
     "auto-imports.d.ts",
     "components.d.ts",
     "src/**/*.ts",
     "src/**/*.d.ts",
+    // 构建期工程代码，以及其中为 VitePress/Wiki 补充的类型声明
     ".vitepress/**/*",
-    ".vitepress/**/*.d.ts"
+    // 测试
+    "test/**/*.ts"
   ],
   "exclude": ["**/node_modules/**", "**/dist/**", "template", "bin", "docs/snippets", "scripts"]
 }

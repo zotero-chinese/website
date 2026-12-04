@@ -9,22 +9,22 @@ import { defineConfig } from 'vite'
 import Inspect from 'vite-plugin-inspect'
 import VueDevTools from 'vite-plugin-vue-devtools'
 import llmstxt from 'vitepress-plugin-llms'
-import { MarkdownLinks } from './markdown/links.ts'
+import { AbsoluteSiteLinks } from './markdown/absolute-site-links.ts'
 import { CslAssets } from './market-styles/vite/csl-assets.ts'
-import { DataAssets as StyleDataAssets } from './market-styles/vite/data-assets.ts'
-import { MarkdownTransform as StyleMarkdownTransform } from './market-styles/vite/md-transform.ts'
-import { DataAssets as PluginDataAssets } from './market-plugins/vite/data-assets.ts'
-import { MarkdownTransform as PluginMarkdownTransform } from './market-plugins/vite/md-transform.ts'
+import { StyleDataAssets } from './market-styles/vite/data-assets.ts'
+import { StyleMarkdownTransform } from './market-styles/vite/md-transform.ts'
+import { PluginDataAssets } from './market-plugins/vite/data-assets.ts'
+import { PluginDocMarkdownTransform } from './wiki/vite/plugin-doc-md-transform.ts'
 
 export default defineConfig({
   define: {
-    // 启用生产环境构建下激活不匹配的详细警告
+    // 生产构建下输出激活不匹配的详细警告
     __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'true',
   },
   resolve: {
     alias: [
+      // @theme 是 VitePress 内置别名，指向 themeDir
       {
-        // @theme -> themeDir is a build-in alias of VitePress
         find: '@wiki',
         replacement: resolve('src/repos/wiki/'),
       },
@@ -36,7 +36,7 @@ export default defineConfig({
       {
         find: /^\.\/VPSocialLinks\.vue$/,
         replacement: fileURLToPath(
-          new URL('../theme/components/layout/nav-social-links.vue', import.meta.url),
+          new URL('../theme/components/layout/NavSocialLinks.vue', import.meta.url),
         ),
       },
     ],
@@ -45,48 +45,38 @@ export default defineConfig({
     Inspect(),
     VueDevTools(),
     AutoImport({
-      // vite root 是 srcDir，显式指定到仓库根，生成物保持提交
+      // 显式指定到仓库根（vite root 是 srcDir），生成物保持提交
       dts: resolve('auto-imports.d.ts'),
       resolvers: [ElementPlusResolver()],
     }),
 
-    /**
-     * unplugin-vue-components
-     *
-     * @see https://github.com/unplugin/unplugin-vue-components?tab=readme-ov-file#usage
-     */
+    // unplugin-vue-components
     Components({
-      // vite root 是 srcDir，显式指定到仓库根，生成物保持提交
+      // vite root 是 srcDir，故路径按仓库根解析；组件名取文件名（PascalCase）
       dts: resolve('components.d.ts'),
-      dirs: ['.vitepress/theme/components'],
-      // allow auto load markdown components under `./src/components/`
+      dirs: [resolve('.vitepress/theme/components')],
       extensions: ['vue', 'md'],
-      // allow auto import and register components used in markdown
       include: [/\.vue$/, /\.vue\?vue/, /\.md$/],
       resolvers: [ElementPlusResolver(), IconsResolver({ prefix: 'i' })],
     }),
 
-    /**
-     * unplugin-icons
-     *
-     * @see https://github.com/unplugin/unplugin-icons?tab=readme-ov-file#configuration
-     */
+    // unplugin-icons
     Icons(),
 
-    // markdown 文本处理：站点链接归一 + 各板块的页面注入
-    MarkdownLinks(),
+    // markdown 预处理：站内链接归一 + 各板块页面注入
+    AbsoluteSiteLinks(),
     StyleMarkdownTransform(),
-    PluginMarkdownTransform(),
+    PluginDocMarkdownTransform(),
 
-    // 生成 public/styles-data/ 与 public/plugin-data/ 下的静态数据 JSON
+    // 生成 public/{styles,plugin}-data/ 下按需 fetch 的 JSON
     StyleDataAssets(),
     PluginDataAssets(),
 
+    // 生成 llms.txt / llms-full.txt，跳过纯数据页
     llmstxt({
       ignoreFiles: ['translators/**', 'styles/**', 'plugins/**'],
     }),
 
-    // 开发环境下提供 CSL 样式文件的访问
     CslAssets(),
   ],
   ssr: {

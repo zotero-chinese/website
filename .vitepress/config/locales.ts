@@ -1,4 +1,4 @@
-import type { DefaultTheme, UserConfig } from 'vitepress'
+import type { UserConfig } from 'vitepress'
 import { head } from './head.ts'
 import { nav, navEn } from './nav.ts'
 import { sidebar } from './sidebar.ts'

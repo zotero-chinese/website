@@ -4,11 +4,11 @@ import { data as _updateTime } from '@node/time.data'
 // @ts-expect-error data 是 vitepress 的隐式导出
 import { data as _pluginUpdateTime } from '@node/market-plugins/data/update-time.data'
 
-import { usePluginLocale } from '@theme/composables/use-plugin-locale'
+import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useData } from 'vitepress'
 import { computed, defineAsyncComponent } from 'vue'
-import Loading from '../ui/loading.vue'
-import MarketHero from './market-hero.vue'
+import Loading from '../ui/Loading.vue'
+import MarketHero from './MarketHero.vue'
 
 const { frontmatter } = useData()
 const locale = usePluginLocale()
@@ -28,22 +28,24 @@ const description = computed(() => {
   return `${locale.value.dataUpdatedAt} ${formatted}`
 })
 
-const PluginCards = defineAsyncComponent(() => import('../market-plugins/plugin-cards.vue'))
-const PluginCharts = defineAsyncComponent(() => import('../market-plugins/plugin-charts.vue'))
-const StyleCards = defineAsyncComponent(() => import('../market-styles/style-cards.vue'))
-const TranslatorCards = defineAsyncComponent(() => import('../market-translators/translator-cards.vue'))
-const BlogIndex = defineAsyncComponent(() => import('../blog/blog-index.vue'))
+const PluginIndex = defineAsyncComponent(() => import('../market-plugins/PluginIndex.vue'))
+const PluginCharts = defineAsyncComponent(() => import('../market-plugins/PluginCharts.vue'))
+const StyleIndex = defineAsyncComponent(() => import('../market-styles/StyleIndex.vue'))
+const TranslatorIndex = defineAsyncComponent(
+  () => import('../market-translators/TranslatorIndex.vue'),
+)
+const BlogIndex = defineAsyncComponent(() => import('../blog/BlogIndex.vue'))
 
 function getComponentByType(type: string) {
   switch (type) {
     case 'plugin':
-      return PluginCards
+      return PluginIndex
     case 'charts':
       return PluginCharts
     case 'csl':
-      return StyleCards
+      return StyleIndex
     case 'translator':
-      return TranslatorCards
+      return TranslatorIndex
     case 'blog':
       return BlogIndex
     default:

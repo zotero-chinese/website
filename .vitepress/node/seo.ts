@@ -7,32 +7,18 @@ import type {
 } from 'vitepress'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { landingDescriptions as blogDescriptions } from './blog/index.ts'
-import { attachGitInfo } from './git/index.ts'
-import { landingDescriptions as pluginDescriptions } from './market-plugins/index.ts'
-import { landingDescriptions as styleDescriptions } from './market-styles/index.ts'
 import { getStyleFieldLabels } from './market-styles/data/style-fields.ts'
-import { landingDescriptions as translatorDescriptions } from './market-translators/index.ts'
 import { getDefaultTitle, getTextSummary } from './markdown/text.ts'
-import { landingDescriptions as wikiDescriptions } from './wiki/index.ts'
 
 const siteUrl = 'https://zotero-chinese.com'
 
-/**
- * 站点名称，用于拼接页面标题
- */
+/** 站点名称，用于拼接页面标题 */
 const siteName = 'Zotero 中文社区'
 
-/**
- * 生成页面 description 的最大字符数
- *
- * 百度快照摘要通常展示 78 个汉字以内，超出部分会被截断。
- */
+/** 页面 description 的最大字符数：百度快照约展示 78 个汉字，超出会被截断 */
 const MAX_DESCRIPTION_LENGTH = 150
 
-/**
- * 站点级兜底 description（仅在页面无法生成专属描述时使用）
- */
+/** 站点级兜底 description，仅在无法生成专属描述时使用 */
 const fallbackDescription =
   'Zotero 中文社区提供 Zotero 中文教程、插件下载、中文 CSL 样式与转换器，帮助中文用户快速上手 Zotero 文献管理软件。'
 
@@ -48,27 +34,18 @@ interface StyleFrontmatter {
   author?: { name: string }[]
 }
 
-/**
- * 从 Markdown 源码正文中提取第一段有意义的文字，作为页面描述。
- *
- * 会跳过 frontmatter、代码块、HTML 注释、提示块标记、标题与图片，
- * 取到第一个正文段落即返回。
- */
+/** 从 Markdown 正文提取第一段有意义的文字，跳过 frontmatter、代码块、标题与图片等 */
 function extractDescriptionFromSource(source: string): string {
   const body = source
-    // 去除 frontmatter
-    .replace(/^---[\s\S]*?\n---\s*\n/, '')
-    // 去除 HTML 注释
-    .replace(/<!--[\s\S]*?-->/g, '')
-    // 去除代码块
-    .replace(/```[\s\S]*?```/g, '')
-    // 去除 vitePress 提示块标记
-    .replace(/^:::.*$/gm, '')
+    .replace(/^---[\s\S]*?\n---\s*\n/, '') // frontmatter
+    .replace(/<!--[\s\S]*?-->/g, '') // HTML 注释
+    .replace(/```[\s\S]*?```/g, '') // 代码块
+    .replace(/^:::.*$/gm, '') // 提示块标记
 
   for (const rawBlock of body.split(/\n\s*\n/)) {
     const block = rawBlock.trim()
     if (!block) continue
-    // 跳过标题、图片、列表行首、表格、纯组件调用
+    // 跳过标题、图片、列表、表格、纯组件调用
     if (/^#{1,6}\s/.test(block)) continue
     if (block.startsWith('![')) continue
     if (/^<[A-Za-z]/.test(block)) continue
@@ -77,16 +54,14 @@ function extractDescriptionFromSource(source: string): string {
     if (/^\d+\.\s/.test(block)) continue
 
     const text = getTextSummary(block, MAX_DESCRIPTION_LENGTH)
-    // 过短的段落（如「本文档由…」）不足以作为描述
+    // 过短的段落不足以作为描述
     if (text && text.length >= 15) return text
   }
 
   return ''
 }
 
-/**
- * 读取页面所属的 Markdown 源文件
- */
+/** 读取页面所属的 Markdown 源文件 */
 function readSource(relativePath: string): string | undefined {
   const file = path.resolve('src', relativePath)
   if (!existsSync(file)) return undefined
@@ -97,16 +72,9 @@ function readSource(relativePath: string): string | undefined {
   }
 }
 
-/**
- * 为 CSL 样式详情页生成标题与描述
- *
- * 这类页面的正文由 `styles` 子模块的脚本自动生成，不含 frontmatter title，
- * 因此需要从构建期注入的 `styleData` 中取名称。
- */
+/** CSL 详情页的标题与描述：正文由 styles 子模块生成，无 frontmatter title，取注入的 styleData */
 function cslPageMeta(pageData: PageData): { title?: string; description?: string } | undefined {
-  // 注意：transformPageData 收到的 relativePath 已经应用过 rewrites，
-  // CSL 样式详情页此时形如 `styles/IEEE（双语）/index.md`。
-  // 因此以构建期注入的 `styleData` 字段作为判定依据，比路径前缀更可靠。
+  // 用注入的 styleData 判定页面类型，比路径前缀可靠（relativePath 已应用 rewrites）
   const style = pageData.frontmatter.styleData as StyleFrontmatter | null | undefined
   if (!style) return undefined
 
@@ -114,7 +82,7 @@ function cslPageMeta(pageData: PageData): { title?: string; description?: string
   if (!name) return undefined
 
   const bits: string[] = []
-  // 把样式属性（引注格式、学科）写入描述，覆盖「GB/T 7714」「参考文献格式」等长尾搜索
+  // 写入引注格式与学科，覆盖「GB/T 7714」等长尾搜索
   if (style.style_class) bits.push(`引注格式：${style.style_class}`)
   const fieldLabels = getStyleFieldLabels(style.field)
   if (fieldLabels.length !== 0) bits.push(`学科：${fieldLabels.join('、')}`)
@@ -138,18 +106,12 @@ function cslPageMeta(pageData: PageData): { title?: string; description?: string
   }
 }
 
-/**
- * 为转换器详情页生成标题与描述
- *
- * 这类页面由 `dynamic routes`（[translatorID].paths.ts）生成，
- * 实际数据位于 `pageData.params.translator`。
- */
+/** 转换器详情页的标题与描述：数据在 `pageData.params.translator` */
 function translatorPageMeta(
   pageData: PageData,
 ): { title?: string; description?: string } | undefined {
   if (!pageData.filePath.includes('[translatorID]')) return undefined
 
-  // 转换器元数据位于 `params.translator.header` 下
   const translator = pageData.params?.translator as
     | {
         header?: { label?: string; creator?: string; target?: string; translatorType?: number }
@@ -182,16 +144,9 @@ function translatorPageMeta(
   }
 }
 
-/**
- * 为 wiki 文档页生成描述
- *
- * wiki 子模块的文档绝大多数没有写 `description`，
- * 这里从正文首段自动提取，避免全站共用一条描述。
- */
+/** wiki 文档页的描述：多数文档未写 `description`，从正文首段提取 */
 function contentPageMeta(pageData: PageData): { description?: string } | undefined {
-  // filePath 为 rewrites 之前的原始路径（如 `repos/wiki/user-guide/quick-start.md`），
-  // 而 relativePath 是已经重写后的路由路径（如 `user-guide/quick-start.md`），
-  // 判断文档归属与读取源文件都必须用 filePath。
+  // 必须用 filePath（rewrites 前，如 `repos/wiki/...`），relativePath 已是路由路径
   if (!pageData.filePath) return undefined
   if (!/^(repos\/wiki|blog)\//.test(pageData.filePath)) return undefined
   if (pageData.frontmatter.description) return undefined
@@ -209,21 +164,14 @@ function contentPageMeta(pageData: PageData): { description?: string } | undefin
 }
 
 /**
- * 页面级 transformPageData
+ * 生成每页唯一的 title 与 description（`transformPageData` 片段）。
  *
- * 目标：让每个页面拥有唯一的 title 与 description。
- * VitePress 默认会把缺失 description 的页面回填为站点级 description
- * （当前为「Zotero 中文维护小组」），这会导致全站数百个页面描述完全一致，
- * 搜索引擎无法据此判断页面主题。
+ * VitePress 会把缺失的 description 回填为站点级描述，导致数百个页面完全相同。
  */
-export const transformPageData: UserConfig['transformPageData'] = (
+export const attachPageMeta: UserConfig['transformPageData'] = (
   pageData: PageData,
   _ctx: TransformPageContext,
 ) => {
-  // 挂载 Git 信息（贡献者与更新日志），供页面底部的 GitInfo 组件渲染
-  attachGitInfo(pageData)
-
-  // 404 页不参与索引
   if (pageData.relativePath === '404.md') {
     pageData.frontmatter.head = [
       ...(pageData.frontmatter.head ?? []),
@@ -239,7 +187,7 @@ export const transformPageData: UserConfig['transformPageData'] = (
   const title = csl?.title ?? translator?.title
   if (title) pageData.title = title
 
-  // wiki 页面的标题补上「Zotero」上下文，提升与「zotero xxx」类查询的匹配度
+  // wiki 标题补上「Zotero」上下文，提升与「zotero xxx」类查询的匹配度
   if (
     pageData.filePath.startsWith('repos/wiki/') &&
     typeof pageData.title === 'string' &&
@@ -249,9 +197,8 @@ export const transformPageData: UserConfig['transformPageData'] = (
     pageData.title = `Zotero ${pageData.title}`
   }
 
-  // 描述优先级：显式 frontmatter > 页面类型推导 > 落地页模板 > 标题兜底
-  // 注意：pageData.description 已被 VitePress 回填为站点级描述，
-  // 因此不能直接判断它是否为空，必须以 frontmatter 是否显式书写为准。
+  // 优先级：frontmatter > 页面类型推导 > 落地页模板 > 标题兜底
+  // 不能判断 pageData.description 是否为空——它已被回填为站点级描述
   const landing = landingPageDescription(pageData)
   const description =
     (pageData.frontmatter.description as string | undefined) ||
@@ -262,8 +209,7 @@ export const transformPageData: UserConfig['transformPageData'] = (
 
   const finalDescription =
     description ||
-    // 最后兜底：正文过短（如仅有提示块）的页面，用标题 + 站点定位组装，
-    // 好过与其他数百个页面共用同一条站点口号。
+    // 正文过短时用标题 + 站点定位组装，胜过全站共用一条口号
     (() => {
       const pageTitle = pageData.title || (pageData.frontmatter.title as string | undefined)
       if (!pageTitle || pageTitle === siteName) return undefined
@@ -276,24 +222,45 @@ export const transformPageData: UserConfig['transformPageData'] = (
   }
 }
 
-/**
- * 主要落地页的专属描述
- *
- * 这些页面是「zotero 中文」「zotero 插件」「zotero 参考文献格式」等高意图
- * 关键词的着陆页，描述需要明确点出页面能提供什么，而不是复述站点口号。
- */
+/** 主要落地页的专属描述：点明页面能提供什么，而非复述站点口号 */
 const LANDING_DESCRIPTIONS: Record<string, string> = {
   'index.md':
     'Zotero 中文社区官方站点：提供 Zotero 中文教程（百科全书）、Zotero 插件商店、中文 CSL 样式（含 GB/T 7714 参考文献格式）与中文网页转换器，帮助中文用户快速上手 Zotero 文献管理软件。',
   'about.md':
     '了解 Zotero 中文社区：一个由志愿者组成的中文维护小组，负责维护 Zotero 中文文档、插件商店、中文 CSL 样式与转换器，与 Zotero 官方机构无从属关系。',
   'public/readme.md': 'Zotero 中文社区站点仓库说明。',
-  // 各板块的落地页描述由板块自己维护
-  ...pluginDescriptions,
-  ...styleDescriptions,
-  ...translatorDescriptions,
-  ...blogDescriptions,
-  ...wikiDescriptions,
+
+  // 百科全书（wiki 子模块）
+  'user-guide/index.md':
+    'Zotero 百科全书：涵盖安装、添加与编辑条目、管理文库、创建参考文献、同步与备份、插件配置等 Zotero 中文使用教程，并汇总了最常见的问题与解决办法。',
+
+  // 插件商店
+  'plugins/index.md':
+    'Zotero 插件商店收录了社区维护的中文插件，支持按 Zotero 版本、功能标签与作者筛选排序，并为每个插件提供国内镜像下载地址，解决 GitHub 下载缓慢的问题。',
+  'en/plugins/index.md':
+    'The Zotero Plugin Store lists community-maintained plugins with version and tag filters, plus download mirrors for users in mainland China.',
+  'plugins/charts.md':
+    'Zotero 插件排行榜：按 GitHub Star 数与下载量对社区插件排序，帮助用户快速发现最受欢迎的 Zotero 插件。',
+  'plugins/deprecated.md':
+    '已停止维护的 Zotero 插件清单，标明其最后的兼容版本与替代方案，避免安装后无法使用。',
+  'plugins/value-added.md':
+    'Zotero 付费插件与增值服务清单，记录各插件的收费方式与功能范围，供用户按需选择。',
+
+  // CSL 样式
+  'styles/index.md':
+    '中文 CSL 样式库收录了 300 余个符合中文排版习惯的参考文献格式，涵盖 GB/T 7714（顺序编码制与著者-出版年制）以及各大高校学位论文格式，可在 Zotero 与 Word 中直接使用。',
+  'en/styles/index.md':
+    'A collection of Chinese CSL styles covering GB/T 7714 and Chinese university thesis formats, usable in Zotero and Word.',
+
+  // 转换器
+  'translators/index.md':
+    'Zotero 中文转换器收录了社区维护的网页抓取规则，支持知网、万方、维普、百度学术等中文文献站点，可在 Zotero 中一键抓取中文文献的条目信息。',
+  'en/translators/index.md':
+    'Zotero translators for Chinese websites, covering CNKI, Wanfang, VIP and Baidu Scholar, maintained by the Chinese community.',
+
+  // 博客
+  'blog/index.md': 'Zotero 中文社区的博客，发布版本更新说明、插件与样式动态以及社区活动记录。',
+  'repos/blog/index.md': 'Zotero 中文社区博客文章归档，包含版本更新说明与社区动态。',
 }
 
 /**
@@ -322,15 +289,10 @@ function isIndexable(filePath: string): boolean {
   return true
 }
 
-/**
- * 由页面路径推导站点内 URL
- *
- * 结果始终以 `/` 开头；目录形式页面保留尾部斜杠。
- */
+/** 由页面路径推导站点内 URL；以 `/` 开头，目录形式页面保留尾部斜杠 */
 function resolveRoutePath(page: string): string {
   const isIndex = /(^|\/)index\.md$/.test(page)
-  // 去掉 `index.md` 与 `.md` 后缀，并归一化斜杠；先去掉首尾斜杠再统一拼接，
-  // 否则 `plugins/index.md` 会得到 `plugins/` 而被再次追加斜杠，产生 `//`。
+  // 先去首尾斜杠再统一拼接，否则 `plugins/index.md` 会得到 `plugins//`
   const slug = page
     .replace(/(^|\/)index\.md$/, '')
     .replace(/\.md$/, '')
@@ -343,22 +305,14 @@ function resolveRoutePath(page: string): string {
 }
 
 /**
- * 页面级 transformHead
- *
- * 目标：
- * 1. 为每页补 `canonical`，收敛 github.io / netlify 预览站带来的重复内容；
- * 2. 把 `og:url`、`og:image` 等相对地址改成绝对地址（部分平台会忽略相对值）；
- * 3. 修正 `keywords` 语义（VitePress 配置中误用 property，应为 name）；
- * 4. 注入 JSON-LD 结构化数据，争取富摘要与 AI 搜索引用。
+ * 补齐页面 head（`transformHead` 片段）：canonical、绝对化的 og 地址、
+ * 语言互链与 JSON-LD 结构化数据。
  */
-export const transformHead: UserConfig['transformHead'] = async (ctx: TransformContext) => {
+export const attachPageHead: UserConfig['transformHead'] = async (ctx: TransformContext) => {
   const { page, siteData, pageData, title, description } = ctx
 
-  // 注意：`page` 是 rewrites 之后的路径；`pageData.filePath` 才是原始源文件路径。
-  // 这里按 VitePress 的输出约定推导 URL：
-  //   `index.md`        -> `/`
-  //   `plugins/index.md`-> `/plugins/`（输出为 plugins/index.html）
-  //   `about.md`        -> `/about`（cleanUrls）
+  // `page` 是 rewrites 之后的路径，按输出约定推导 URL：
+  //   `index.md` → `/`、`plugins/index.md` → `/plugins/`、`about.md` → `/about`
   const canonical = `${siteUrl}${resolveRoutePath(page)}`
 
   const head: HeadConfig[] = []

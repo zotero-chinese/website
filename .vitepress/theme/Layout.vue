@@ -3,12 +3,12 @@ import { inBrowser, useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { watchEffect } from 'vue'
 
-import Banner from './components/layout/banner.vue'
-import DocFooter from './components/layout/doc-footer.vue'
-import GitInfo from './components/git/git-info.vue'
-import Giscus from './components/ui/giscus.vue'
+import Banner from './components/layout/Banner.vue'
+import DocFooter from './components/layout/DocFooter.vue'
+import GitInfo from './components/git/GitInfo.vue'
+import Giscus from './components/layout/Giscus.vue'
 
-import { useLanguageNotification } from './composables/use-language-notification.ts'
+import { useLanguageNotification } from './composables/useLanguageNotification.ts'
 
 useLanguageNotification()
 

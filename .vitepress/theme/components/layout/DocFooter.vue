@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useData } from 'vitepress'
 import { computed } from 'vue'
-import ContributingIcon from '../icons/contributing-icon.vue'
-import CopyrightIcon from '../icons/copyright-icon.vue'
+import ContributingIcon from '../icons/ContributingIcon.vue'
+import CopyrightIcon from '../icons/CopyrightIcon.vue'
 
 const { page } = useData()
 

@@ -1,26 +1,19 @@
 <script setup lang="ts">
 /**
- * 插件文档页头部信息栏。
+ * 插件文档页头部，由 wiki 的 md 变换注入到一级标题之后。
  *
- * 由 markdownTransform 注入到 user-guide/plugins/ 目录下的所有文档一级标题之后；
- * 插件仓库取自文档 frontmatter 的 `plugin` 字段，未标注时组件整体隐藏
- * （about-plugin、translate/* 等无标注文档不受影响）。
- *
- * 展示插件名称、Stars、作者、兼容性（适配 Zotero 版本）与最近更新时间，
- * 以及「官网 / 下载 / 反馈」三个操作入口；下载跳转插件商店抽屉
- * （deep-link，抽屉内提供全部下载渠道）。
- * 文案仅面向中文文档（zh wiki），无需 i18n。
+ * 仓库取自 frontmatter 的 `plugin` 字段，未标注时整体隐藏。
  */
 import { computed } from 'vue'
 import { useData } from 'vitepress'
-import { usePluginDownloads } from '@theme/composables/use-plugin-downloads'
+import { usePluginDownloads } from '@theme/composables/usePluginDownloads'
 import { data as plugins } from '@node/market-plugins/data/plugins.data'
 import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
-import GitHubIcon from '../icons/github-icon.vue'
+import GitHubIcon from '../icons/GitHubIcon.vue'
 
 const { frontmatter } = useData()
 
-/** 插件仓库：文档 frontmatter 的 `plugin` 字段，如 windingwind/zotero-better-notes */
+/** 如 windingwind/zotero-better-notes */
 const repo = computed<string | undefined>(() => {
   const r = frontmatter.value.plugin
   return typeof r === 'string' && r ? r : undefined
@@ -35,14 +28,14 @@ const storePlugin = computed(() =>
 const pluginName = computed(() => storePlugin.value?.name ?? full.value?.name ?? repo.value ?? '')
 const stars = computed(() => storePlugin.value?.stars ?? full.value?.stars)
 const author = computed(() => storePlugin.value?.author ?? full.value?.author)
-/** 适配的 Zotero 版本（如 "7,8" → "7、8"） */
+/** 如 "7,8" → "7、8" */
 const compatibility = computed(() => {
   const raw =
     storePlugin.value?.releases[0]?.targetZoteroVersion ??
     full.value?.releases[0]?.targetZoteroVersion
   return raw ? raw.replaceAll(',', '、') : undefined
 })
-/** 最近更新时间（ISO 8601） */
+/** ISO 8601 */
 const lastUpdated = computed(
   () => storePlugin.value?.lastUpdated ?? full.value?.releases[0]?.releaseDate,
 )
@@ -52,7 +45,7 @@ const updatedAt = computed(() =>
 
 const homepageUrl = computed(() => (repo.value ? `https://github.com/${repo.value}` : ''))
 const issuesUrl = computed(() => (repo.value ? `https://github.com/${repo.value}/issues/new` : ''))
-/** 下载：跳转插件商店并自动弹出该插件的下载抽屉 */
+/** 跳转商店并自动弹出该插件的下载抽屉 */
 const storeUrl = computed(() =>
   repo.value ? `/plugins/#plugin=${encodeURIComponent(repo.value)}` : '',
 )

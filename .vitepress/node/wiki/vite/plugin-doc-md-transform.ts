@@ -1,15 +1,12 @@
 import type { Plugin } from 'vite'
 
 /**
- * 插件文档（wiki 子模块 `user-guide/plugins/` 下的页面）的 markdown 预处理。
- *
- * 为每个插件文档注入头部信息栏与末尾反馈入口。组件内部根据 frontmatter 的
- * `plugin` 字段决定是否显示，未标注的文档（如 about-plugin、translate/* 等）
- * 组件自动隐藏，因此无需在此解析 frontmatter。
+ * wiki `user-guide/plugins/` 文档的 markdown 预处理：注入头部信息栏与末尾反馈入口，
+ * 组件按 frontmatter 的 `plugin` 字段自行显隐。
  */
-export function MarkdownTransform(): Plugin {
+export function PluginDocMarkdownTransform(): Plugin {
   return {
-    name: 'zotero-chinese:plugin-md-transform',
+    name: 'zotero-chinese:plugin-doc-md-transform',
     enforce: 'pre',
     transform(code, id) {
       if (!/user-guide\/plugins\/.*\.md/.test(id)) return null
@@ -24,8 +21,8 @@ function injectPluginDocComponents(code: string): string {
   // 前置 script setup（参照 CSL 详情页的注入方式，保证组件可用）
   const scriptSetup = [
     '<script setup>',
-    'import PluginDocHeader from "@theme/components/market-plugins/plugin-doc-header.vue"',
-    'import PluginFeedback from "@theme/components/market-plugins/plugin-feedback.vue"',
+    'import PluginDocHeader from "@theme/components/wiki/PluginDocHeader.vue"',
+    'import PluginFeedback from "@theme/components/wiki/PluginFeedback.vue"',
     '</script>',
   ].join('\n')
 

@@ -6,7 +6,7 @@ import { readRawPlugins, transformPlugins } from '../data/plugin-data.ts'
 const pluginsOut = path.resolve('src/public/plugin-data')
 
 /** 为每个插件生成一份完整数据（含全部版本与下载信息），供下载弹窗按需 fetch */
-export function DataAssets(): Plugin {
+export function PluginDataAssets(): Plugin {
   return {
     name: 'zotero-chinese:plugin-data-assets',
     buildStart() {

@@ -1,22 +1,24 @@
 import { defineConfig } from 'vitepress'
 import { head } from './config/head.ts'
-import { markdown } from './config/markdown.ts'
-import { nav, navEn } from './config/nav.ts'
-import { sidebar } from './config/sidebar.ts'
 import { locales } from './config/locales.ts'
+import { markdown } from './config/markdown.ts'
 import { themeConfig } from './config/theme-config.ts'
-import { buildEnd } from './node/build-end.ts'
 import { srcExclude as blogSrcExclude, rewrites as blogRewrites } from './node/blog/index.ts'
-import { srcExclude as styleSrcExclude, rewrites as styleRewrites } from './node/market-styles/index.ts'
+import { feed } from './node/feed.ts'
+import * as git from './node/git/index.ts'
 import {
-  rewrites as wikiRewrites,
-  srcExclude as wikiSrcExclude,
-  withSearchRender,
-} from './node/wiki/index.ts'
-import { transformHead, transformPageData } from './node/seo.ts'
+  srcExclude as styleSrcExclude,
+  rewrites as styleRewrites,
+} from './node/market-styles/index.ts'
+import { attachPageHead, attachPageMeta } from './node/seo.ts'
 import { transformItems } from './node/sitemap.ts'
 import vite from './node/vite.ts'
+import { rewrites as wikiRewrites, srcExclude as wikiSrcExclude } from './node/wiki/index.ts'
 
+/**
+ * 站点配置的组合根：声明式配置（`config/`）与各板块片段（`node/`）在此拼装。
+ * 一个钩子常由多个板块各贡献一段（如 SEO + Git），板块之间不互相调用。
+ */
 export default defineConfig({
   srcDir: 'src',
 
@@ -38,35 +40,30 @@ export default defineConfig({
 
   locales,
 
-  themeConfig: {
-    ...themeConfig(),
-    // 站内搜索只索引 wiki 文档（见 node/wiki）
-    search: withSearchRender(themeConfig().search),
-    editLink: {
-      // 注意：pattern 会被序列化到客户端，必须自包含，不能引用外部函数
-      pattern: ({ filePath }) =>
-        // wiki 子模块的页面回到 wiki 仓库编辑
-        filePath.startsWith('repos/wiki/')
-          ? `https://github.com/zotero-chinese/wiki/edit/main/${filePath.slice('repos/wiki/'.length)}`
-          : `https://github.com/zotero-chinese/website/edit/main/src/${filePath}`,
-      text: '在 GitHub 上修改此页',
-    },
-  },
+  themeConfig,
 
   head,
 
   markdown,
 
-  // SEO：为每页生成唯一的 title / description / canonical / JSON-LD
-  transformPageData,
-  transformHead,
+  // SEO 生成每页唯一的 title / description，随后挂载 Git 信息供页脚渲染
+  transformPageData(pageData, ctx) {
+    attachPageMeta?.(pageData, ctx)
+    git.transformPageData(pageData)
+  },
 
-  ignoreDeadLinks: [
-    // ignore all localhost links
-    /^https?:\/\/localhost/,
-  ],
+  // canonical / og / hreflang / JSON-LD
+  transformHead: attachPageHead,
 
-  buildEnd,
+  ignoreDeadLinks: [/^https?:\/\/localhost/],
+
+  // 顺序不可颠倒：RSS 会预热 wiki 的 git 时间戳缓存，lastmod 回填可直接复用
+  async buildEnd(config) {
+    await feed(config)
+
+    const lastmodCount = await git.buildEnd(config)
+    console.log(`🎉 sitemap lastmod: ${lastmodCount} 条`)
+  },
 
   vite,
 

@@ -4,14 +4,14 @@ import type { Ref } from 'vue'
 import { data as styles } from '@node/market-styles/data/styles.data'
 import { getStyleFieldOptions } from '@node/market-styles/data/style-fields'
 
-import MarketSearch from '@theme/components/market/market-search.vue'
-import MarketTagsFilter from '@theme/components/market/market-tags-filter.vue'
-import MarketToolBar from '@theme/components/market/market-toolbar.vue'
+import MarketSearch from '@theme/components/market/MarketSearch.vue'
+import MarketTagsFilter from '@theme/components/market/MarketTagsFilter.vue'
+import MarketToolBar from '@theme/components/market/MarketToolbar.vue'
 
 import { syncRef, useUrlSearchParams } from '@vueuse/core'
 import { computed, ref, toRef } from 'vue'
-import StyleCardWithPop from './style-card-with-pop.vue'
-import StyleCardWithPreview from './style-card-with-preview.vue'
+import StyleCardWithPop from './StyleCardWithPop.vue'
+import StyleCardWithPreview from './StyleCardWithPreview.vue'
 
 const allTags = [...new Set(styles.flatMap((style) => style.tags ?? []))]
   .sort((a, b) => a.localeCompare(b, 'zh'))
