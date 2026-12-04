@@ -107,7 +107,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: build-result
-          path: src/.vitepress/dist
+          path: .vitepress/dist
 
       # 增量推送需要记住「哪些 URL 已推过、推的是哪个版本的 lastmod」。
       # 状态文件丢失只会退化为全量推送（安全但浪费配额），不会推错页面。

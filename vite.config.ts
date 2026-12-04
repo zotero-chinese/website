@@ -1,26 +1,21 @@
 import { defineConfig } from 'vite-plus'
 
 export default defineConfig({
+  test: {
+    include: ['test/**/*.test.ts'],
+  },
+
   lint: {
     ignorePatterns: [
       '**/node_modules/**',
-      '**/src/wiki/**',
-      '**/src/styles/detail/**',
-      '**/src/blog/**',
+      '**/src/repos/**',
       'scripts/**',
       '**/build/**',
       '**/dist/**',
     ],
   },
   fmt: {
-    ignorePatterns: [
-      '**/src/wiki/**',
-      '**/src/styles/detail/**',
-      '**/src/blog/**',
-      '**/node_modules/**',
-      '**/build/**',
-      '**/dist/**',
-    ],
+    ignorePatterns: ['**/src/repos/**', '**/node_modules/**', '**/build/**', '**/dist/**'],
     semi: false,
     singleQuote: true,
   },

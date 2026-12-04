@@ -47,7 +47,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 const siteUrl = (process.env.SITE_URL || 'https://zotero-chinese.com').replace(/\/$/, '')
-const sitemapPath = path.resolve('src/.vitepress/dist/sitemap.xml')
+const sitemapPath = path.resolve('.vitepress/dist/sitemap.xml')
 const statePath = path.resolve(process.env.SEO_STATE_PATH || '.seo-push-state.json')
 
 /** 默认的重推间隔：超过这个天数未推送的页面会被重新排队 */

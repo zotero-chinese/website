@@ -9,7 +9,7 @@ next: false
 ---
 
 <script setup>
-import PluginDetails from '@theme/components/PluginDetails.vue'
+import PluginDetails from '@theme/components/market-plugins/PluginDetails.vue'
 </script>
 
 <PluginDetails />

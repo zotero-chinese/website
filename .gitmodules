@@ -1,10 +1,10 @@
-[submodule "src/wiki"]
-	path = src/wiki
+[submodule "src/repos/wiki"]
+	path = src/repos/wiki
 	url = https://github.com/zotero-chinese/wiki.git
 	branch = main
-[submodule "src/styles/detail"]
-	path = src/styles/detail
+[submodule "src/repos/styles"]
+	path = src/repos/styles
 	url = https://github.com/zotero-chinese/styles.git
-[submodule "src/blog/blog-repo"]
-	path = src/blog/blog-repo
+[submodule "src/repos/blog"]
+	path = src/repos/blog
 	url = https://github.com/zotero-chinese/blog.git
