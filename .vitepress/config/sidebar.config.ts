@@ -1,10 +1,10 @@
 import type { DefaultTheme } from 'vitepress'
 import { omit } from 'es-toolkit'
-import { sidebar as wikiSideBar } from '../../src/wiki/.vitepress/sidebar.ts'
+import { sidebar as wikiSideBar } from '../../src/repos/wiki/.vitepress/sidebar.ts'
 
 export const sidebar: DefaultTheme.Sidebar = {
   ...omit(wikiSideBar, ['/contributing/']),
-  '/styles/detail/': [],
+  '/repos/styles/': [],
   '/blog/': [],
   '/': [
     { text: '关于我们', link: '/about' },

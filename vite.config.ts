@@ -4,9 +4,7 @@ export default defineConfig({
   lint: {
     ignorePatterns: [
       '**/node_modules/**',
-      '**/src/wiki/**',
-      '**/src/styles/detail/**',
-      '**/src/blog/**',
+      '**/src/repos/**',
       'scripts/**',
       '**/build/**',
       '**/dist/**',
@@ -14,9 +12,7 @@ export default defineConfig({
   },
   fmt: {
     ignorePatterns: [
-      '**/src/wiki/**',
-      '**/src/styles/detail/**',
-      '**/src/blog/**',
+      '**/src/repos/**',
       '**/node_modules/**',
       '**/build/**',
       '**/dist/**',

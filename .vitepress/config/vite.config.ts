@@ -23,7 +23,7 @@ export default defineConfig({
       {
         // @theme -> themeDir is a build-in alias of VitePress
         find: '@wiki',
-        replacement: resolve('src/wiki/'),
+        replacement: resolve('src/repos/wiki/'),
       },
       {
         find: '@data',

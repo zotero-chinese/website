@@ -13,7 +13,7 @@ const props = defineProps<{
 const { page } = useData()
 const githubLink = computed(() => {
   const path = page.value.filePath
-  if (path.match('wiki/')) return 'https://github.com/zotero-chinese/wiki'
+  if (path.match('repos/wiki/')) return 'https://github.com/zotero-chinese/wiki'
   else if (path.match('plugins/')) return 'https://github.com/zotero-chinese/zotero-plugins'
   else if (path.match('styles/')) return 'https://github.com/zotero-chinese/styles'
   else if (path.match('translators/')) return 'https://github.com/l0o0/translators_CN'

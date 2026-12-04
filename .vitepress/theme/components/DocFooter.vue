@@ -50,7 +50,7 @@ const licenseConfig = computed(() => {
       <span>
         若您有意共建中文社区，请阅读&nbsp;
         <a href="/contributing/">参与指南</a>
-        <span v-if="filePath.match('wiki/')">
+        <span v-if="filePath.match('repos/wiki/')">
           &nbsp;或&nbsp;
           <a href="/contributing/wiki/">文档贡献指南</a>
         </span>

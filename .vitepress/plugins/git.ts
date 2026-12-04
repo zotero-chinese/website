@@ -16,12 +16,12 @@ interface GitSource {
 }
 
 const WIKI_SOURCE: GitSource = {
-  dir: 'src/wiki',
+  dir: 'src/repos/wiki',
   repoUrl: 'https://github.com/zotero-chinese/wiki',
 }
 
 const STYLES_SOURCE: GitSource = {
-  dir: 'src/styles/detail',
+  dir: 'src/repos/styles',
   repoUrl: 'https://github.com/zotero-chinese/styles',
 }
 
@@ -31,7 +31,7 @@ const STYLES_SOURCE: GitSource = {
 const TRANSLATORS_REPO_URL = 'https://github.com/l0o0/translators_CN'
 
 /** wiki 页面在 srcDir 下的路径前缀 */
-const WIKI_PAGE_PREFIX = 'wiki/'
+const WIKI_PAGE_PREFIX = 'repos/wiki/'
 /** 每页最多列出的「最近提交」条数，wiki 与样式页共用，另加一条最早的提交 */
 const MAX_CHANGELOG = 20
 /**

@@ -22,15 +22,20 @@ export async function buildEnd(config: SiteConfig) {
   })
 
   const paths = await Array.fromAsync(
-    glob('src/wiki/**/*.md', {
-      exclude: ['README.md', '**/node_modules', 'src/wiki/README.md', 'src/wiki/index.md'],
+    glob('src/repos/wiki/**/*.md', {
+      exclude: [
+        'README.md',
+        '**/node_modules',
+        'src/repos/wiki/README.md',
+        'src/repos/wiki/index.md',
+      ],
     }),
   )
 
   // console.log(paths)
 
   // 在 wiki 子模块内用单次 git 遍历预填充时间戳缓存
-  await cacheAllGitTimestamps(path.resolve('src/wiki'), [':(glob)**/*.md'])
+  await cacheAllGitTimestamps(path.resolve('src/repos/wiki'), [':(glob)**/*.md'])
 
   // 获取每一条路径的 Git 时间
   const updatedDates = await Promise.all(
@@ -43,7 +48,7 @@ export async function buildEnd(config: SiteConfig) {
   )
 
   // 渲染 md
-  const posts = await createContentLoader('wiki/**/*.md', {
+  const posts = await createContentLoader('repos/wiki/**/*.md', {
     includeSrc: true,
     excerpt: true,
     // render: true,
@@ -61,7 +66,7 @@ export async function buildEnd(config: SiteConfig) {
     feed.addItem({
       title: frontmatter.title || getDefaultTitle(src!),
       id: `${siteUrl}${url}`,
-      link: `${siteUrl}${url.replace('wiki/', '')}`,
+      link: `${siteUrl}${url.replace('repos/wiki/', '')}`,
       description: excerpt || getTextSummary(src!),
       // content: html,
       author: [

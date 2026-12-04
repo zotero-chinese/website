@@ -17,24 +17,24 @@ export default defineConfig({
   srcDir: 'src',
 
   srcExclude: [
-    'wiki/index.md',
+    'repos/wiki/index.md',
     // '**/README.md',
     '**/_template.md',
-    'styles/detail/src/index.md',
-    // 与 `wiki/user-guide/index.md` 经 rewrites 后同为 `/user-guide/`，会产生重复页面
+    'repos/styles/src/index.md',
+    // 与 `repos/wiki/user-guide/index.md` 经 rewrites 后同为 `/user-guide/`，会产生重复页面
     'en/wiki/**',
   ],
   // outDir: 'dist',
 
   rewrites: {
-    'wiki/:id+': ':id+',
-    'styles/detail/src/:id+': 'styles/:id+',
-    'blog/blog-repo/posts/:id+': 'blog/posts/:id+',
+    'repos/wiki/:id+': ':id+',
+    'repos/styles/src/:id+': 'styles/:id+',
+    'repos/blog/posts/:id+': 'blog/posts/:id+',
 
     // 'en/:id+': '/:id+',
     'en/wiki/:id+': ':id+',
-    // 'en/styles/detail/src/:id+': '/styles/:id+',
-    // 'en/blog/blog-repo/posts/:id+': '/blog/posts/:id+',
+    // 'en/repos/styles/src/:id+': '/styles/:id+',
+    // 'en/repos/blog/posts/:id+': '/blog/posts/:id+',
   },
   cleanUrls: true,
 
@@ -125,8 +125,8 @@ export default defineConfig({
 
     editLink: {
       pattern: ({ filePath }) => {
-        if (filePath.startsWith('wiki')) {
-          return `https://github.com/zotero-chinese/wiki/edit/main/${filePath.replace('wiki/', '')}`
+        if (filePath.startsWith('repos/wiki')) {
+          return `https://github.com/zotero-chinese/wiki/edit/main/${filePath.replace('repos/wiki/', '')}`
         } else {
           return `https://github.com/zotero-chinese/website/edit/main/src/${filePath}`
         }
@@ -149,7 +149,7 @@ export default defineConfig({
         _render(src, env, md) {
           const html = md.render(src, env)
           if (env.frontmatter?.search === false) return ''
-          if (!env.relativePath.startsWith('wiki')) return ''
+          if (!env.relativePath.startsWith('repos/wiki')) return ''
           return html
         },
         locales: {

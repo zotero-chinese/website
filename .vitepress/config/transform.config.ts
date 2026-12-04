@@ -184,11 +184,11 @@ function translatorPageMeta(
  * 这里从正文首段自动提取，避免全站共用一条描述。
  */
 function contentPageMeta(pageData: PageData): { description?: string } | undefined {
-  // filePath 为 rewrites 之前的原始路径（如 `wiki/user-guide/quick-start.md`），
+  // filePath 为 rewrites 之前的原始路径（如 `repos/wiki/user-guide/quick-start.md`），
   // 而 relativePath 是已经重写后的路由路径（如 `user-guide/quick-start.md`），
   // 判断文档归属与读取源文件都必须用 filePath。
   if (!pageData.filePath) return undefined
-  if (!/^(wiki|blog)\//.test(pageData.filePath)) return undefined
+  if (!/^(repos\/wiki|blog)\//.test(pageData.filePath)) return undefined
   if (pageData.frontmatter.description) return undefined
 
   const source = readSource(pageData.filePath)
@@ -236,7 +236,7 @@ export const transformPageData: UserConfig['transformPageData'] = (
 
   // wiki 页面的标题补上「Zotero」上下文，提升与「zotero xxx」类查询的匹配度
   if (
-    pageData.filePath.startsWith('wiki/') &&
+    pageData.filePath.startsWith('repos/wiki/') &&
     typeof pageData.title === 'string' &&
     pageData.title !== siteName &&
     !/zotero/i.test(pageData.title)
@@ -301,7 +301,7 @@ const LANDING_DESCRIPTIONS: Record<string, string> = {
     '已停止维护的 Zotero 插件清单，标明其最后的兼容版本与替代方案，避免安装后无法使用。',
   'plugins/value-added.md':
     'Zotero 付费插件与增值服务清单，记录各插件的收费方式与功能范围，供用户按需选择。',
-  'blog/blog-repo/index.md': 'Zotero 中文社区博客文章归档，包含版本更新说明与社区动态。',
+  'repos/blog/index.md': 'Zotero 中文社区博客文章归档，包含版本更新说明与社区动态。',
   'public/readme.md': 'Zotero 中文社区站点仓库说明。',
   'user-guide/index.md':
     'Zotero 百科全书：涵盖安装、添加与编辑条目、管理文库、创建参考文献、同步与备份、插件配置等 Zotero 中文使用教程，并汇总了最常见的问题与解决办法。',
@@ -479,7 +479,7 @@ export const transformHead: UserConfig['transformHead'] = async (ctx: TransformC
     } else if (isIndexable(pageData.filePath)) {
       graph.push(organization)
 
-      const isArticle = /^(wiki|blog)\//.test(pageData.filePath)
+      const isArticle = /^(repos\/wiki|blog)\//.test(pageData.filePath)
       const lastUpdated = pageData.lastUpdated
       graph.push({
         '@type': isArticle ? 'TechArticle' : 'WebPage',

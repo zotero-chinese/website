@@ -3,7 +3,7 @@ import path from 'node:path'
 import type { Plugin } from 'vite'
 import { readRawPlugins, transformPlugins } from '../data/pluginData.ts'
 
-const stylesRoot = path.resolve('src/styles/detail/src')
+const stylesRoot = path.resolve('src/repos/styles/src')
 const stylesOut = path.resolve('src/public/styles-data')
 const pluginsOut = path.resolve('src/public/plugin-data')
 

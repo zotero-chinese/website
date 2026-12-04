@@ -11,7 +11,7 @@
       // "@/*": ["./src/*"],
       "@theme/*": ["./.vitepress/theme/*"],
       "@data/*": ["./.vitepress/data/*"],
-      "@wiki/*": ["./src/wiki/*"],
+      "@wiki/*": ["./src/repos/wiki/*"],
       "@styles/*": ["./src/styles/*"],
       "@translators/*": ["./src/translators/*"],
       "@plugins/*": ["./src/plugins/*"]

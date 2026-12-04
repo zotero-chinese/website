@@ -12,14 +12,14 @@ interface Post {
 declare const data: Post[]
 export { data }
 
-export default createContentLoader('blog/blog-repo/posts/!(_template|index).md', {
+export default createContentLoader('repos/blog/posts/!(_template|index).md', {
   // excerpt: true,
   transform(raw): Post[] {
     return raw
       .filter(({ frontmatter }) => !frontmatter.draft)
       .map(({ url, frontmatter }) => ({
         title: frontmatter.title,
-        url: url.replace('/blog-repo', ''),
+        url: url.replace('/repos', ''),
         date: formatDate(frontmatter.date),
       }))
       .sort((a, b) => b.date.time - a.date.time)

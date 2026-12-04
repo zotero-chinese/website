@@ -33,7 +33,7 @@ export { data }
 export default {
   async load(): Promise<PluginDoc[]> {
     const docs: PluginDoc[] = []
-    const files = globSync('src/wiki/user-guide/plugins/**/*.md')
+    const files = globSync('src/repos/wiki/user-guide/plugins/**/*.md')
     for (const file of files) {
       const content = readFileSync(file, 'utf8')
       const repo = extractPluginRepo(content)

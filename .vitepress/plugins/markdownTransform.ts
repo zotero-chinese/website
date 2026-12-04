@@ -18,7 +18,7 @@ export function MarkdownTransform(): Plugin {
       code = code.replaceAll(/\]\(https?:\/\/zotero-chinese\.com\//g, '](/')
 
       // CSL 样式部分
-      if (/styles\/detail\/.*\.md/.test(id)) {
+      if (/repos\/styles\/src\/.*\.md/.test(id)) {
         // 读取同目录 metadata.json，注入 frontmatter，
         // 使详情页标题、元数据、下载链接等可在 SSR 阶段渲染（利于 SEO），
         // 客户端也无需再 fetch

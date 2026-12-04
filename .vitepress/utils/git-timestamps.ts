@@ -11,7 +11,7 @@ import path from 'node:path'
  * 站点内容分布在主仓库与三个子模块中，`git log` 必须在各自的仓库里执行。
  * 每个仓库只需一次遍历，避免逐文件 spawn——逐文件读取 464 个文件约需 27 秒。
  */
-const REPOSITORIES = ['styles/detail', 'blog/blog-repo', 'wiki', '.'] as const
+const REPOSITORIES = ['repos/styles', 'repos/blog', 'repos/wiki', '.'] as const
 
 type CacheTimestamps = (root: string, pathspec?: string[]) => Promise<void>
 type ReadTimestamp = (file: string) => Promise<number>
