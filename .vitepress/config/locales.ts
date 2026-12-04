@@ -3,9 +3,6 @@ import { head } from './head.ts'
 import { nav, navEn } from './nav.ts'
 import { sidebar } from './sidebar.ts'
 
-// 注：`og:title` / `og:description` / `og:image` 等由 `node/seo.ts` 的 transformHead 按页生成，
-// 不在此处全局声明，否则会与页面级 head 重复
-
 /**
  * 站点多语言配置。
  *
