@@ -27,7 +27,7 @@ export default defineConfig({
       },
       {
         find: '@data',
-        replacement: resolve('src/.vitepress/data/'),
+        replacement: resolve('.vitepress/data/'),
       },
       // 覆盖 VitePress 内置的社交链接组件
       {
@@ -51,7 +51,7 @@ export default defineConfig({
      * @see https://github.com/unplugin/unplugin-vue-components?tab=readme-ov-file#usage
      */
     Components({
-      dirs: ['src/.vitepress/theme/components'],
+      dirs: ['.vitepress/theme/components'],
       // allow auto load markdown components under `./src/components/`
       extensions: ['vue', 'md'],
       // allow auto import and register components used in markdown

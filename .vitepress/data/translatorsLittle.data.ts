@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-const local_path = path.resolve('src/.vitepress/data/_data/dashboard.json')
+const local_path = path.resolve('.vitepress/data/_data/dashboard.json')
 const remote_path = 'https://github.com/l0o0/translators_CN/raw/master/data/dashboard.json'
 
 declare const data: { translators: TranslatorLittle[]; allItemTypes: string[] }

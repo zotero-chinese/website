@@ -9,8 +9,8 @@
     "moduleResolution": "Bundler",
     "paths": {
       // "@/*": ["./src/*"],
-      "@theme/*": ["./src/.vitepress/theme/*"],
-      "@data/*": ["./src/.vitepress/data/*"],
+      "@theme/*": ["./.vitepress/theme/*"],
+      "@data/*": ["./.vitepress/data/*"],
       "@wiki/*": ["./src/wiki/*"],
       "@styles/*": ["./src/styles/*"],
       "@translators/*": ["./src/translators/*"],
@@ -30,6 +30,6 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
-  "include": ["env.d.ts", "src/**/*.ts", "src/**/*.d.ts", "src/.vitepress/**/*"],
+  "include": ["env.d.ts", "src/**/*.ts", "src/**/*.d.ts", ".vitepress/**/*"],
   "exclude": ["**/node_modules/**", "**/dist/**", "template", "bin", "docs/snippets", "scripts"]
 }

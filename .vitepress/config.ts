@@ -14,11 +14,12 @@ export default defineConfig({
   description: 'Zotero 中文维护小组',
   lang: 'zh-CN',
 
+  srcDir: 'src',
+
   srcExclude: [
     'wiki/index.md',
     // '**/README.md',
     '**/_template.md',
-    '**/.vitepress/**',
     'styles/detail/src/index.md',
     // 与 `wiki/user-guide/index.md` 经 rewrites 后同为 `/user-guide/`，会产生重复页面
     'en/wiki/**',

@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-const local_path = path.resolve('src/.vitepress/data/_data/update-time.json')
+const local_path = path.resolve('.vitepress/data/_data/update-time.json')
 
 export default {
   async load(): Promise<{ lastUpdate?: string }> {

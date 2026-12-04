@@ -5,22 +5,22 @@ import { ofetch } from 'ofetch'
 
 const data_list = [
   {
-    local_path: 'src/.vitepress/data/_data/plugins.json',
+    local_path: '.vitepress/data/_data/plugins.json',
     remote_url:
       'https://api.github.com/repos/zotero-chinese/zotero-plugins/contents/dist/plugins.json?ref=gh-pages',
   },
   {
-    local_path: 'src/.vitepress/data/_data/update-time.json',
+    local_path: '.vitepress/data/_data/update-time.json',
     remote_url:
       'https://api.github.com/repos/zotero-chinese/zotero-plugins/contents/dist/shields.json?ref=gh-pages',
   },
   {
-    local_path: 'src/.vitepress/data/_data/charts.json',
+    local_path: '.vitepress/data/_data/charts.json',
     remote_url:
       'https://api.github.com/repos/zotero-chinese/zotero-plugins/contents/dist/charts.json?ref=gh-pages',
   },
   {
-    local_path: 'src/.vitepress/data/_data/dashboard.json',
+    local_path: '.vitepress/data/_data/dashboard.json',
     remote_url:
       'https://api.github.com/repos/l0o0/translators_CN/contents/data/dashboard.json?ref=master',
   },
@@ -48,22 +48,22 @@ for (const d of data_list) {
 // Contributors images
 const contributors_list = [
   // {
-  //   local_path: 'src/.vitepress/data/_data/contributors_zotero-chinese_wiki.svg',
+  //   local_path: '.vitepress/data/_data/contributors_zotero-chinese_wiki.svg',
   //   remote_url:
   //       'https://github.com/zotero-chinese/.github/raw/main/.github-contributors/zotero-chinese_wiki.svg',
   // },
   // {
-  //   local_path: 'src/.vitepress/data/_data/contributors_zotero-chinese_zotero-plugins.svg',
+  //   local_path: '.vitepress/data/_data/contributors_zotero-chinese_zotero-plugins.svg',
   //   remote_url:
   //       'https://github.com/zotero-chinese/.github/raw/main/.github-contributors/zotero-chinese_zotero-plugins.svg',
   // },
   // {
-  //   local_path: 'src/.vitepress/data/_data/contributors_zotero-chinese_styles.svg',
+  //   local_path: '.vitepress/data/_data/contributors_zotero-chinese_styles.svg',
   //   remote_url:
   //       'https://github.com/zotero-chinese/.github/raw/main/.github-contributors/zotero-chinese_styles.svg',
   // },
   // {
-  //   local_path: 'src/.vitepress/data/_data/contributors_l0o0_translators_CN.svg',
+  //   local_path: '.vitepress/data/_data/contributors_l0o0_translators_CN.svg',
   //   remote_url:
   //       'https://github.com/zotero-chinese/.github/raw/main/.github-contributors/l0o0_translators_CN.svg',
   // },

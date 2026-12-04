@@ -3,7 +3,7 @@ import fs from 'fs-extra'
 
 export default {
   async paths() {
-    const translators = fs.readJsonSync('src/.vitepress/data/_data/dashboard.json') as Translators
+    const translators = fs.readJsonSync('.vitepress/data/_data/dashboard.json') as Translators
 
     // translators 数据中存在同一 translatorID 对应多个文件的情况
     // （例如同一站点的两个抓取实现），若全部展开会生成重复路由，

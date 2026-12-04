@@ -6,10 +6,10 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "vitepress dev src",
-    "build": "vitepress build src",
+    "dev": "vitepress dev",
+    "build": "vitepress build",
     "build:tsc": "vue-tsc",
-    "preview": "vitepress preview src",
+    "preview": "vitepress preview",
     "check": "vp check --fix",
     "staged": "vp staged",
     "git:update": "git submodule update --remote --recursive",
