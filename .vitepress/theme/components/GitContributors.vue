@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { GitContributor } from '@data/git-types'
+import type { GitContributor } from '@node/git/git-types'
 import { computed, ref, watch } from 'vue'
 
 const props = defineProps<{

@@ -64,7 +64,7 @@ function getSortKeys(title: string): string[] {
 }
 
 export default {
-  watch: ['../../src/repos/styles/**/metadata.json'],
+  watch: ['../../../../src/repos/styles/**/metadata.json'],
   load(watchedFiles: string[]) {
     // watchFiles 是一个所匹配文件的绝对路径的数组。
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StyleSummary } from '@data/styles.data'
+import type { StyleSummary } from '@node/market-styles/data/styles.data'
 import { ref } from 'vue'
 
 const props = defineProps<{

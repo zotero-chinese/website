@@ -9,9 +9,12 @@ import { defineConfig } from 'vite'
 import Inspect from 'vite-plugin-inspect'
 import VueDevTools from 'vite-plugin-vue-devtools'
 import llmstxt from 'vitepress-plugin-llms'
-import { CslAssets } from '../plugins/cslAssets.ts'
-import { DataAssets } from '../plugins/dataAssets.ts'
-import { MarkdownTransform } from '../plugins/markdownTransform.ts'
+import { MarkdownLinks } from './markdown/links.ts'
+import { CslAssets } from './market-styles/vite/csl-assets.ts'
+import { DataAssets as StyleDataAssets } from './market-styles/vite/data-assets.ts'
+import { MarkdownTransform as StyleMarkdownTransform } from './market-styles/vite/md-transform.ts'
+import { DataAssets as PluginDataAssets } from './market-plugins/vite/data-assets.ts'
+import { MarkdownTransform as PluginMarkdownTransform } from './market-plugins/vite/md-transform.ts'
 
 export default defineConfig({
   define: {
@@ -26,8 +29,8 @@ export default defineConfig({
         replacement: resolve('src/repos/wiki/'),
       },
       {
-        find: '@data',
-        replacement: resolve('.vitepress/data/'),
+        find: '@node',
+        replacement: resolve('.vitepress/node/'),
       },
       // 覆盖 VitePress 内置的社交链接组件
       {
@@ -66,10 +69,14 @@ export default defineConfig({
      */
     Icons(),
 
-    MarkdownTransform(),
+    // markdown 文本处理：站点链接归一 + 各板块的页面注入
+    MarkdownLinks(),
+    StyleMarkdownTransform(),
+    PluginMarkdownTransform(),
 
     // 生成 public/styles-data/ 与 public/plugin-data/ 下的静态数据 JSON
-    DataAssets(),
+    StyleDataAssets(),
+    PluginDataAssets(),
 
     llmstxt({
       ignoreFiles: ['translators/**', 'styles/**', 'plugins/**'],

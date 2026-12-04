@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-const local_path = path.resolve('.vitepress/data/_data/charts.json')
+const local_path = path.resolve('.vitepress/node/market-plugins/data/raw/charts.json')
 const remote_path =
   'https://raw.githubusercontent.com/zotero-chinese/zotero-plugins/gh-pages/dist/charts.json'
 

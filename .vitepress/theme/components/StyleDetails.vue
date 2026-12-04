@@ -2,7 +2,7 @@
 import { useData } from 'vitepress'
 import { computed } from 'vue'
 
-import { getStyleFieldLabel } from '@data/styleFields'
+import { getStyleFieldLabel } from '@node/market-styles/data/style-fields'
 
 const { page } = useData()
 

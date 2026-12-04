@@ -4,13 +4,18 @@ import { glob } from 'node:fs/promises'
 import path from 'node:path'
 import { Feed } from 'feed'
 import { cacheAllGitTimestamps, createContentLoader, getGitTimestamp } from 'vitepress'
-import { getDefaultTitle, getTextSummary } from '../utils/markdown.ts'
-import { applySitemapLastmod } from '../utils/git-timestamps.ts'
+import { getDefaultTitle, getTextSummary } from './markdown/text.ts'
 
 const siteUrl = 'https://zotero-chinese.com'
 
-export async function buildEnd(config: SiteConfig) {
-  const feed = new Feed({
+/**
+ * 生成站点 RSS 订阅源（`feed.xml`）。
+ *
+ * 数据源是 wiki 子模块的文档页：百科全书是本站更新最频繁的部分，
+ * 但产物是站点级输出，因此放在 node 根而非 wiki 域内。
+ */
+export async function feed(config: SiteConfig) {
+  const rss = new Feed({
     title: 'Zotero 中文社区',
     description: 'Zotero 中文维护小组',
     id: siteUrl,
@@ -32,8 +37,6 @@ export async function buildEnd(config: SiteConfig) {
     }),
   )
 
-  // console.log(paths)
-
   // 在 wiki 子模块内用单次 git 遍历预填充时间戳缓存
   await cacheAllGitTimestamps(path.resolve('src/repos/wiki'), [':(glob)**/*.md'])
 
@@ -51,7 +54,6 @@ export async function buildEnd(config: SiteConfig) {
   const posts = await createContentLoader('repos/wiki/**/*.md', {
     includeSrc: true,
     excerpt: true,
-    // render: true,
   }).load()
 
   // 匹配时间
@@ -63,12 +65,11 @@ export async function buildEnd(config: SiteConfig) {
   posts.sort((a, b) => b.frontmatter.updated - a.frontmatter.updated)
 
   for (const { url, excerpt, frontmatter, src } of posts) {
-    feed.addItem({
+    rss.addItem({
       title: frontmatter.title || getDefaultTitle(src!),
       id: `${siteUrl}${url}`,
       link: `${siteUrl}${url.replace('repos/wiki/', '')}`,
       description: excerpt || getTextSummary(src!),
-      // content: html,
       author: [
         {
           name: 'Zotero 中文社区',
@@ -78,13 +79,8 @@ export async function buildEnd(config: SiteConfig) {
     })
   }
 
-  writeFileSync(path.join(config.outDir, 'feed.xml'), feed.rss2())
+  writeFileSync(path.join(config.outDir, 'feed.xml'), rss.rss2())
   // 旧站点兼容性
   copyFileSync(path.join(config.outDir, 'feed.xml'), path.join(config.outDir, 'rss.rss'))
   console.log('🎉 RSS generated')
-
-  // sitemap 的 lastmod：让搜索引擎（以及 seo-push 的增量筛选）能判断页面新旧。
-  // 必须在 RSS 之后，因为上面已经用同一套 git 缓存预热过 wiki 子模块。
-  const lastmodCount = await applySitemapLastmod(config, cacheAllGitTimestamps, getGitTimestamp)
-  console.log(`🎉 sitemap lastmod: ${lastmodCount} 条`)
 }

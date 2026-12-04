@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TranslatorLittle } from '@data/translatorsLittle.data'
+import type { TranslatorLittle } from '@node/market-translators/data/translators.data'
 import { useItemType, useSortedItemTypes, useTranslatorType } from '../composables/localize'
 
 const props = defineProps<{ translator: TranslatorLittle }>()

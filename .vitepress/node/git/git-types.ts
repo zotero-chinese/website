@@ -21,7 +21,7 @@ export interface GitCommit {
   commitUrl?: string
 }
 
-/** 构建期写入 `page.git` 的数据，由 plugins/git.ts 生成 */
+/** 构建期写入 `page.git` 的数据，由 node/git/git.ts 生成 */
 export interface GitPageData {
   contributors?: GitContributor[]
   changelog?: GitCommit[]

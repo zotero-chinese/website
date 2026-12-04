@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { PluginInfo, ReleaseInfo } from '@data/plugins.data'
-import { LATEST_ZOTERO_BETA_VERSION } from '@data/constant'
-import { getPluginDocUrl } from '@data/pluginDocs'
+import type { PluginInfo, ReleaseInfo } from '@node/market-plugins/data/plugins.data'
+import { LATEST_ZOTERO_BETA_VERSION } from '@node/market-plugins/data/constants'
+import { getPluginDocUrl } from '@node/market-plugins/data/plugin-docs'
 import { usePluginDownloads } from '@theme/composables/usePluginDownloads'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useMediaQuery } from '@vueuse/core'

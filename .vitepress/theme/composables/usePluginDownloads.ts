@@ -7,7 +7,7 @@
  * 供下载抽屉（PluginDownloadModal）与插件文档头部（PluginDocHeader）共用。
  */
 import { ref, watch, type Ref } from 'vue'
-import type { PluginFullInfo, ReleaseInfo } from '@data/plugins.data'
+import type { PluginFullInfo, ReleaseInfo } from '@node/market-plugins/data/plugins.data'
 
 export function usePluginDownloads(repo: Ref<string | undefined>) {
   // 完整插件数据（含全部版本与下载信息）

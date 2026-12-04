@@ -1,6 +1,6 @@
 import type { UserConfig } from 'vitepress'
 import { markdown as _markdown } from '../../src/repos/wiki/.vitepress/markdown.ts'
-import { restoreHtmlInlineLinkLevel } from '../utils/html-inline-link.ts'
+import { restoreHtmlInlineLinkLevel } from '../node/markdown/html-inline-link.ts'
 
 const WIKI_CONFIG = _markdown?.config
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Ref } from 'vue'
 
-import { data } from '@data/translatorsLittle.data'
+import { data } from '@node/market-translators/data/translators.data'
 import MarketSearch from '@theme/components/MarketSearch.vue'
 import MarketTagsFilter from '@theme/components/MarketTagsFilter.vue'
 

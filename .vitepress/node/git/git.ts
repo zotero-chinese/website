@@ -1,11 +1,11 @@
 import type { PageData } from 'vitepress'
-import type { ContributorInfo } from '../data/contributors.ts'
+import type { ContributorInfo } from './contributors.ts'
 // 本提交已把 changelogOmitted 简化为 number，GitChangelogOmitted 类型不再需要
-import type { GitCommit, GitContributor, GitPageData } from '../data/git-types.ts'
-import type { Translator } from '../data/translatorsLittle.data.ts'
+import type { GitCommit, GitContributor, GitPageData } from './git-types.ts'
+import type { Translator } from '../market-translators/data/translators.data.ts'
 import { execFileSync } from 'node:child_process'
 import { globSync } from 'node:fs'
-import { contributorInfos } from '../data/contributors.ts'
+import { contributorInfos } from './contributors.ts'
 
 /** 一个带 Git 历史的子仓库 */
 interface GitSource {
@@ -57,7 +57,7 @@ interface RawCommit {
   changes: { path: string; renamedFrom?: string }[]
 }
 
-/** CSL 样式详情页注入的 frontmatter，见 plugins/markdownTransform.ts */
+/** CSL 样式详情页注入的 frontmatter，见 node/market-styles/vite/md-transform.ts */
 interface StyleMetadata {
   dir?: string
   file?: string

@@ -1,5 +1,5 @@
-import type { WikiContributor } from '../../src/repos/wiki/.vitepress/contributors.ts'
-import { wikiContributors } from '../../src/repos/wiki/.vitepress/contributors.ts'
+import type { WikiContributor } from '../../../src/repos/wiki/.vitepress/contributors.ts'
+import { wikiContributors } from '../../../src/repos/wiki/.vitepress/contributors.ts'
 
 /**
  * 贡献者信息

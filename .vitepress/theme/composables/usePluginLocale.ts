@@ -1,6 +1,6 @@
-import type { PluginLocaleData } from '@data/plugin-locale'
+import type { PluginLocaleData } from '@theme/locales/plugin-market'
 import type { ComputedRef } from 'vue'
-import { getPluginLocale } from '@data/plugin-locale'
+import { getPluginLocale } from '@theme/locales/plugin-market'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
 

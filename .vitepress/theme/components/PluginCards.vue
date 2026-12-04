@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { PluginInfo } from '@data/plugins.data'
+import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
 
-import { LATEST_ZOTERO_BETA_VERSION } from '@data/constant'
-import { data as plugins } from '@data/plugins.data'
-import { data as pluginDocs } from '@data/pluginDocs.data'
+import { LATEST_ZOTERO_BETA_VERSION } from '@node/market-plugins/data/constants'
+import { data as plugins } from '@node/market-plugins/data/plugins.data'
+import { data as pluginDocs } from '@node/market-plugins/data/plugin-docs.data'
 import { searchPlugins } from '@theme/composables/pluginSearch'
-import { getPluginTags } from '@data/pluginTags'
+import { getPluginTags } from '@node/market-plugins/data/plugin-tags'
 import MarketSearch from '@theme/components/MarketSearch.vue'
 import MarketTagsFilter from '@theme/components/MarketTagsFilter.vue'
 import MarketToolBar from '@theme/components/MarketToolBar.vue'

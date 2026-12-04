@@ -7,9 +7,14 @@ import type {
 } from 'vitepress'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { attachGitInfo } from '../plugins/git.ts'
-import { getStyleFieldLabels } from '../data/styleFields.ts'
-import { getDefaultTitle, getTextSummary } from '../utils/markdown.ts'
+import { landingDescriptions as blogDescriptions } from './blog/index.ts'
+import { attachGitInfo } from './git/index.ts'
+import { landingDescriptions as pluginDescriptions } from './market-plugins/index.ts'
+import { landingDescriptions as styleDescriptions } from './market-styles/index.ts'
+import { getStyleFieldLabels } from './market-styles/data/style-fields.ts'
+import { landingDescriptions as translatorDescriptions } from './market-translators/index.ts'
+import { getDefaultTitle, getTextSummary } from './markdown/text.ts'
+import { landingDescriptions as wikiDescriptions } from './wiki/index.ts'
 
 const siteUrl = 'https://zotero-chinese.com'
 
@@ -31,7 +36,7 @@ const MAX_DESCRIPTION_LENGTH = 150
 const fallbackDescription =
   'Zotero 中文社区提供 Zotero 中文教程、插件下载、中文 CSL 样式与转换器，帮助中文用户快速上手 Zotero 文献管理软件。'
 
-/** CSL 样式详情页注入的 frontmatter 结构（见 plugins/markdownTransform.ts） */
+/** CSL 样式详情页注入的 frontmatter 结构（见 node/market-styles/vite/md-transform.ts） */
 interface StyleFrontmatter {
   title?: string
   dir?: string
@@ -280,31 +285,15 @@ export const transformPageData: UserConfig['transformPageData'] = (
 const LANDING_DESCRIPTIONS: Record<string, string> = {
   'index.md':
     'Zotero 中文社区官方站点：提供 Zotero 中文教程（百科全书）、Zotero 插件商店、中文 CSL 样式（含 GB/T 7714 参考文献格式）与中文网页转换器，帮助中文用户快速上手 Zotero 文献管理软件。',
-  'plugins/index.md':
-    'Zotero 插件商店收录了社区维护的中文插件，支持按 Zotero 版本、功能标签与作者筛选排序，并为每个插件提供国内镜像下载地址，解决 GitHub 下载缓慢的问题。',
-  'en/plugins/index.md':
-    'The Zotero Plugin Store lists community-maintained plugins with version and tag filters, plus download mirrors for users in mainland China.',
-  'styles/index.md':
-    '中文 CSL 样式库收录了 300 余个符合中文排版习惯的参考文献格式，涵盖 GB/T 7714（顺序编码制与著者-出版年制）以及各大高校学位论文格式，可在 Zotero 与 Word 中直接使用。',
-  'en/styles/index.md':
-    'A collection of Chinese CSL styles covering GB/T 7714 and Chinese university thesis formats, usable in Zotero and Word.',
-  'translators/index.md':
-    'Zotero 中文转换器收录了社区维护的网页抓取规则，支持知网、万方、维普、百度学术等中文文献站点，可在 Zotero 中一键抓取中文文献的条目信息。',
-  'en/translators/index.md':
-    'Zotero translators for Chinese websites, covering CNKI, Wanfang, VIP and Baidu Scholar, maintained by the Chinese community.',
-  'blog/index.md': 'Zotero 中文社区的博客，发布版本更新说明、插件与样式动态以及社区活动记录。',
   'about.md':
     '了解 Zotero 中文社区：一个由志愿者组成的中文维护小组，负责维护 Zotero 中文文档、插件商店、中文 CSL 样式与转换器，与 Zotero 官方机构无从属关系。',
-  'plugins/charts.md':
-    'Zotero 插件排行榜：按 GitHub Star 数与下载量对社区插件排序，帮助用户快速发现最受欢迎的 Zotero 插件。',
-  'plugins/deprecated.md':
-    '已停止维护的 Zotero 插件清单，标明其最后的兼容版本与替代方案，避免安装后无法使用。',
-  'plugins/value-added.md':
-    'Zotero 付费插件与增值服务清单，记录各插件的收费方式与功能范围，供用户按需选择。',
-  'repos/blog/index.md': 'Zotero 中文社区博客文章归档，包含版本更新说明与社区动态。',
   'public/readme.md': 'Zotero 中文社区站点仓库说明。',
-  'user-guide/index.md':
-    'Zotero 百科全书：涵盖安装、添加与编辑条目、管理文库、创建参考文献、同步与备份、插件配置等 Zotero 中文使用教程，并汇总了最常见的问题与解决办法。',
+  // 各板块的落地页描述由板块自己维护
+  ...pluginDescriptions,
+  ...styleDescriptions,
+  ...translatorDescriptions,
+  ...blogDescriptions,
+  ...wikiDescriptions,
 }
 
 /**

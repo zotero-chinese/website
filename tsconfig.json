@@ -10,7 +10,7 @@
     "paths": {
       // "@/*": ["./src/*"],
       "@theme/*": ["./.vitepress/theme/*"],
-      "@data/*": ["./.vitepress/data/*"],
+      "@node/*": ["./.vitepress/node/*"],
       "@wiki/*": ["./src/repos/wiki/*"],
       "@styles/*": ["./src/styles/*"],
       "@translators/*": ["./src/translators/*"],

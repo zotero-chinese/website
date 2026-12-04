@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // TODO: 解决此文件类型检查错误
 
-import type { Translator } from '@data/translatorsLittle.data'
+import type { Translator } from '@node/market-translators/data/translators.data'
 import type { Ref } from 'vue'
 import { useData } from 'vitepress'
 import { toRef } from 'vue'

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // @ts-expect-error data 是 vitepress 的隐式导出
-import { data as _updateTime } from '@data/time.data'
+import { data as _updateTime } from '@node/time.data'
 // @ts-expect-error data 是 vitepress 的隐式导出
-import { data as _pluginUpdateTime } from '@data/update-time.data'
+import { data as _pluginUpdateTime } from '@node/market-plugins/data/update-time.data'
 
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useData } from 'vitepress'

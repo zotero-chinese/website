@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Ref } from 'vue'
 
-import { data as styles } from '@data/styles.data'
-import { getStyleFieldOptions } from '@data/styleFields'
+import { data as styles } from '@node/market-styles/data/styles.data'
+import { getStyleFieldOptions } from '@node/market-styles/data/style-fields'
 
 import MarketSearch from '@theme/components/MarketSearch.vue'
 import MarketTagsFilter from '@theme/components/MarketTagsFilter.vue'
