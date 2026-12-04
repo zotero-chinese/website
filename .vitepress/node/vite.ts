@@ -56,7 +56,7 @@ export default defineConfig({
       dts: resolve('components.d.ts'),
       dirs: [resolve('.vitepress/theme/components')],
       extensions: ['vue', 'md'],
-      include: [/\.vue$/, /\.vue\?vue/, /\.md$/],
+      include: [/\.vue$/, /\.vue\?vue/],
       resolvers: [ElementPlusResolver(), IconsResolver({ prefix: 'i' })],
     }),
 
@@ -74,7 +74,13 @@ export default defineConfig({
 
     // 生成 llms.txt / llms-full.txt，跳过纯数据页
     llmstxt({
-      ignoreFiles: ['translators/**', 'styles/**', 'plugins/**'],
+      ignoreFiles: [
+        'translators/**',
+        'styles/**',
+        'plugins/**',
+        // 上面是改写后的输出路径，插件收集阶段按源路径过滤
+        'repos/styles/src/**',
+      ],
     }),
 
     CslAssets(),
