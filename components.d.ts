@@ -77,7 +77,6 @@ declare module 'vue' {
     PluginAuthorCard: typeof import('./.vitepress/theme/components/market-plugins/PluginAuthorCard.vue')['default']
     PluginCard: typeof import('./.vitepress/theme/components/market-plugins/PluginCard.vue')['default']
     PluginCharts: typeof import('./.vitepress/theme/components/market-plugins/PluginCharts.vue')['default']
-    PluginDetails: typeof import('./.vitepress/theme/components/market-plugins/PluginDetails.vue')['default']
     PluginDocHeader: typeof import('./.vitepress/theme/components/wiki/PluginDocHeader.vue')['default']
     PluginDownloadModal: typeof import('./.vitepress/theme/components/market-plugins/PluginDownloadModal.vue')['default']
     PluginDownloadNotice: typeof import('./.vitepress/theme/components/market-plugins/PluginDownloadNotice.vue')['default']

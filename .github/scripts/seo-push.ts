@@ -104,10 +104,6 @@ const URL_PRIORITY: Array<{ pattern: RegExp; weight: number; label: string }> = 
     label: '教程正文',
   },
   { pattern: /\/blog\//, weight: 3, label: '博客' },
-  // 插件专题页（charts / deprecated / value-added）保留高优先级；
-  // 350+ 独立插件详情页归入长尾优先级，避免挤占百度每日 10 条配额
-  { pattern: /^https?:\/\/[^/]+\/plugins\/[^/]+\/[^/]+$/, weight: 5, label: '插件详情页' },
-  { pattern: /^https?:\/\/[^/]+\/en\/plugins\/[^/]+\/[^/]+$/, weight: 6, label: '英文插件详情页' },
   { pattern: /^https?:\/\/[^/]+\/plugins\/./, weight: 3, label: '插件页面' },
   { pattern: /^https?:\/\/[^/]+\/en\//, weight: 3, label: '英文页面' },
   { pattern: /^https?:\/\/[^/]+\/(?:contributing|about)(\/|$)/, weight: 4, label: '参与与关于' },
