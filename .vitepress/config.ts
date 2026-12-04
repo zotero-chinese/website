@@ -23,7 +23,9 @@ export default defineConfig({
   srcDir: 'src',
 
   srcExclude: [
-    // '**/README.md',
+    '**/README.md',
+    '**/readme.md',
+    '**/AGENTS.md',
     '**/_template.md',
     ...wikiSrcExclude,
     ...styleSrcExclude,

@@ -3,6 +3,7 @@ import { useData } from 'vitepress'
 import { computed } from 'vue'
 
 import { getStyleFieldLabel } from '@node/market-styles/data/style-fields'
+import { formatStyleClass, formatStyleFormat } from '@node/market-styles/data/style-format.ts'
 
 const { page } = useData()
 
@@ -41,20 +42,8 @@ const downloadLinks = computed(() => {
   }
 })
 
-const styleClass = computed(() => {
-  return style.value?.style_class === 'in-text' ? '文内引注' : '脚注'
-})
-
-const styleFormatMap: { [key: string]: string } = {
-  author: '著者',
-  'author-date': '著者—出版年',
-  numeric: '顺序编码',
-  label: '标签',
-  note: '脚注',
-}
-const styleFormat = computed(() => {
-  return styleFormatMap[style.value?.citation_format || ''] || style.value?.citation_format
-})
+const styleClass = computed(() => formatStyleClass(style.value?.style_class))
+const styleFormat = computed(() => formatStyleFormat(style.value?.citation_format))
 
 const fields = computed(() =>
   (style.value?.field ?? []).map((value) => ({
@@ -138,7 +127,7 @@ const fields = computed(() =>
 
     <h3 id="install">
       直接安装
-      <a class="header-anchor" href="#link" aria-label="Permalink to install" />
+      <a class="header-anchor" href="#install" aria-label="Permalink to install" />
     </h3>
 
     <p>单击以下任一链接，通过 Zotero Connector 直接安装：</p>
@@ -153,7 +142,7 @@ const fields = computed(() =>
 
     <h3 id="download">
       备用链接
-      <a class="header-anchor" href="#link" aria-label="Permalink to download" />
+      <a class="header-anchor" href="#download" aria-label="Permalink to download" />
     </h3>
 
     <p>单击以下任一链接，若未执行自动安装请下载后手动安装：</p>

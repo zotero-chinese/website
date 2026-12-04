@@ -10,6 +10,7 @@ import MarketToolBar from '@theme/components/market/MarketToolbar.vue'
 
 import { syncRef, useUrlSearchParams } from '@vueuse/core'
 import { computed, ref, toRef } from 'vue'
+import { STYLE_FORMAT_OPTIONS } from '@node/market-styles/data/style-format.ts'
 import StyleCardWithPop from './StyleCardWithPop.vue'
 import StyleCardWithPreview from './StyleCardWithPreview.vue'
 
@@ -99,11 +100,12 @@ const filtered = computed(() => {
         </el-icon>
       </template>
       <el-option label="所有" value="" />
-      <el-option label="著者" value="author" />
-      <el-option label="著者—出版年" value="author-date" />
-      <el-option label="顺序编码" value="numeric" />
-      <el-option label="脚注" value="note" />
-      <el-option label="标签" value="label" />
+      <el-option
+        v-for="item in STYLE_FORMAT_OPTIONS"
+        :key="item.value"
+        :label="item.label"
+        :value="item.value"
+      />
     </el-select>
 
     <!-- 学科分类 -->

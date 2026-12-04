@@ -1,4 +1,5 @@
 import type { SiteConfig } from 'vitepress'
+import type { Translator } from '../market-translators/data/translators.data.ts'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -56,6 +57,41 @@ export async function collectGitTimestamps(
 }
 
 /**
+ * 为动态数据驱动的页面（转换器详情页及列表页）提取精确更新时间，
+ * 避免它们在 sitemap 中全部共享动态路由模板文件的 git 提交时间。
+ */
+function buildDynamicTimestamps(): Map<string, number> {
+  const map = new Map<string, number>()
+
+  const toMs = (raw?: string): number | undefined => {
+    if (!raw) return undefined
+    const ms = new Date(raw).getTime()
+    return Number.isNaN(ms) ? undefined : ms
+  }
+
+  const dashPath = path.resolve('.vitepress/node/market-translators/data/raw/dashboard.json')
+  if (existsSync(dashPath)) {
+    try {
+      const dash = JSON.parse(readFileSync(dashPath, 'utf8')) as Record<string, Translator>
+      let latestTransMs = 0
+      for (const translator of Object.values(dash)) {
+        const ms = toMs(translator.header?.lastUpdated)
+        const id = translator.header?.translatorID
+        if (!ms || !id) continue
+        map.set(`translators/${id}`, ms)
+        if (ms > latestTransMs) latestTransMs = ms
+      }
+      if (latestTransMs) {
+        map.set('translators/', latestTransMs)
+        map.set('en/translators/', latestTransMs)
+      }
+    } catch {}
+  }
+
+  return map
+}
+
+/**
  * 为 sitemap 的每个 `<url>` 回填 `<lastmod>`，返回写入条数。
  *
  * 不用 `lastUpdated`：那会在页脚多出「最后更新」UI，且只覆盖主仓库。
@@ -92,7 +128,9 @@ export async function applySitemapLastmod(
     cacheAllGitTimestamps,
     getGitTimestamp,
   )
-  if (!timestamps.size) return 0
+  // 动态路由页面的时间来自数据本身，优先级高于模板文件的提交时间
+  const dynamicTimestamps = buildDynamicTimestamps()
+  if (!timestamps.size && !dynamicTimestamps.size) return 0
 
   let written = 0
   const patched = xml.replace(/<url>([\s\S]*?)<\/url>/g, (block, inner: string) => {
@@ -106,7 +144,7 @@ export async function applySitemapLastmod(
       return block
     }
     const source = sourceByUrl.get(url)
-    const ts = source && timestamps.get(source)
+    const ts = dynamicTimestamps.get(url) ?? (source && timestamps.get(source))
     if (!ts) return block
     written++
     // schema 要求 lastmod 紧跟 loc，位于 changefreq / priority 之前

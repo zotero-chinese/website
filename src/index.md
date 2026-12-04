@@ -36,18 +36,18 @@ features:
   - icon: ❓
     title: 导入条目的常见问题
     details: 导入条目遇到了问题？来这里查看解决方法！
-    link: /user-guide/faqs/update-translators/
+    link: /user-guide/faqs/update-translators
   - icon: ❔
     title: 引用参考文献的常见问题
     details: 创建的引注和参考文献看起来不太对？解决它！
-    link: /user-guide/faqs/word-addon/
+    link: /user-guide/faqs/word-addon
   - icon: 🌐
     title: 中文网站转换器
     details: 为中文网络维护的 Zotero 转换器.
     link: /translators/
   - icon: 📦
     title: 转换器开发指南
-    details: 为中文网络维护的 Zotero 转换器.
+    details: 学习编写与维护 Zotero 网页转换器（Translator），适配中文学术数据库.
     link: /translator-dev-guide/
   - icon: 🧩
     title: 插件开发手册

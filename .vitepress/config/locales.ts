@@ -25,14 +25,6 @@ export const locales: UserConfig['locales'] = {
             'Zotero, Zotero中文, Zotero中文社区, Zotero教程, Zotero下载, Zotero插件, Zotero插件商店, Zotero参考文献格式, Zotero引用格式, CSL样式, GB/T 7714, 中文引用格式, Zotero Translator, 文献管理软件',
         },
       ],
-      ['meta', { property: 'og:title', content: 'Zotero 中文社区' }],
-      [
-        'meta',
-        {
-          property: 'og:description',
-          content: 'Zotero 中文使用手册、插件商店、CSL 样式、Translator 及开发者文档',
-        },
-      ],
     ],
     themeConfig: {
       nav,
@@ -58,15 +50,6 @@ export const locales: UserConfig['locales'] = {
           name: 'keywords',
           content:
             'Zotero, Zotero Chinese, Zotero Chinese Community, Zotero Plugin, Zotero Plugin Store, Zotero Plugin Market, Zotero Plugin Marketplace, Zotero Chinese CSL Style, GB/T 7714',
-        },
-      ],
-      ['meta', { property: 'og:title', content: 'Zotero Chinese Community' }],
-      [
-        'meta',
-        {
-          property: 'og:description',
-          content:
-            'Zotero Chinese Community, Zotero Plugin Store, Zotero Plugin Market, Zotero Chinese CSL Style',
         },
       ],
     ],

@@ -11,18 +11,19 @@ const siteUrl = 'https://zotero-chinese.com'
 /**
  * 生成站点 RSS 订阅源（`feed.xml`）。
  *
- * 数据源是 wiki 子模块的文档页：百科全书是本站更新最频繁的部分，
+ * 数据源是 wiki 子模块的文档页与社区博客：百科全书是本站更新最频繁的部分，
  * 但产物是站点级输出，因此放在 node 根而非 wiki 域内。
  */
 export async function feed(config: SiteConfig) {
   const rss = new Feed({
     title: 'Zotero 中文社区',
-    description: 'Zotero 中文维护小组',
+    description:
+      'Zotero 中文社区提供 Zotero 中文使用手册、插件商店国内镜像、中文 CSL 参考文献样式、转换器与社区博客动态。',
     id: siteUrl,
     link: siteUrl,
-    language: 'zh',
-    image: 'https://zotero-chinese/logo.png',
-    favicon: 'https://zotero-chinese.com/logo.png',
+    language: 'zh-CN',
+    image: `${siteUrl}/logo.png`,
+    favicon: `${siteUrl}/logo.png`,
     copyright: 'Copyright © 2018-present Zotero 中文社区及贡献者',
   })
 
@@ -33,6 +34,7 @@ export async function feed(config: SiteConfig) {
         '**/node_modules',
         'src/repos/wiki/README.md',
         'src/repos/wiki/index.md',
+        'src/repos/wiki/AGENTS.md',
       ],
     }),
   )
@@ -50,32 +52,63 @@ export async function feed(config: SiteConfig) {
     }),
   )
 
-  // 渲染 md
-  const posts = await createContentLoader('repos/wiki/**/*.md', {
-    includeSrc: true,
-    excerpt: true,
-  }).load()
+  // 渲染 wiki 与社区博客 md
+  const [wikiPosts, blogPosts] = await Promise.all([
+    createContentLoader('repos/wiki/**/*.md', {
+      includeSrc: true,
+      excerpt: true,
+    }).load(),
+    createContentLoader('repos/blog/posts/!(_template|index).md', {
+      includeSrc: true,
+      excerpt: true,
+    }).load(),
+  ])
 
-  // 匹配时间
-  posts.map((post) => {
-    post.frontmatter.updated = updatedDates.find((v) => v.router === post.url)?.updated
-    return post
-  })
+  const feedItems: Array<{
+    title: string
+    link: string
+    description: string
+    authorName: string
+    date: Date
+  }> = []
 
-  posts.sort((a, b) => b.frontmatter.updated - a.frontmatter.updated)
+  for (const post of wikiPosts) {
+    if (post.url.endsWith('/AGENTS')) continue
+    const updated = updatedDates.find((v) => v.router === post.url)?.updated || new Date()
+    const cleanUrl = post.url.replace('/repos/wiki/', '/')
+    feedItems.push({
+      title: post.frontmatter.title || getDefaultTitle(post.src!),
+      link: `${siteUrl}${cleanUrl}`,
+      description: post.frontmatter.description || post.excerpt || getTextSummary(post.src!),
+      authorName: 'Zotero 中文社区',
+      date: updated,
+    })
+  }
 
-  for (const { url, excerpt, frontmatter, src } of posts) {
+  for (const post of blogPosts) {
+    if (post.frontmatter.draft) continue
+    const date = post.frontmatter.date ? new Date(`${post.frontmatter.date} UTC+8`) : new Date()
+    feedItems.push({
+      title: post.frontmatter.title || getDefaultTitle(post.src!),
+      link: `${siteUrl}${post.url}`,
+      description: post.frontmatter.description || post.excerpt || getTextSummary(post.src!),
+      authorName: Array.isArray(post.frontmatter.authors)
+        ? post.frontmatter.authors.join(', ')
+        : 'Zotero 中文社区',
+      date,
+    })
+  }
+
+  feedItems.sort((a, b) => b.date.getTime() - a.date.getTime())
+
+  for (const item of feedItems) {
     rss.addItem({
-      title: frontmatter.title || getDefaultTitle(src!),
-      id: `${siteUrl}${url}`,
-      link: `${siteUrl}${url.replace('repos/wiki/', '')}`,
-      description: excerpt || getTextSummary(src!),
-      author: [
-        {
-          name: 'Zotero 中文社区',
-        },
-      ],
-      date: frontmatter.updated || new Date(),
+      title: item.title,
+      id: item.link,
+      link: item.link,
+      description: item.description,
+      author: [{ name: item.authorName }],
+      date: item.date,
     })
   }
 
