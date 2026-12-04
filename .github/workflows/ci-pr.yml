@@ -17,6 +17,10 @@ jobs:
     steps:
       - name: Setup JS
         uses: zotero-plugin-dev/workflows/setup-js@main
+        with:
+          # 测试会导入子模块里的贡献者名单（src/repos/wiki/.vitepress）
+          # 用 true 而非 recursive：styles 的嵌套子模块 lib/locales 与此无关
+          submodules: true
       - name: Test
         run: vp test
 

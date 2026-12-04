@@ -2,11 +2,7 @@ import type { GitPageData } from './git-types.ts'
 
 declare module 'vitepress' {
   interface PageData {
-    /**
-     * 页面的 Git 信息，由 `node/git/git.ts` 在构建期注入。
-     *
-     * 只有 wiki 文档页、CSL 样式详情页与转换器详情页会带上该字段。
-     */
+    /** 页面要展示的贡献者与更新日志，由 `node/git/index.ts` 在构建期注入 */
     git?: GitPageData
   }
 }
