@@ -32,9 +32,7 @@ const releaseDateText = computed(() => formatReleaseDate(props.release.releaseDa
       <span v-if="recommendedLabel" class="recommended-badge">{{ recommendedLabel }}</span>
     </div>
     <ul class="release-meta">
-      <li>
-        {{ locale.pluginVersion }}<code>{{ release.xpiVersion }}</code>
-      </li>
+      <li>{{ locale.pluginVersion }}<code>{{ release.xpiVersion }}</code></li>
       <li>{{ locale.releaseDate }}{{ releaseDateText }}</li>
       <li>
         {{ locale.range }}Zotero {{ release.minZoteroVersion }} — {{ release.maxZoteroVersion }}
