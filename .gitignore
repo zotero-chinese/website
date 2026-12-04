@@ -15,14 +15,15 @@ dist
 **/.obsidian
 
 # 下载的数据
-**/data/_data/
+**/data/raw/
 
-# CSL 样式构建产物（由 cslAssets 插件从 styles 子模块复制）
-src/public/styles/
+# CSL 样式构建产物（由 CslAssets 插件从 styles 子模块复制）
+# 用 `**/` 而非 `src/` 开头：Vite 配置一旦在别处被加载，publicDir 会落到仓库根
+**/public/styles/
 
 # dataAssets 插件生成的按需加载数据
-src/public/styles-data/
-src/public/plugin-data/
+**/public/styles-data/
+**/public/plugin-data/
 
 # Local Netlify folder
 .netlify

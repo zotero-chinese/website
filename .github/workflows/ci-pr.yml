@@ -18,7 +18,7 @@ jobs:
       - name: Setup JS
         uses: zotero-plugin-dev/workflows/setup-js@main
       - name: Test
-        run: node --test checks/*.test.ts
+        run: vp test
 
   build:
     name: 构建
