@@ -27,9 +27,9 @@ export const themeConfig: DefaultTheme.Config = {
     options: {
       // 只索引 wiki 文档：市场页是数据驱动的列表，已自带筛选与搜索
       _render(src, env, md) {
+        if (!env.relativePath.startsWith('repos/wiki')) return ''
         const html = md.render(src, env)
         if (env.frontmatter?.search === false) return ''
-        if (!env.relativePath.startsWith('repos/wiki')) return ''
         return html
       },
       locales: {

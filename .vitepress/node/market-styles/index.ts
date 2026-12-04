@@ -9,7 +9,10 @@ export const srcExclude: string[] = [
   'repos/styles/lib/**',
   'repos/styles/.vitepress/**',
   'repos/styles/src/index.md',
+  // 测试夹具，站内无入口也不是站点页面
   'repos/styles/src/**/items.md',
+  'repos/styles/src/**/spec.md',
+  'repos/styles/src/**/expected.md',
 ]
 
 /** 原文目录 → 站点路径 */

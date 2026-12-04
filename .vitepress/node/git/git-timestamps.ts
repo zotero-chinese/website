@@ -48,6 +48,9 @@ export async function collectGitTimestamps(
       const ts = await getGitTimestamp(file)
       if (ts > 0) timestamps.set(file, ts)
     }
+
+    // 否则主仓库那一轮会重复处理子模块文件，缓存未命中后逐个 spawn `git log`
+    for (const file of owned) pending.splice(pending.indexOf(file), 1)
   }
 
   return timestamps
