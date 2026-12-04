@@ -571,11 +571,6 @@ export const attachPageHead: UserConfig['transformHead'] = async (ctx: Transform
             url: pagePlugin.author.url || undefined,
           },
           codeRepository: `https://github.com/${pagePlugin.repo}`,
-          offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: isEn ? 'USD' : 'CNY',
-          },
           publisher: { '@id': `${siteUrl}/#organization` },
         })
       } else {
