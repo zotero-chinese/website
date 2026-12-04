@@ -59,15 +59,13 @@ const filtered = computed(() => {
 </script>
 
 <template>
-  <ClientOnly>
-    <MarketToolBar>
-      <!-- 搜索 -->
-      <MarketSearch v-model="searchText" placeholder="搜索转换器名称或匹配网址..." />
-    </MarketToolBar>
+  <MarketToolBar>
+    <!-- 搜索 -->
+    <MarketSearch v-model="searchText" placeholder="搜索转换器名称或匹配网址..." />
+  </MarketToolBar>
 
-    <!-- 标签筛选 -->
-    <MarketTagsFilter v-model="selectedTags" :tags="translatorTypes" />
-  </ClientOnly>
+  <!-- 标签筛选 -->
+  <MarketTagsFilter v-model="selectedTags" :tags="translatorTypes" />
 
   <!-- 插件卡片列表 -->
   <el-row>

@@ -10,19 +10,9 @@ export function StyleMarkdownTransform(): Plugin {
     transform(code, id) {
       if (!/repos\/styles\/src\/.*\.md/.test(id)) return null
 
-      // 注入同目录 metadata.json 到 frontmatter，客户端无需再 fetch。
-      // 剔除已在正文呈现的超大 citations/bibliography 字段，避免每页多背数 KB
+      // 注入同目录 metadata.json 到 frontmatter，客户端无需再 fetch
       const metaPath = path.join(path.dirname(id), 'metadata.json')
-      let styleData = 'null'
-      if (existsSync(metaPath)) {
-        try {
-          const rawMeta = JSON.parse(readFileSync(metaPath, 'utf8')) as Record<string, unknown>
-          const { citations: _c, bibliography: _b, ...slimMeta } = rawMeta
-          styleData = JSON.stringify(slimMeta)
-        } catch {
-          styleData = readFileSync(metaPath, 'utf8').trim()
-        }
-      }
+      const styleData = existsSync(metaPath) ? readFileSync(metaPath, 'utf8').trim() : 'null'
 
       code = [
         '---',
