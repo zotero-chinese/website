@@ -422,8 +422,8 @@ export const attachPageHead: UserConfig['transformHead'] = async (ctx: Transform
    * 生成 JSON-LD 结构化数据
    *
    * 首页输出 WebSite + Organization（带 SearchAction），
-   * 插件详情页输出 SoftwareApplication，博客输出 BlogPosting，
-   * 其余内容页输出 TechArticle / WebPage + BreadcrumbList。
+   * 博客输出 BlogPosting、wiki 输出 TechArticle，
+   * 其余内容页输出 WebPage + BreadcrumbList。
    */
   function buildStructuredData(input: StructuredDataInput): HeadConfig[] {
     const { canonical, routePath, title, description, pageData, siteData } = input
@@ -488,7 +488,7 @@ export const attachPageHead: UserConfig['transformHead'] = async (ctx: Transform
           : {}),
       })
 
-      // 面包屑：用 URL 分段构造，跳过不存在落地页的虚拟中间目录（如插件 owner、posts、faqs）
+      // 面包屑：用 URL 分段构造，跳过不存在落地页的虚拟中间目录（如 posts、faqs）
       const segments = routePath.split('/').filter(Boolean)
       if (segments.length > 0) {
         const startIdx = isEn && segments[0] === 'en' ? 1 : 0

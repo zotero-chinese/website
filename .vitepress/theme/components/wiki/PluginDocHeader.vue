@@ -45,8 +45,10 @@ const updatedAt = computed(() =>
 
 const homepageUrl = computed(() => (repo.value ? `https://github.com/${repo.value}` : ''))
 const issuesUrl = computed(() => (repo.value ? `https://github.com/${repo.value}/issues/new` : ''))
-/** 下载：跳转插件详情页的下载区域 */
-const storeUrl = computed(() => (repo.value ? `/plugins/${repo.value}#downloads` : ''))
+/** 跳转商店并自动弹出该插件的下载抽屉 */
+const storeUrl = computed(() =>
+  repo.value ? `/plugins/#plugin=${encodeURIComponent(repo.value)}` : '',
+)
 </script>
 
 <template>
