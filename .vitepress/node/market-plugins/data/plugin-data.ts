@@ -205,7 +205,7 @@ let cachedTransformedPlugins: PluginFullInfo[] | null = null
 
 /**
  * 构建期共享的转换后插件全量数据（进程内缓存，避免 plugins.data、PluginDataAssets、
- * plugin-paths、seo 与 page-lastmod 重复读取和解析 plugins.json）。
+ * plugin-paths、seo 与 site-index 重复读取和解析 plugins.json）。
  */
 export function getTransformedPlugins(): PluginFullInfo[] {
   if (!cachedTransformedPlugins) {

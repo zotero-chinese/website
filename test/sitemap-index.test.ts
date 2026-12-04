@@ -15,6 +15,7 @@ function fakePage(options: {
   date?: string
   draft?: boolean
   contributors?: string[]
+  params?: Record<string, unknown>
 }) {
   const title = options.title ?? '标题'
   const pageData = {
@@ -25,6 +26,7 @@ function fakePage(options: {
     rawTitle: options.rawTitle ?? title,
     description: options.description ?? '描述',
     frontmatter: { date: options.date, draft: options.draft },
+    params: options.params,
     // 真实流程里由 `transformGitPageData` 写入；更新时间取自 changelog 首条
     git:
       options.contributors || options.lastmod
@@ -117,6 +119,53 @@ describe('site index', () => {
       contributors: ['Northword', 'YDX-2147483647'],
     })
     expect(page?.authors).toEqual(['Northword', 'YDX-2147483647'])
+  })
+
+  it('takes a plugin detail page time from its latest release, not from the template file', () => {
+    resetPages()
+    // 一个模板文件承载全部插件详情页，查模板的提交时间会让所有页面共用一个值
+    const page = record({
+      relativePath: 'plugins/00sapo/zotero-sidebrowser.md',
+      filePath: 'plugins/[owner]/[repo].md',
+      params: { plugin: { releases: [{ releaseDate: '2026-10-01T08:00:00Z' }] } },
+    })
+    expect(page?.lastmod).toBe(Date.parse('2026-10-01T08:00:00Z'))
+  })
+
+  it('falls back to the translator update time only without a changelog', () => {
+    resetPages()
+    const params = { translator: { header: { lastUpdated: '2026-09-02T00:00:00Z' } } }
+    expect(
+      record({
+        relativePath: 'translators/abc.md',
+        filePath: 'translators/[translatorID].md',
+        params,
+      })?.lastmod,
+    ).toBe(Date.parse('2026-09-02T00:00:00Z'))
+
+    // 有更新日志时时间更精确，不再退回 `header.lastUpdated`
+    resetPages()
+    const lastmod = Date.UTC(2026, 8, 2)
+    expect(
+      record({
+        relativePath: 'translators/abc.md',
+        filePath: 'translators/[translatorID].md',
+        params,
+        lastmod,
+      })?.lastmod,
+    ).toBe(lastmod)
+  })
+
+  it('ignores malformed data dates and keeps the git fallback', () => {
+    resetPages()
+    const lastmod = Date.UTC(2026, 2, 8)
+    const page = record({
+      relativePath: 'plugins/00sapo/zotero-sidebrowser.md',
+      filePath: 'plugins/[owner]/[repo].md',
+      params: { plugin: { releases: [{ releaseDate: '' }] } },
+      lastmod,
+    })
+    expect(page?.lastmod).toBe(lastmod)
   })
 })
 
