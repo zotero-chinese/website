@@ -14,7 +14,6 @@ declare module 'vue' {
     AsideSponsors: typeof import('./.vitepress/theme/components/layout/AsideSponsors.vue')['default']
     Banner: typeof import('./.vitepress/theme/components/layout/Banner.vue')['default']
     BlogIndex: typeof import('./.vitepress/theme/components/blog/BlogIndex.vue')['default']
-    ClientTooltip: typeof import('./.vitepress/theme/components/ui/ClientTooltip.vue')['default']
     CommunityIcon: typeof import('./.vitepress/theme/components/icons/CommunityIcon.vue')['default']
     ContributingIcon: typeof import('./.vitepress/theme/components/icons/ContributingIcon.vue')['default']
     CopyrightIcon: typeof import('./.vitepress/theme/components/icons/CopyrightIcon.vue')['default']

@@ -8,7 +8,6 @@ import { useTimeAgoIntl } from '@vueuse/core'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
 import { getPluginDescription, getPluginDisplayName } from '@node/market-plugins/data/plugin-utils'
-import ClientTooltip from '../ui/ClientTooltip.vue'
 import DownloadIcon from '../icons/DownloadIcon.vue'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 import ShareIcon from '../icons/ShareIcon.vue'
@@ -88,7 +87,12 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
     </template>
 
     <el-space>
-      <ClientTooltip effect="dark" :content="locale.viewAuthorPlugins" placement="bottom">
+      <el-tooltip
+        class="box-item"
+        effect="dark"
+        :content="locale.viewAuthorPlugins"
+        placement="bottom"
+      >
         <el-text>
           <el-icon>
             <i-ep-avatar />
@@ -101,19 +105,20 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
             {{ props.plugin.author.name }}
           </el-button>
         </el-text>
-      </ClientTooltip>
+      </el-tooltip>
 
-      <ClientTooltip effect="dark" :content="locale.pluginStars" placement="bottom">
+      <el-tooltip class="box-item" effect="dark" :content="locale.pluginStars" placement="bottom">
         <el-text>
           <el-icon>
             <i-ep-star-filled />
           </el-icon>
           <span>{{ props.plugin.stars }}</span>
         </el-text>
-      </ClientTooltip>
+      </el-tooltip>
 
-      <ClientTooltip
+      <el-tooltip
         v-if="props.showLastUpdated && props.plugin.lastUpdated"
+        class="box-item"
         effect="dark"
         :content="releaseLabel"
         placement="bottom"
@@ -124,7 +129,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
           </el-icon>
           <time :datetime="props.plugin.lastUpdated">{{ lastUpdatedText }}</time>
         </el-text>
-      </ClientTooltip>
+      </el-tooltip>
     </el-space>
 
     <p class="desc">
@@ -138,7 +143,8 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
         :key="tag"
         :type="tag.startsWith('favorite') ? 'success' : 'info'"
       >
-        <ClientTooltip
+        <el-tooltip
+          class="box-item"
           effect="dark"
           :content="
             allTags.find((t: PluginTag) => t.value === tag.replace(/_zh|_en/, ''))?.description
@@ -146,7 +152,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
           placement="bottom"
         >
           {{ allTags.find((t: PluginTag) => t.value === tag.replace(/_zh|_en/, ''))?.label }}
-        </ClientTooltip>
+        </el-tooltip>
       </el-tag>
     </div>
 
@@ -168,7 +174,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
       </div>
 
       <div class="footer_right">
-        <ClientTooltip :content="locale.visitHomepage">
+        <el-tooltip :content="locale.visitHomepage">
           <el-button
             tag="a"
             :href="`https://github.com/${props.plugin.repo}#readme`"
@@ -178,13 +184,13 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
           >
             <el-icon><GitHubIcon /></el-icon>
           </el-button>
-        </ClientTooltip>
+        </el-tooltip>
 
-        <ClientTooltip :content="locale.copyShareLink">
+        <el-tooltip :content="locale.copyShareLink">
           <el-button :aria-label="locale.copyShareLink" @click="copyLink">
             <el-icon><ShareIcon /></el-icon>
           </el-button>
-        </ClientTooltip>
+        </el-tooltip>
       </div>
     </template>
   </el-card>

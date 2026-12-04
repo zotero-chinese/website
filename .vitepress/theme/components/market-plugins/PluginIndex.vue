@@ -142,74 +142,72 @@ function clearFilters() {
 </script>
 
 <template>
-  <ClientOnly>
-    <MarketToolBar>
-      <!-- Zotero 版本筛选 -->
-      <el-select
-        v-model="zotero"
-        :placeholder="locale.zoteroVersion"
-        :aria-label="locale.zoteroVersion"
-        :empty-values="[null, undefined]"
-        size="large"
-      >
-        <template #prefix>
-          <el-icon>
-            <i-ep-filter />
-          </el-icon>
-        </template>
-        <el-option :label="locale.zoteroAll" value="" />
-        <el-option
-          v-for="v in allSupportedZotero"
-          :key="v"
-          :label="`Zotero ${v}${+v === LATEST_ZOTERO_BETA_VERSION ? ' Beta' : ''}`"
-          :value="v"
-        />
-      </el-select>
+  <MarketToolBar>
+    <!-- Zotero 版本筛选 -->
+    <el-select
+      v-model="zotero"
+      :placeholder="locale.zoteroVersion"
+      :aria-label="locale.zoteroVersion"
+      :empty-values="[null, undefined]"
+      size="large"
+    >
+      <template #prefix>
+        <el-icon>
+          <i-ep-filter />
+        </el-icon>
+      </template>
+      <el-option :label="locale.zoteroAll" value="" />
+      <el-option
+        v-for="v in allSupportedZotero"
+        :key="v"
+        :label="`Zotero ${v}${+v === LATEST_ZOTERO_BETA_VERSION ? ' Beta' : ''}`"
+        :value="v"
+      />
+    </el-select>
 
-      <!-- 排序 -->
-      <el-select
-        v-model="sortBy"
-        :placeholder="locale.sortBy"
-        :aria-label="locale.sortBy"
-        size="large"
-      >
-        <template #prefix>
-          <el-icon>
-            <i-ep-sort />
-          </el-icon>
-        </template>
-        <el-option :label="locale.sortByStars" value="stars" />
-        <el-option :label="locale.sortByName" value="name" />
-        <el-option :label="locale.sortByAuthor" value="author" />
-        <el-option :label="locale.sortByLastUpdated" value="lastUpdated" />
-      </el-select>
+    <!-- 排序 -->
+    <el-select
+      v-model="sortBy"
+      :placeholder="locale.sortBy"
+      :aria-label="locale.sortBy"
+      size="large"
+    >
+      <template #prefix>
+        <el-icon>
+          <i-ep-sort />
+        </el-icon>
+      </template>
+      <el-option :label="locale.sortByStars" value="stars" />
+      <el-option :label="locale.sortByName" value="name" />
+      <el-option :label="locale.sortByAuthor" value="author" />
+      <el-option :label="locale.sortByLastUpdated" value="lastUpdated" />
+    </el-select>
 
-      <!-- 作者筛选 -->
-      <el-select
-        v-model="selectedAuthor"
-        :placeholder="locale.author"
-        :aria-label="locale.author"
-        value-on-clear=""
-        size="large"
-        filterable
-        clearable
-      >
-        <template #prefix>
-          <el-icon>
-            <i-ep-user />
-          </el-icon>
-        </template>
-        <el-option key="all" :label="locale.authorAll" value="" />
-        <el-option v-for="author in authors" :key="author" :label="author" :value="author" />
-      </el-select>
+    <!-- 作者筛选 -->
+    <el-select
+      v-model="selectedAuthor"
+      :placeholder="locale.author"
+      :aria-label="locale.author"
+      value-on-clear=""
+      size="large"
+      filterable
+      clearable
+    >
+      <template #prefix>
+        <el-icon>
+          <i-ep-user />
+        </el-icon>
+      </template>
+      <el-option key="all" :label="locale.authorAll" value="" />
+      <el-option v-for="author in authors" :key="author" :label="author" :value="author" />
+    </el-select>
 
-      <!-- 搜索 -->
-      <MarketSearch v-model="searchText" :placeholder="locale.searchPlaceholder" />
-    </MarketToolBar>
+    <!-- 搜索 -->
+    <MarketSearch v-model="searchText" :placeholder="locale.searchPlaceholder" />
+  </MarketToolBar>
 
-    <!-- 标签筛选 -->
-    <MarketTagsFilter v-model="selectedTags" :tags="allTags" />
-  </ClientOnly>
+  <!-- 标签筛选 -->
+  <MarketTagsFilter v-model="selectedTags" :tags="allTags" />
 
   <div class="plugin-results">
     <el-text role="status" aria-live="polite">{{
