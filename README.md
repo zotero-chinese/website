@@ -20,14 +20,15 @@ Zotero 中文社区官方网站源码。
 在开发前，请确保已安装 Node.js LTS 和 Git。
 
 ```bash
-# Clone 子模块是不可省略的
-git clone --recursive https://github.com/zotero-chinese/website.git
+# Clone 仓库（子模块是不可省略的）
+git clone https://github.com/zotero-chinese/website.git
 cd website
+git submodule update --init
 
-# Enable pnpm
-corepack enable
+# 启用 PNPM（仅需操作一次），https://pnpm.io/installation
+curl -fsSL https://get.pnpm.io | sh -
 
-# Install deps
+# 安装依赖项
 pnpm install
 
 # Fetch data

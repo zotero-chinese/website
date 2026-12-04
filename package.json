@@ -13,7 +13,7 @@
     "check": "vp check --fix",
     "test": "vp test",
     "staged": "vp staged",
-    "git:update": "git submodule update --remote --recursive",
+    "git:update": "git submodule update --remote --init",
     "fetch-data": "node .github/scripts/fetch-data.mjs",
     "deps:update": "pnpx taze minor --write --force --include-locked",
     "prepare": "vp config",
