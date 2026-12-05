@@ -1,7 +1,5 @@
 <script setup lang="ts">
 // @ts-expect-error data 是 vitepress 的隐式导出
-import { data as _updateTime } from '@node/time.data'
-// @ts-expect-error data 是 vitepress 的隐式导出
 import { data as _pluginUpdateTime } from '@node/market-plugins/data/update-time.data'
 
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
@@ -10,12 +8,14 @@ import { computed, defineAsyncComponent } from 'vue'
 import Loading from '../ui/Loading.vue'
 import MarketHero from './MarketHero.vue'
 
-const { frontmatter } = useData()
+const { frontmatter, page } = useData()
 const locale = usePluginLocale()
 const isPluginMarket = computed(() => frontmatter.value.type === 'plugin')
 const description = computed(() => {
   // if (frontmatter.value.description != null) return frontmatter.value.description
-  const timestamp = isPluginMarket.value ? _pluginUpdateTime.lastUpdate : _updateTime
+  // 插件商店的时间来自抓取脚本生成的 shields 文件；
+  // 其余列表页的时间由 `applyPageLastUpdated` 写进 `pageData.lastUpdated`
+  const timestamp = isPluginMarket.value ? _pluginUpdateTime.lastUpdate : page.value.lastUpdated
   if (!timestamp) return ''
   const date = new Date(timestamp)
   if (Number.isNaN(date.getTime())) return ''

@@ -463,17 +463,9 @@ export const attachPageHead: UserConfig['transformHead'] = async (ctx: Transform
         description,
         inLanguage: siteData.lang,
         isPartOf: { '@id': `${siteUrl}/#website` },
-        ...(isBlogPost || isWikiArticle
-          ? {
-              headline: title,
-              image: ogCoverUrl,
-              ...(lastUpdated
-                ? {
-                    dateModified: new Date(lastUpdated).toISOString(),
-                  }
-                : {}),
-            }
-          : {}),
+        // 所有可索引页的更新时间都由 `pageData.lastUpdated` 提供（见 node/page-lastmod.ts）
+        ...(lastUpdated ? { dateModified: new Date(lastUpdated).toISOString() } : {}),
+        ...(isBlogPost || isWikiArticle ? { headline: title, image: ogCoverUrl } : {}),
       })
 
       // 面包屑：用 URL 分段构造，跳过不存在落地页的虚拟中间目录（如 posts、faqs）

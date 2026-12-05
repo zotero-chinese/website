@@ -31,6 +31,7 @@ const changelog = computed(() => git.value?.changelog ?? [])
     <GitChangelog
       v-if="changelog.length"
       :commits="changelog"
+      :updated="page?.lastUpdated"
       :initial-hash="git?.changelogInitial"
       :omitted="git?.changelogOmitted"
     />
