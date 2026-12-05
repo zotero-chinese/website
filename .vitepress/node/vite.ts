@@ -10,11 +10,11 @@ import Inspect from 'vite-plugin-inspect'
 import VueDevTools from 'vite-plugin-vue-devtools'
 import llmstxt from 'vitepress-plugin-llms'
 import { AbsoluteSiteLinks } from './markdown/absolute-site-links.ts'
-import { CslAssets } from './market-styles/vite/csl-assets.ts'
-import { StyleDataAssets } from './market-styles/vite/data-assets.ts'
-import { StyleMarkdownTransform } from './market-styles/vite/md-transform.ts'
-import { PluginDataAssets } from './market-plugins/vite/data-assets.ts'
-import { PluginDocMarkdownTransform } from './wiki/vite/plugin-doc-md-transform.ts'
+import { PluginDataAssets } from './vite/plugin-data-assets.ts'
+import { PluginDocMarkdownTransform } from './vite/plugin-doc-md-transform.ts'
+import { CslAssets } from './vite/style-csl-assets.ts'
+import { StyleDataAssets } from './vite/style-data-assets.ts'
+import { StyleMarkdownTransform } from './vite/style-md-transform.ts'
 
 export default defineConfig({
   define: {
@@ -22,16 +22,9 @@ export default defineConfig({
     __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'true',
   },
   resolve: {
+    // 路径别名统一由 tsconfig.json 的 paths 解析
+    tsconfigPaths: true,
     alias: [
-      // @theme 是 VitePress 内置别名，指向 themeDir
-      {
-        find: '@wiki',
-        replacement: resolve('src/repos/wiki/'),
-      },
-      {
-        find: '@node',
-        replacement: resolve('.vitepress/node/'),
-      },
       // 覆盖 VitePress 内置的社交链接组件
       {
         find: /^\.\/VPSocialLinks\.vue$/,

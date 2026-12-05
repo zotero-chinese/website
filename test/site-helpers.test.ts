@@ -4,7 +4,7 @@ import { getTextSummary } from '../.vitepress/node/markdown/text.ts'
 import {
   formatStyleClass,
   formatStyleFormat,
-} from '../.vitepress/node/market-styles/data/style-format.ts'
+} from '../.vitepress/theme/components/market-styles/style-format.ts'
 
 describe('seo & style shared helpers', () => {
   it('getBilingualHreflang emits alternates only for routes that exist in both zh and en', () => {

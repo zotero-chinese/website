@@ -1,6 +1,6 @@
 import type { ContributorInfo } from './contributors.ts'
 import { contributorInfos } from './contributors.ts'
-import type { GitContributor } from './git-types.ts'
+import type { GitContributor } from '../../shared/git-types.ts'
 import type { RawAuthor } from './log.ts'
 
 /**

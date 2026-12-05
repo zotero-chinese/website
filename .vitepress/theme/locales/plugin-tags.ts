@@ -1,5 +1,5 @@
 import type { Tag } from '@theme/components/market/MarketTagsFilter.vue'
-import type { PluginTagType } from './plugins.data.ts'
+import type { PluginTagType } from '@shared/plugin-types'
 
 export interface PluginTag extends Tag {
   value: PluginTagType

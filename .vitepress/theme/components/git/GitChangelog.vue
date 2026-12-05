@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { GitCommit } from '@node/git/git-types'
+import type { GitCommit } from '@shared/git-types'
 import { computed, ref } from 'vue'
 import GitContributors from './GitContributors.vue'
 

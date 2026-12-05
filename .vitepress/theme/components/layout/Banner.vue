@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { Announcement } from '../../composables/announcements'
-import { data as posts } from '@node/blog/data/blog.data'
+import type { Announcement } from './announcements'
+import { data as posts } from '@data/blog.data'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { announcements } from '../../composables/announcements'
+import { announcements } from './announcements'
 
 interface BannerItem {
   id: string

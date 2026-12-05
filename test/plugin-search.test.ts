@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { searchPlugins } from '../.vitepress/theme/composables/pluginSearch.ts'
-import type { PluginInfo } from '../.vitepress/node/market-plugins/data/plugin-data.ts'
+import { searchPlugins } from '../.vitepress/theme/components/market-plugins/plugin-search.ts'
+import type { PluginInfo } from '../.vitepress/shared/plugin-types.ts'
 
 const jasminum: PluginInfo = {
   repo: 'l0o0/jasminum',

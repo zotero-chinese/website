@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
-import type { PluginTag } from '@node/market-plugins/data/plugin-tags'
-import { getPluginDocUrl } from '@node/market-plugins/data/plugin-docs'
-import { getPluginTags } from '@node/market-plugins/data/plugin-tags'
+import type { PluginInfo } from '@shared/plugin-types'
+import type { PluginTag } from '@theme/locales/plugin-tags'
+import { getPluginDocUrl } from './plugin-docs'
+import { getPluginTags } from '@theme/locales/plugin-tags'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useTimeAgoIntl } from '@vueuse/core'
 import { useData } from 'vitepress'

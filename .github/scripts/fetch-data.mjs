@@ -5,22 +5,22 @@ import { ofetch } from 'ofetch'
 
 const data_list = [
   {
-    local_path: '.vitepress/node/market-plugins/data/raw/plugins.json',
+    local_path: '.vitepress/data/raw/plugins.json',
     remote_url:
       'https://api.github.com/repos/zotero-chinese/zotero-plugins/contents/dist/plugins.json?ref=gh-pages',
   },
   {
-    local_path: '.vitepress/node/market-plugins/data/raw/update-time.json',
+    local_path: '.vitepress/data/raw/update-time.json',
     remote_url:
       'https://api.github.com/repos/zotero-chinese/zotero-plugins/contents/dist/shields.json?ref=gh-pages',
   },
   {
-    local_path: '.vitepress/node/market-plugins/data/raw/charts.json',
+    local_path: '.vitepress/data/raw/charts.json',
     remote_url:
       'https://api.github.com/repos/zotero-chinese/zotero-plugins/contents/dist/charts.json?ref=gh-pages',
   },
   {
-    local_path: '.vitepress/node/market-translators/data/raw/dashboard.json',
+    local_path: '.vitepress/data/raw/dashboard.json',
     remote_url:
       'https://api.github.com/repos/l0o0/translators_CN/contents/data/dashboard.json?ref=master',
   },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
+import type { PluginInfo } from '@shared/plugin-types'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { computed } from 'vue'
 

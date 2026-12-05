@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Ref } from 'vue'
 
-import { data as styles } from '@node/market-styles/data/styles.data'
-import { getStyleFieldOptions } from '@node/market-styles/data/style-fields'
+import { data as styles } from '@data/styles.data'
+import { getStyleFieldOptions } from '@shared/style-fields'
 
 import MarketSearch from '@theme/components/market/MarketSearch.vue'
 import MarketTagsFilter from '@theme/components/market/MarketTagsFilter.vue'
@@ -10,7 +10,7 @@ import MarketToolBar from '@theme/components/market/MarketToolbar.vue'
 
 import { syncRef, useUrlSearchParams } from '@vueuse/core'
 import { computed, ref, toRef } from 'vue'
-import { STYLE_FORMAT_OPTIONS } from '@node/market-styles/data/style-format.ts'
+import { STYLE_FORMAT_OPTIONS } from './style-format'
 import StyleCardWithPop from './StyleCardWithPop.vue'
 import StyleCardWithPreview from './StyleCardWithPreview.vue'
 

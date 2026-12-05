@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { VPHomeSponsors } from 'vitepress/theme'
-import { useSponsor } from '../../composables/sponsor'
+import { useSponsor } from '../../composables/useSponsor'
 
 const { data } = useSponsor()
 </script>

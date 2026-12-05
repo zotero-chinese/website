@@ -1,6 +1,6 @@
-import type { Translator } from '../market-translators/data/translators.data.ts'
+import type { Translator } from '../../shared/translator-types.ts'
 import { contributorByName, normalizeName } from './contributor-lookup.ts'
-import type { GitContributor, GitPageData } from './git-types.ts'
+import type { GitContributor, GitPageData } from '../../shared/git-types.ts'
 import { formatMessage } from './log.ts'
 import { TRANSLATORS_REPO_URL } from './sources.ts'
 
