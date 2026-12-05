@@ -10,11 +10,6 @@ const data_list = [
       'https://api.github.com/repos/zotero-chinese/zotero-plugins/contents/dist/plugins.json?ref=gh-pages',
   },
   {
-    local_path: '.vitepress/node/market-plugins/data/raw/update-time.json',
-    remote_url:
-      'https://api.github.com/repos/zotero-chinese/zotero-plugins/contents/dist/shields.json?ref=gh-pages',
-  },
-  {
     local_path: '.vitepress/node/market-plugins/data/raw/charts.json',
     remote_url:
       'https://api.github.com/repos/zotero-chinese/zotero-plugins/contents/dist/charts.json?ref=gh-pages',

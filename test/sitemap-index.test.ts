@@ -125,15 +125,16 @@ describe('site index', () => {
     expect(page?.authors).toEqual(['Northword', 'YDX-2147483647'])
   })
 
-  it('records the page update time already computed on pageData', () => {
+  it('records the page update time computed on pageData', () => {
     resetPages()
-    const lastmod = Date.UTC(2026, 8, 2)
+    const time = Date.parse('2026-10-01T08:00:00Z')
     const page = record({
-      relativePath: 'user-guide/install.md',
-      filePath: 'repos/wiki/user-guide/install.md',
-      lastmod,
+      relativePath: 'plugins/00sapo/zotero-sidebrowser.md',
+      filePath: 'plugins/[owner]/[repo].md',
+      params: { plugin: { lastUpdated: '2026-10-01T08:00:00Z' } },
+      lastmod: time,
     })
-    expect(page?.lastmod).toBe(lastmod)
+    expect(page?.lastmod).toBe(time)
   })
 })
 
@@ -144,6 +145,18 @@ describe('page update time', () => {
     applyPageLastUpdated(pageData as never)
     return pageData.lastUpdated
   }
+
+  it('takes a plugin detail page time from its latest release, not from the template file', () => {
+    // 一个模板文件承载全部插件详情页，查模板的提交时间会让所有页面共用一个值
+    const time = Date.parse('2026-10-01T08:00:00Z')
+    expect(
+      updatedAt({
+        relativePath: 'plugins/00sapo/zotero-sidebrowser.md',
+        filePath: 'plugins/[owner]/[repo].md',
+        params: { plugin: { lastUpdated: '2026-10-01T08:00:00Z' } },
+      }),
+    ).toBe(time)
+  })
 
   it('prefers the git changelog, so style pages take commits rather than metadata dates', () => {
     // 样式页的正文由 metadata 生成，但它的 `updated` 只随内容手改而变，
@@ -170,17 +183,6 @@ describe('page update time', () => {
     ).toBe(Date.parse('2026-09-02T00:00:00Z'))
   })
 
-  it('leaves plugin detail pages to their template, as the data carries no page time yet', () => {
-    // 一个模板文件承载全部插件详情页，页面时间要等插件数据提供
-    expect(
-      updatedAt({
-        relativePath: 'plugins/00sapo/zotero-sidebrowser.md',
-        filePath: 'plugins/[owner]/[repo].md',
-        params: { plugin: { lastUpdated: '2026-10-01T08:00:00Z' } },
-      }),
-    ).toBeUndefined()
-  })
-
   it('ignores an unparsable date instead of inventing a page time', () => {
     expect(
       updatedAt({
@@ -189,6 +191,15 @@ describe('page update time', () => {
         params: { translator: { header: { lastUpdated: '' } } },
       }),
     ).toBeUndefined()
+  })
+
+  it('uses the newest plugin release for the plugin list pages', () => {
+    // 插件商店的数据由脚本每日抓取，源文件的提交时间与数据新旧无关
+    for (const filePath of ['plugins/index.md', 'en/plugins/index.md']) {
+      expect(updatedAt({ relativePath: filePath, filePath }), filePath).toBeGreaterThan(
+        Date.UTC(2026, 0, 1),
+      )
+    }
   })
 
   it('honours the frontmatter override, including turning the time off', () => {

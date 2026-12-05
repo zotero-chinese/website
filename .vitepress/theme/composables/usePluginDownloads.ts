@@ -8,6 +8,12 @@
  */
 import { ref, watch, type Ref } from 'vue'
 import type { PluginFullInfo, ReleaseInfo } from '@node/market-plugins/data/plugins.data'
+import {
+  buildCommunityDownloadUrl,
+  buildPluginDownloadUrls,
+} from '@node/market-plugins/data/plugin-utils.ts'
+
+export { buildCommunityDownloadUrl, buildPluginDownloadUrls }
 
 export function usePluginDownloads(repo: Ref<string | undefined>) {
   // 完整插件数据（含全部版本与下载信息）
@@ -45,25 +51,8 @@ export function usePluginDownloads(repo: Ref<string | undefined>) {
     )
   }
 
-  /**
-   * 各镜像下载地址。
-   *
-   * 优先使用数据中的原始地址（`github` 键的值可能是 Gitee 直链等，不能按固定格式推导）；
-   * 仅当数据缺失时，才用 repo/tag/文件名兜底推导 GitHub 系列链接。
-   */
   function buildXpiDownloadUrl(release: ReleaseInfo): Record<string, string> {
-    const currentRepo = repo.value
-    if (!currentRepo) return {}
-    if (release.xpiDownloadUrl && Object.keys(release.xpiDownloadUrl).length > 0) {
-      return release.xpiDownloadUrl
-    }
-    if (!release.xpiFileName) return {}
-    const github = `https://github.com/${currentRepo}/releases/download/${release.tagName}/${release.xpiFileName}`
-    return {
-      github,
-      ghProxy: `https://gh-proxy.org//${github}`,
-      kgithub: `https://kkgithub.com/${currentRepo}/releases/download/${release.tagName}/${release.xpiFileName}`,
-    }
+    return buildPluginDownloadUrls(repo.value, release)
   }
 
   function retry() {

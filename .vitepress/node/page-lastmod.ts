@@ -1,5 +1,7 @@
 import type { PageData } from 'vitepress'
 import { sitePageTimestamp } from './git/git.ts'
+import type { PluginFullInfo } from './market-plugins/data/plugin-data.ts'
+import { getTransformedPlugins } from './market-plugins/data/plugin-data.ts'
 import type { Translator } from './market-translators/data/translators.data.ts'
 
 /**
@@ -22,14 +24,51 @@ export function applyPageLastUpdated(pageData: PageData): void {
     return
   }
 
-  // Git 更新日志来自真实提交（样式的批量格式化提交由 `page-git` 另行处理），
-  // 比数据里手写的日期更可靠，因此优先；
-  // 转换器的 Git 数据由 `trends` 合成，没有时退回数据里的更新时间
-  const translator = pageData.params?.translator as Translator | undefined
+  // 数据驱动的页面（插件、转换器的详情页与插件列表页）没有自己的 Git 历史，时间取自数据；
+  // 其余页面先用更新日志的首条（最近一次提交），最后才查主仓库的提交时间
   pageData.lastUpdated =
+    dataPageLastUpdated(pageData) ??
     pageData.git?.changelog?.[0]?.time ??
-    toMs(translator?.header?.lastUpdated) ??
     sitePageTimestamp(pageData)
+}
+
+/**
+ * 数据驱动的页面时间。
+ *
+ * 一个动态路由模板文件承载数百个页面，查模板文件的提交时间会让这些页面共用同一个值，
+ * 这些页面的内容实际随上游数据变化，因此时间取自数据本身。
+ */
+function dataPageLastUpdated(pageData: PageData): number | undefined {
+  const plugin = pageData.params?.plugin as PluginFullInfo | undefined
+  if (plugin) return toMs(plugin.lastUpdated)
+
+  // 转换器的更新日志由 `trends` 合成，比数据里的更新时间精确，没有时才退回
+  const translator = pageData.params?.translator as Translator | undefined
+  if (translator?.header) {
+    return pageData.git?.changelog?.[0]?.time ?? toMs(translator.header.lastUpdated)
+  }
+
+  return latestForList(pageData.filePath)
+}
+
+/** 插件列表页的源文件，更新时间取全部插件里最新的一次发布 */
+const PLUGIN_LIST_PAGES = new Set(['plugins/index.md', 'en/plugins/index.md'])
+
+/** 列表页的更新时间备忘：数据是构建期常量，算一次即可 */
+let latestPluginRelease: number | undefined
+
+/** 全部插件里最新的一次发布 */
+function latestForList(filePath: string): number | undefined {
+  if (!PLUGIN_LIST_PAGES.has(filePath)) return undefined
+  if (latestPluginRelease === undefined) {
+    let latest = 0
+    for (const plugin of getTransformedPlugins()) {
+      const ms = toMs(plugin.lastUpdated)
+      if (ms && ms > latest) latest = ms
+    }
+    latestPluginRelease = latest || undefined
+  }
+  return latestPluginRelease
 }
 
 const HAS_TIMEZONE = /[zZ]$|[+-]\d{2}:?\d{2}$/
