@@ -14,15 +14,16 @@ import {
   itemTypeLabel,
   translatorTypeLabel,
 } from '@shared/zotero-labels'
+import VPTitle from '../ui/VPTitle.vue'
 
 const translator = toRef(useData().params.value?.translator) as Ref<Translator | undefined>
 const translatorTypes = translatorTypeLabel(translator.value?.header.translatorType ?? 0)
 </script>
 
 <template>
-  <h1>{{ translator?.zhLabel }}的转换器</h1>
+  <VPTitle :level="1" id="h1" :text="`${translator?.zhLabel}的转换器`" />
 
-  <h2>元数据</h2>
+  <VPTitle id="info" text="元数据" />
   <el-descriptions :column="2" border>
     <el-descriptions-item label="ID" :span="2">
       {{ translator?.header.translatorID }}
@@ -55,7 +56,7 @@ const translatorTypes = translatorTypeLabel(translator.value?.header.translatorT
     </el-descriptions-item>
   </el-descriptions>
 
-  <h2>示例</h2>
+  <VPTitle id="example" text="示例" />
   <details
     v-for="(testCase, caseIndex) in translator?.testCases"
     :key="caseIndex"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { GitCommit } from '@shared/git-types'
 import { computed, ref } from 'vue'
+import VPTitle from '../ui/VPTitle.vue'
 import GitContributors from './GitContributors.vue'
 
 const props = defineProps<{
@@ -49,10 +50,7 @@ const omittedText = computed(() => {
 </script>
 
 <template>
-  <h2 id="doc-changelog" tabindex="-1">
-    更新日志
-    <a href="#doc-changelog" class="header-anchor" aria-label="Permalink to 'doc-changelog'" />
-  </h2>
+  <VPTitle id="doc-changelog" text="更新日志" />
 
   <div class="git-changelog" :class="{ expanded }">
     <button

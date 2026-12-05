@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useData } from 'vitepress'
 import { computed } from 'vue'
+import VPTitle from '../ui/VPTitle.vue'
 import GitChangelog from './GitChangelog.vue'
 import GitContributors from './GitContributors.vue'
 
@@ -17,14 +18,7 @@ const changelog = computed(() => git.value?.changelog ?? [])
 <template>
   <div v-if="hasContributors || changelog.length" class="git-info vp-doc">
     <template v-if="hasContributors">
-      <h2 id="git-contributors" tabindex="-1">
-        贡献者
-        <a
-          href="#git-contributors"
-          class="header-anchor"
-          aria-label="Permalink to 'git-contributors'"
-        />
-      </h2>
+      <VPTitle id="git-contributors" text="贡献者" />
       <GitContributors :contributors="git!.contributors!" />
     </template>
 

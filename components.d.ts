@@ -91,5 +91,6 @@ declare module 'vue' {
     TranslatorCard: typeof import('./.vitepress/theme/components/market-translators/TranslatorCard.vue')['default']
     TranslatorDetails: typeof import('./.vitepress/theme/components/market-translators/TranslatorDetails.vue')['default']
     TranslatorIndex: typeof import('./.vitepress/theme/components/market-translators/TranslatorIndex.vue')['default']
+    VPTitle: typeof import('./.vitepress/theme/components/ui/VPTitle.vue')['default']
   }
 }
