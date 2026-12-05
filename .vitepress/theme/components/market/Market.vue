@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// @ts-expect-error data 是 vitepress 的隐式导出
+import { data as _pluginUpdateTime } from '@data/plugin-update-time.data'
+
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useData } from 'vitepress'
 import { computed, defineAsyncComponent } from 'vue'
@@ -7,8 +10,9 @@ import MarketHero from './MarketHero.vue'
 
 const { frontmatter, page } = useData()
 const locale = usePluginLocale()
+const isPluginMarket = computed(() => frontmatter.value.type === 'plugin')
 const description = computed(() => {
-  const timestamp = page.value.lastUpdated
+  const timestamp = isPluginMarket.value ? _pluginUpdateTime.lastUpdate : page.value.lastUpdated
   if (!timestamp) return ''
   const date = new Date(timestamp)
   if (Number.isNaN(date.getTime())) return ''

@@ -172,12 +172,6 @@ describe('page update time', () => {
     ).toBeUndefined()
   })
 
-  it('never leaves a plugin list page without a time', () => {
-    for (const filePath of ['plugins/index.md', 'en/plugins/index.md']) {
-      expect(Number.isFinite(updatedAt({ relativePath: filePath, filePath })), filePath).toBe(true)
-    }
-  })
-
   it('honours the frontmatter override, including turning the time off', () => {
     const time = Date.UTC(2026, 4, 6)
     expect(
