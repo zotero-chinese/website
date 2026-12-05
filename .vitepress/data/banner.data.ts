@@ -1,6 +1,15 @@
-import type { Announcement, BannerItem } from '../shared/banner.ts'
+import type { BannerItem } from '../shared/banner.ts'
 import { defineLoader } from 'vitepress'
 import blogLoader from './blog.data.ts'
+
+/** 人工维护的公告或贺词；字段约束见下方 */
+interface Announcement {
+  text: string
+  /** 生效日期，ISO 8601 格式: '2026-01-01'，当天 0 点（UTC+8）起展示 */
+  startDate: string
+  /** 失效日期，ISO 8601 格式: '2026-01-31'，当天 24 点（UTC+8）止展示 */
+  endDate: string
+}
 
 /** 只展示近 7 天（7 × 24h）内发布的博文 */
 const BLOG_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
@@ -9,7 +18,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 /** 北京时间（UTC+8）相对 UTC 的偏移，用于把自然日换算成时刻 */
 const UTC8_OFFSET = '+08:00'
 
-/** 人工维护的公告或贺词，起止日期必填，按北京时间自然日 */
+/** 人工维护的公告列表：新增条目在此追加，过期条目保留即可 */
 const announcements = [
   {
     text: '🎉 新年快乐！Zotero 中文社区祝全球学者万事如意，阖家幸福！🎊',
@@ -54,10 +63,10 @@ export default defineLoader({
 
     const currentAnnouncements: BannerItem[] = announcements
       .filter(({ startDate, endDate }) => {
-        // 起止日期均按北京时间自然日，结束日期当天整天有效
-        const start = +new Date(`${startDate}T00:00:00${UTC8_OFFSET}`)
-        const end = +new Date(`${endDate}T00:00:00${UTC8_OFFSET}`) + DAY_MS
-        return now >= start && now < end
+        // 起止日期按北京时间自然日，结束日期当天整天有效
+        const start = Date.parse(`${startDate}T00:00:00${UTC8_OFFSET}`)
+        const end = Date.parse(`${endDate}T00:00:00${UTC8_OFFSET}`)
+        return now >= start && now < end + DAY_MS
       })
       .map(({ startDate, text }) => ({
         id: `announcement-${startDate}`,
