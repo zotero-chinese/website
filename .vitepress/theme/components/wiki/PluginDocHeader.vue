@@ -7,8 +7,8 @@
 import { computed } from 'vue'
 import { useData } from 'vitepress'
 import { usePluginDownloads } from '@theme/composables/usePluginDownloads'
-import { data as plugins } from '@node/market-plugins/data/plugins.data'
-import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
+import { data as plugins } from '@data/plugins.data'
+import type { PluginInfo } from '@shared/plugin-types'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 
 const { frontmatter } = useData()

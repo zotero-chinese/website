@@ -1,6 +1,6 @@
 import type { PageData } from 'vitepress'
 import { sitePageTimestamp } from './git/git.ts'
-import type { Translator } from './market-translators/data/translators.data.ts'
+import type { Translator } from '../shared/translator-types.ts'
 
 /**
  * 写入页面的更新时间，`pageData.lastUpdated` 的唯一来源。

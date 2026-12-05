@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import type { TranslatorLittle } from '@node/market-translators/data/translators.data'
-import { useItemType, useSortedItemTypes, useTranslatorType } from '../../locales/zotero.ts'
+import type { TranslatorLittle } from '@shared/translator-types'
+import { itemTypeLabel, compareItemTypeLabels, translatorTypeLabel } from '@shared/zotero-labels'
 
 const props = defineProps<{ translator: TranslatorLittle }>()
 
 const sortedItemTypes = props.translator.itemTypes
-  .map((v) => useItemType(v))
-  .sort(useSortedItemTypes)
+  .map((v) => itemTypeLabel(v))
+  .sort(compareItemTypeLabels)
 
-const translatorTypes = useTranslatorType(props.translator.translatorType)
+const translatorTypes = translatorTypeLabel(props.translator.translatorType)
 </script>
 
 <template>
@@ -57,7 +57,7 @@ const translatorTypes = useTranslatorType(props.translator.translatorType)
     <template #footer>
       <span class="tags-container">
         <template v-for="(type, index) in sortedItemTypes" :key="index">
-          <el-tag :type="type === useItemType('multiple') ? 'success' : 'primary'">
+          <el-tag :type="type === itemTypeLabel('multiple') ? 'success' : 'primary'">
             {{ type }}
           </el-tag>
         </template>

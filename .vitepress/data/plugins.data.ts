@@ -1,5 +1,5 @@
-import { readRawPlugins, toPluginSummary, transformPlugins } from './plugin-data.ts'
-import type { PluginInfo } from './plugin-data.ts'
+import type { PluginInfo } from '../shared/plugin-types.ts'
+import { readRawPlugins, toPluginSummary, transformPlugins } from './plugin-source.ts'
 
 declare const data: PluginInfo[]
 export { data }
@@ -13,7 +13,7 @@ export type {
   ReleaseInfo,
   ReleaseInfoBase,
   ReleaseInfoSlim,
-} from './plugin-data.ts'
+} from '../shared/plugin-types.ts'
 
 export default {
   async load() {

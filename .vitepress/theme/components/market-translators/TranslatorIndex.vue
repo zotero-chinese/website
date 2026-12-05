@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Ref } from 'vue'
 
-import { data } from '@node/market-translators/data/translators.data'
+import { data } from '@data/translators.data'
 import MarketSearch from '@theme/components/market/MarketSearch.vue'
 import MarketTagsFilter from '@theme/components/market/MarketTagsFilter.vue'
 
@@ -9,18 +9,18 @@ import MarketToolBar from '@theme/components/market/MarketToolbar.vue'
 import { syncRef, useUrlSearchParams } from '@vueuse/core'
 import { computed, ref, toRef } from 'vue'
 
-import { useItemType, useSortedItemTypes } from '../../locales/zotero.ts'
+import { itemTypeLabel, compareItemTypeLabels } from '@shared/zotero-labels'
 import TranslatorCard from './TranslatorCard.vue'
 
 const translatorTypes = data.allItemTypes
   .map((v) => {
     return {
-      label: useItemType(v),
+      label: itemTypeLabel(v),
       value: v,
     }
   })
   .sort((a, b) => {
-    return useSortedItemTypes(a.label, b.label)
+    return compareItemTypeLabels(a.label, b.label)
   })
 
 const query = useUrlSearchParams('hash-params', { removeFalsyValues: true })

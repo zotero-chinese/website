@@ -3,23 +3,18 @@ import { head } from './config/head.ts'
 import { locales } from './config/locales.ts'
 import { markdown } from './config/markdown.ts'
 import { themeConfig } from './config/theme-config.ts'
-import { srcExclude as blogSrcExclude, rewrites as blogRewrites } from './node/blog/index.ts'
 import { feed } from './node/feed.ts'
 import { transformGitPageData } from './node/git/index.ts'
-import {
-  srcExclude as styleSrcExclude,
-  rewrites as styleRewrites,
-} from './node/market-styles/index.ts'
 import { applyPageLastUpdated } from './node/page-lastmod.ts'
 import { attachPageHead, attachSEOPageMeta } from './node/seo.ts'
 import { recordPage } from './node/site-index.ts'
 import { transformItems } from './node/sitemap.ts'
 import vite from './node/vite.ts'
-import { rewrites as wikiRewrites, srcExclude as wikiSrcExclude } from './node/wiki/index.ts'
 
 /**
- * 站点配置的组合根：声明式配置（`config/`）与各板块片段（`node/`）在此拼装。
- * 一个钩子常由多个板块各贡献一段（如 SEO + Git），板块之间不互相调用。
+ * 站点的组合根：站点级声明式配置（`config/`）、构建期机制（`node/`）与
+ * 各板块的页面范围、原文目录映射在此拼装。
+ * 一个钩子常由多处各贡献一段（如 SEO + Git），彼此不互相调用。
  */
 export default defineConfig({
   srcDir: 'src',
@@ -29,15 +24,40 @@ export default defineConfig({
     '**/readme.md',
     '**/AGENTS.md',
     '**/_template.md',
-    ...wikiSrcExclude,
-    ...styleSrcExclude,
-    ...blogSrcExclude,
+
+    // wiki 板块（百科全书），内容来自 `src/repos/wiki` 子模块
+    'repos/wiki/index.md',
+    // 与 `repos/wiki/user-guide/index.md` 经 rewrites 后同为 `/user-guide/`，会产生重复页面
+    'en/wiki/**',
+    // 子模块的仓库说明与协作文档，站内无入口
+    'repos/wiki/AGENTS.md',
+    'repos/wiki/README.md',
+    'repos/wiki/assets/icons/README.md',
+
+    // CSL 样式板块：样式仓库自身的工程文件与测试夹具不是站点内容
+    'repos/styles/*.md',
+    'repos/styles/.github/**',
+    'repos/styles/.gitee/**',
+    'repos/styles/lib/**',
+    'repos/styles/.vitepress/**',
+    'repos/styles/src/index.md',
+    // 测试夹具，站内无入口也不是站点页面
+    'repos/styles/src/**/items.md',
+    'repos/styles/src/**/spec.md',
+    'repos/styles/src/**/expected.md',
+
+    // 博客板块
+    'repos/blog/README.md',
   ],
 
   rewrites: {
-    ...wikiRewrites,
-    ...styleRewrites,
-    ...blogRewrites,
+    // wiki 原文目录 → 站点路径
+    'repos/wiki/:id+': ':id+',
+    'en/wiki/:id+': ':id+',
+    // CSL 样式
+    'repos/styles/src/:id+': 'styles/:id+',
+    // 博客原文
+    'repos/blog/posts/:id+': 'blog/posts/:id+',
   },
 
   cleanUrls: true,

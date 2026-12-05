@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Board } from '@highcharts/dashboards'
 // @ts-expect-error data 是 vitepress 的隐式导出
-import { data as chartsData } from '@node/market-plugins/data/charts.data'
+import { data as chartsData } from '@data/charts.data'
 
 import Dashboards from '@highcharts/dashboards'
 import DataGrid from '@highcharts/dashboards/datagrid'

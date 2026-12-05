@@ -1,5 +1,5 @@
 import type { PageData } from 'vitepress'
-import type { Translator } from '../market-translators/data/translators.data.ts'
+import type { Translator } from '../../shared/translator-types.ts'
 import { pageGit } from './git.ts'
 
 /** `transformPageData` 片段：把贡献者与更新日志写入 `page.git`，供页脚渲染 */

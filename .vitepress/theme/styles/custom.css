@@ -1,4 +1,5 @@
-@import url('@wiki/.vitepress/theme/styles/custom.css');
+/* CSS @import 不走 tsconfig paths */
+@import url('../../../src/repos/wiki/.vitepress/theme/styles/custom.css');
 
 .el-descriptions {
   display: block;

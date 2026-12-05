@@ -1,19 +1,22 @@
 <script setup lang="ts">
 // TODO: 解决此文件类型检查错误
 
-import type { Translator } from '@node/market-translators/data/translators.data'
+import type { Translator } from '@shared/translator-types'
 import type { Ref } from 'vue'
 import { useData } from 'vitepress'
 import { toRef } from 'vue'
+import pdfIcon from '@wiki/assets/icons/item-type/attachment-pdf.svg'
+import snapshotIcon from '@wiki/assets/icons/item-type/attachment-snapshot.svg'
+import noteIcon from '@wiki/assets/icons/item-type/note.svg'
 import {
-  useCreatorType,
-  useItemField,
-  useItemType,
-  useTranslatorType,
-} from '../../locales/zotero.ts'
+  creatorTypeLabel,
+  itemFieldLabel,
+  itemTypeLabel,
+  translatorTypeLabel,
+} from '@shared/zotero-labels'
 
 const translator = toRef(useData().params.value?.translator) as Ref<Translator | undefined>
-const translatorTypes = useTranslatorType(translator.value?.header.translatorType ?? 0)
+const translatorTypes = translatorTypeLabel(translator.value?.header.translatorType ?? 0)
 </script>
 
 <template>
@@ -87,7 +90,7 @@ const translatorTypes = useTranslatorType(translator.value?.header.translatorTyp
               <el-descriptions-item
                 v-for="(creator, creatorIndex) in value"
                 :key="creatorIndex"
-                :label="useCreatorType(creator.creatorType)"
+                :label="creatorTypeLabel(creator.creatorType)"
                 label-align="right"
               >
                 <div>
@@ -99,9 +102,9 @@ const translatorTypes = useTranslatorType(translator.value?.header.translatorTyp
             </template>
 
             <template v-else>
-              <el-descriptions-item :label="useItemField(String(field))" label-align="right">
+              <el-descriptions-item :label="itemFieldLabel(String(field))" label-align="right">
                 <div v-if="field === 'itemType'">
-                  {{ useItemType(value) }}
+                  {{ itemTypeLabel(value) }}
                 </div>
 
                 <div
@@ -125,12 +128,12 @@ const translatorTypes = useTranslatorType(translator.value?.header.translatorTyp
                   >
                     <template v-if="attachment.mimeType === 'application/pdf'">
                       <el-icon>
-                        <img src="@wiki/assets/icons/item-type/attachment-pdf.svg" />
+                        <img :src="pdfIcon" />
                       </el-icon>
                     </template>
                     <template v-else>
                       <el-icon>
-                        <img src="@wiki/assets/icons/item-type/attachment-snapshot.svg" />
+                        <img :src="snapshotIcon" />
                       </el-icon>
                     </template>
                     {{ attachment.title }}
@@ -151,7 +154,7 @@ const translatorTypes = useTranslatorType(translator.value?.header.translatorTyp
                     effect="plain"
                     size="large"
                   >
-                    <img src="@wiki/assets/icons/item-type/note.svg" />
+                    <img :src="noteIcon" />
                     {{ note }}
                   </el-tag>
                 </div>

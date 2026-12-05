@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Plugin } from 'vite'
-import { styleKey } from '../data/styles.data.ts'
+import { styleKey } from '../../data/style-key.ts'
 
 const stylesRoot = path.resolve('src/repos/styles/src')
 const stylesOut = path.resolve('src/public/styles-data')
