@@ -8,7 +8,7 @@ import { useMediaQuery } from '@vueuse/core'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
 import { getPluginDisplayName } from './plugin-utils'
-import PluginDownloadNotice from './PluginDownloadNotice.vue'
+import PluginDownloadTip from './PluginDownloadTip.vue'
 import PluginReleaseCard from './PluginReleaseCard.vue'
 
 const props = defineProps<{
@@ -63,7 +63,7 @@ const authorReleasesUrl = computed(() =>
     :lock-scroll="true"
     :title="displayName"
   >
-    <PluginDownloadNotice />
+    <PluginDownloadTip />
 
     <div class="doc-entry">
       <el-link v-if="detailUrl" type="primary" :href="detailUrl" underline="never">

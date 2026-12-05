@@ -79,7 +79,7 @@ declare module 'vue' {
     PluginDetails: typeof import('./.vitepress/theme/components/market-plugins/PluginDetails.vue')['default']
     PluginDocHeader: typeof import('./.vitepress/theme/components/wiki/PluginDocHeader.vue')['default']
     PluginDownloadModal: typeof import('./.vitepress/theme/components/market-plugins/PluginDownloadModal.vue')['default']
-    PluginDownloadNotice: typeof import('./.vitepress/theme/components/market-plugins/PluginDownloadNotice.vue')['default']
+    PluginDownloadTip: typeof import('./.vitepress/theme/components/market-plugins/PluginDownloadTip.vue')['default']
     PluginFeedback: typeof import('./.vitepress/theme/components/wiki/PluginFeedback.vue')['default']
     PluginIndex: typeof import('./.vitepress/theme/components/market-plugins/PluginIndex.vue')['default']
     PluginReleaseCard: typeof import('./.vitepress/theme/components/market-plugins/PluginReleaseCard.vue')['default']

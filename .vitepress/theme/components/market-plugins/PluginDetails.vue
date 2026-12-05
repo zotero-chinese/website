@@ -11,7 +11,7 @@ import { formatReleaseDate, getPluginDescription, getPluginDisplayName } from '.
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import DownloadIcon from '../icons/DownloadIcon.vue'
 import GitHubIcon from '../icons/GitHubIcon.vue'
-import PluginDownloadNotice from './PluginDownloadNotice.vue'
+import PluginDownloadTip from './PluginDownloadTip.vue'
 import PluginReleaseCard from './PluginReleaseCard.vue'
 
 const { params, lang } = useData()
@@ -162,7 +162,7 @@ const displayTags = computed(() => {
 
     <section aria-labelledby="downloads">
       <VPTitle id="downloads" :text="locale.downloadLinks" />
-      <PluginDownloadNotice />
+      <PluginDownloadTip />
       <div v-if="plugin.releases.length" class="release-grid">
         <PluginReleaseCard
           v-for="release in plugin.releases"
@@ -205,6 +205,13 @@ const displayTags = computed(() => {
 
 .plugin-hero h1 {
   margin-bottom: 0.25rem;
+}
+
+/* 栅格内由 gap 控制间距 */
+.release-grid :deep(.el-card),
+.related-grid :deep(.el-card) {
+  height: 100%;
+  margin: 0;
 }
 
 .summary {

@@ -150,7 +150,7 @@ export const zhLocale: PluginLocaleData = {
   installMoreGuide: '查看完整 Zotero 插件安装教程与常见问题',
   relatedPlugins: '相关插件推荐',
   originalDescription: '原版英文简介',
-  repoLabel: '开源仓库',
+  repoLabel: '仓库',
 
   // PluginAuthorCard
   publishedPlugins: '已发布插件',
