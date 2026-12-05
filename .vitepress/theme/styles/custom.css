@@ -92,3 +92,8 @@ ul.el-timeline {
 .vp-doc .git-info img {
   margin-block: 0;
 }
+
+/* 我们使用自建的更新日志组件来展示更新时间 */
+.last-updated {
+  display: none;
+}

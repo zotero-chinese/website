@@ -3,6 +3,7 @@ import { useData } from 'vitepress'
 import { computed } from 'vue'
 
 import { getStyleFieldLabel } from '@shared/style-fields'
+import VPTitle from '../ui/VPTitle.vue'
 import { formatStyleClass, formatStyleFormat } from './style-format'
 
 const { page } = useData()
@@ -56,14 +57,9 @@ const fields = computed(() =>
 <template>
   <p><a href="../">返回列表</a></p>
   <template v-if="style">
-    <h1 :id="style.title">
-      {{ style.title }}
-    </h1>
+    <VPTitle :level="1" :id="style.title" :text="style.title" />
 
-    <h2 id="info">
-      元数据
-      <a class="header-anchor" href="#info" aria-label="Permalink to info" />
-    </h2>
+    <VPTitle id="info" text="元数据" />
 
     <el-descriptions :column="2" border>
       <el-descriptions-item label="ID" :span="2">
@@ -111,10 +107,7 @@ const fields = computed(() =>
       </el-descriptions-item>
     </el-descriptions>
 
-    <h2 id="link">
-      下载样式
-      <a class="header-anchor" href="#link" aria-label="Permalink to link" />
-    </h2>
+    <VPTitle id="link" text="下载样式" />
     <div class="custom-block tip">
       <p class="custom-block-title">提示</p>
       <p>
@@ -125,10 +118,7 @@ const fields = computed(() =>
       <p>本站为每一个样式文件都提供了多个下载地址，请选择自己可用的地址。</p>
     </div>
 
-    <h3 id="install">
-      直接安装
-      <a class="header-anchor" href="#install" aria-label="Permalink to install" />
-    </h3>
+    <VPTitle :level="3" id="install" text="直接安装" />
 
     <p>单击以下任一链接，通过 Zotero Connector 直接安装：</p>
     <ul>
@@ -140,10 +130,7 @@ const fields = computed(() =>
       </li> -->
     </ul>
 
-    <h3 id="download">
-      备用链接
-      <a class="header-anchor" href="#download" aria-label="Permalink to download" />
-    </h3>
+    <VPTitle :level="3" id="download" text="备用链接" />
 
     <p>单击以下任一链接，若未执行自动安装请下载后手动安装：</p>
     <ul>

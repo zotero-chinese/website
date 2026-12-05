@@ -65,6 +65,8 @@ export default defineConfig({
   locales,
 
   themeConfig,
+  // 我们使用自定义的组件来附加变更时间
+  lastUpdated: false,
 
   head,
 
