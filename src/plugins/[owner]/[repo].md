@@ -1,8 +1,7 @@
 ---
 sidebar: false
-aside: false
+aside: true
 editLink: false
-outline: false
 comments: false
 prev: false
 next: false
