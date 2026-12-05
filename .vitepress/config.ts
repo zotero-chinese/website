@@ -64,7 +64,6 @@ export default defineConfig({
 
   ignoreDeadLinks: [/^https?:\/\/localhost/],
 
-  // 订阅源在页面全部编译完后才写盘；sitemap 的过滤与去重在 `transformItems`（见 node/sitemap.ts）
   async buildEnd(config) {
     await feed(config)
   },

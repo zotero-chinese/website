@@ -9,7 +9,6 @@ const { frontmatter, page } = useData()
 const locale = usePluginLocale()
 const description = computed(() => {
   // if (frontmatter.value.description != null) return frontmatter.value.description
-  // 列表页的时间由 `applyPageLastUpdated` 写进 `pageData.lastUpdated`
   const timestamp = page.value.lastUpdated
   if (!timestamp) return ''
   const date = new Date(timestamp)
