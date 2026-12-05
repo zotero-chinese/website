@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import type { PluginInfo } from '@node/market-plugins/data/plugin-data'
-import { getPluginDocUrl } from '@theme/utils/plugin-docs'
+import type { PluginInfo, ReleaseInfo } from '@shared/plugin-types'
+import { LATEST_ZOTERO_BETA_VERSION } from '@shared/plugin-constants'
+import { getPluginDocUrl } from './plugin-docs'
 import { usePluginDownloads } from '@theme/composables/usePluginDownloads'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useMediaQuery } from '@vueuse/core'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
-import { getPluginDisplayName } from '@theme/utils/plugin-utils'
+import { getPluginDisplayName } from './plugin-utils'
 import PluginDownloadNotice from './PluginDownloadNotice.vue'
 import PluginReleaseCard from './PluginReleaseCard.vue'
 

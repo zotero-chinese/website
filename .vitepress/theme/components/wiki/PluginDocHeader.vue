@@ -3,9 +3,9 @@
 import { computed } from 'vue'
 import { useData } from 'vitepress'
 import { usePluginDownloads } from '@theme/composables/usePluginDownloads'
-import { data as plugins } from '@node/market-plugins/data/plugins.data'
-import type { PluginInfo } from '@node/market-plugins/data/plugin-data'
-import { getSupportedZoteroVersions } from '@theme/utils/plugin-utils'
+import { data as plugins } from '@data/plugins.data'
+import type { PluginInfo } from '@shared/plugin-types'
+import { pluginZoteroVersions } from '@shared/plugin-zotero-versions'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 
 const { frontmatter } = useData()
@@ -28,7 +28,7 @@ const author = computed(() => storePlugin.value?.author ?? full.value?.author)
 /** 如 "7,8" → "7、8" */
 const compatibility = computed(() => {
   const versions =
-    storePlugin.value?.zoteroVersions ?? getSupportedZoteroVersions(full.value?.releases ?? [])
+    storePlugin.value?.zoteroVersions ?? pluginZoteroVersions(full.value?.releases ?? [])
   return versions.length ? versions.join('、') : undefined
 })
 /** ISO 8601 */

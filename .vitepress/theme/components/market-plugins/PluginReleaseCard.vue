@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ReleaseInfo } from '@node/market-plugins/data/plugin-data'
+import type { ReleaseInfo } from '@shared/plugin-types'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
 import {
@@ -7,7 +7,7 @@ import {
   formatReleaseDate,
   formatTargetZoteroVersions,
   getDownloadSourceLabel,
-} from '@theme/utils/plugin-utils'
+} from './plugin-utils'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 
 const props = defineProps<{

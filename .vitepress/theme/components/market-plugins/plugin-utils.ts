@@ -1,17 +1,17 @@
 import type { PluginLocaleData } from '@theme/locales/plugin-market.ts'
-import type { ReleaseInfo } from '../../node/market-plugins/data/plugin-data.ts'
-import { LATEST_ZOTERO_BETA_VERSION } from '../../node/market-plugins/data/constants.ts'
+import type { ReleaseInfo } from '@shared/plugin-types.ts'
+import { LATEST_ZOTERO_BETA_VERSION } from '@shared/plugin-constants.ts'
 
 const COMMUNITY_ADDONS_MIRROR_BASE = 'https://ftp.zotero-chinese.com/addons'
 
-export interface PluginLike {
+interface PluginLike {
   name: string
   nameZh?: string
   description: string
   summaryZh?: string
 }
 
-export interface ReleaseVersionLike {
+interface ReleaseVersionLike {
   targetZoteroVersion: string
 }
 
@@ -23,20 +23,6 @@ export function getPluginDisplayName(plugin: PluginLike, lang: string): string {
 /** 根据当前语言获取插件简介 */
 export function getPluginDescription(plugin: PluginLike, lang: string): string {
   return lang.startsWith('zh') ? plugin.summaryZh || plugin.description : plugin.description
-}
-
-/** 汇总插件所有发布版本声明兼容的 Zotero 版本号（升序、去重，标注 Beta） */
-export function getSupportedZoteroVersions(releases: ReleaseVersionLike[]): string[] {
-  const set = new Set<string>()
-  for (const r of releases) {
-    for (const v of r.targetZoteroVersion.split(',')) {
-      const trimmed = v.trim()
-      if (trimmed) set.add(trimmed)
-    }
-  }
-  return [...set]
-    .sort((a, b) => Number(a) - Number(b))
-    .map((v) => `${v}${Number(v) === LATEST_ZOTERO_BETA_VERSION ? ' Beta' : ''}`)
 }
 
 /** 格式化单条 Release 的适用 Zotero 版本标题 */

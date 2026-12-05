@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { getBilingualHreflang, resolveRoutePath } from '../.vitepress/node/seo.ts'
+import { pluginZoteroVersions } from '../.vitepress/shared/plugin-zotero-versions.ts'
 import {
   buildCommunityDownloadUrl,
   buildPluginDownloadUrls,
   getPluginDisplayName,
-  getSupportedZoteroVersions,
-} from '../.vitepress/theme/utils/plugin-utils.ts'
+} from '../.vitepress/theme/components/market-plugins/plugin-utils.ts'
 
 describe('plugin helpers', () => {
   it('buildCommunityDownloadUrl handles v-prefixed, bare, uppercase-V, and Gitee releases', () => {
@@ -71,10 +71,7 @@ describe('plugin helpers', () => {
 
   it('formats supported Zotero versions and display names', () => {
     expect(
-      getSupportedZoteroVersions([
-        { targetZoteroVersion: '8,7' },
-        { targetZoteroVersion: '6,8,11' },
-      ]),
+      pluginZoteroVersions([{ targetZoteroVersion: '8,7' }, { targetZoteroVersion: '6,8,11' }]),
     ).toEqual(['6', '7', '8', '11 Beta'])
     expect(
       getPluginDisplayName({ name: 'Jasminum', nameZh: '茉莉花', description: '' }, 'zh-CN'),

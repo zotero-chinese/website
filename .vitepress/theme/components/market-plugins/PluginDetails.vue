@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import type { PluginFullInfo } from '@node/market-plugins/data/plugin-data'
+import type { PluginFullInfo } from '@shared/plugin-types'
 import type { PluginTag } from '@theme/locales/plugin-tags'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
-import { getPluginDocUrl } from '@theme/utils/plugin-docs'
+import { getPluginDocUrl } from './plugin-docs'
 import { getPluginTags } from '@theme/locales/plugin-tags'
-import {
-  formatReleaseDate,
-  getPluginDescription,
-  getPluginDisplayName,
-  getSupportedZoteroVersions,
-} from '@theme/utils/plugin-utils'
+import { pluginZoteroVersions } from '@shared/plugin-zotero-versions'
+import { formatReleaseDate, getPluginDescription, getPluginDisplayName } from './plugin-utils'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import DownloadIcon from '../icons/DownloadIcon.vue'
 import GitHubIcon from '../icons/GitHubIcon.vue'
@@ -54,7 +50,7 @@ const issuesUrl = computed(() =>
 
 const latestRelease = computed(() => plugin.value?.releases[0])
 const supportedVersions = computed(() =>
-  plugin.value ? getSupportedZoteroVersions(plugin.value.releases).map((v) => `Zotero ${v}`) : [],
+  plugin.value ? pluginZoteroVersions(plugin.value.releases).map((v) => `Zotero ${v}`) : [],
 )
 const displayTags = computed(() => {
   if (!plugin.value) return []

@@ -1,4 +1,4 @@
-import type { GitCommit, GitContributor, GitPageData } from './git-types.ts'
+import type { GitCommit, GitContributor, GitPageData } from '../../shared/git-types.ts'
 import { contributorByName, isBot, lookupContributor, normalizeName } from './contributor-lookup.ts'
 import type { RawCommit } from './log.ts'
 import { formatMessage } from './log.ts'

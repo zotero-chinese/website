@@ -1,6 +1,6 @@
-// paths 文件由 Vite 的 config loader 单独打包，不走站点的 @node 别名，故用相对路径
-import { getTransformedPlugins } from '../../../.vitepress/node/market-plugins/data/plugin-data.ts'
-import type { PluginFullInfo } from '../../../.vitepress/node/market-plugins/data/plugin-data.ts'
+// paths 文件由 Vite 的 config loader 单独打包，不走站点的别名，故用相对路径
+import { readRawPlugins, transformPlugins } from '../../../.vitepress/data/plugin-source.ts'
+import type { PluginFullInfo } from '../../../.vitepress/shared/plugin-types.ts'
 
 /** 插件详情页参数：当前插件，以及按作者与标签推断的相关插件 */
 interface PluginDetailPathParams {
@@ -11,7 +11,7 @@ interface PluginDetailPathParams {
 }
 
 function buildPluginDetailPaths(): Array<{ params: PluginDetailPathParams }> {
-  const plugins = getTransformedPlugins().filter((p) => p.repo.includes('/'))
+  const plugins = transformPlugins(readRawPlugins()).filter((p) => p.repo.includes('/'))
 
   return plugins.map((plugin) => {
     const [owner, repo] = plugin.repo.split('/')

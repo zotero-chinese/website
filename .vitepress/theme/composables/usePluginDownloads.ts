@@ -6,8 +6,8 @@
  *
  * 供下载抽屉（PluginDownloadModal）与插件文档头部（PluginDocHeader）共用。
  */
-import type { PluginFullInfo } from '@node/market-plugins/data/plugin-data'
 import { ref, watch, type Ref } from 'vue'
+import type { PluginFullInfo } from '@shared/plugin-types'
 
 export function usePluginDownloads(repo: Ref<string | undefined>) {
   const full = ref<PluginFullInfo | null>(null)

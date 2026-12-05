@@ -1,6 +1,6 @@
 import type { PageData } from 'vitepress'
-import type { GitContributor, GitPageData } from './git-types.ts'
-import type { Translator } from '../market-translators/data/translators.data.ts'
+import type { GitContributor, GitPageData } from '../../shared/git-types.ts'
+import type { Translator } from '../../shared/translator-types.ts'
 import {
   getBlogHistory,
   getSitePageTimestamp,
@@ -21,7 +21,7 @@ import { translatorGitData } from './translator-git.ts'
 /** 把前后端共用的作者类型重新导出，供页面索引与订阅源引用 */
 export type { GitContributor }
 
-/** CSL 样式详情页注入的 frontmatter，见 node/market-styles/vite/md-transform.ts */
+/** CSL 样式详情页注入的 frontmatter，见 node/vite/style-md-transform.ts */
 interface StyleMetadata {
   dir?: string
   file?: string

@@ -2,8 +2,8 @@
 import { useData } from 'vitepress'
 import { computed } from 'vue'
 
-import { getStyleFieldLabel } from '@node/market-styles/data/style-fields'
-import { formatStyleClass, formatStyleFormat } from '@node/market-styles/data/style-format.ts'
+import { getStyleFieldLabel } from '@shared/style-fields'
+import { formatStyleClass, formatStyleFormat } from './style-format'
 
 const { page } = useData()
 

@@ -1,4 +1,4 @@
-import type { GitPageData } from './git-types.ts'
+import type { GitPageData } from '../../shared/git-types.ts'
 
 declare module 'vitepress' {
   interface PageData {

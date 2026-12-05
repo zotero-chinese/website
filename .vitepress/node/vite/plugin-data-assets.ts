@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Plugin } from 'vite'
-import { getTransformedPlugins } from '../data/plugin-data.ts'
+import { readRawPlugins, transformPlugins } from '../../data/plugin-source.ts'
 
 const pluginsOut = path.resolve('src/public/plugin-data')
 
@@ -13,7 +13,7 @@ export function PluginDataAssets(): Plugin {
       rmSync(pluginsOut, { recursive: true, force: true })
       mkdirSync(pluginsOut, { recursive: true })
 
-      const plugins = getTransformedPlugins()
+      const plugins = transformPlugins(readRawPlugins())
       for (const plugin of plugins) {
         const file = path.join(pluginsOut, `${plugin.repo}.json`)
         mkdirSync(path.dirname(file), { recursive: true })

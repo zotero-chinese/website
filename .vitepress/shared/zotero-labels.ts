@@ -206,30 +206,36 @@ const baseTypes = [
   { flag: 8, type: '搜索转换器' },
 ]
 
-function useTranslatorType(code: number) {
+function translatorTypeLabel(code: number) {
   return baseTypes.filter((item) => (code & item.flag) !== 0).map((item) => item.type)
 }
 
-function useItemType(itemType: string) {
+function itemTypeLabel(itemType: string) {
   return itemType === 'multiple' ? '多个条目' : itemTypes[itemType as keyof typeof itemTypes]
 }
 
-function useItemField(field: string) {
+function itemFieldLabel(field: string) {
   return itemFields[field as keyof typeof itemFields]
 }
 
-function useCreatorType(creatorType: string) {
+function creatorTypeLabel(creatorType: string) {
   return creatorTypes[creatorType as keyof typeof creatorTypes]
 }
 
-function useSortedItemTypes(a: string, b: string) {
-  if (a === useItemType('multiple')) {
+function compareItemTypeLabels(a: string, b: string) {
+  if (a === itemTypeLabel('multiple')) {
     return 1
   }
-  if (b === useItemType('multiple')) {
+  if (b === itemTypeLabel('multiple')) {
     return -1
   }
   return a.localeCompare(b, 'zh')
 }
 
-export { useCreatorType, useItemField, useItemType, useSortedItemTypes, useTranslatorType }
+export {
+  creatorTypeLabel,
+  itemFieldLabel,
+  itemTypeLabel,
+  compareItemTypeLabels,
+  translatorTypeLabel,
+}

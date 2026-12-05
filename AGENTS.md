@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-- `.vitepress/` contains configuration, build utilities, theme code, components, composables, and styles.
+- `.vitepress/` holds `theme/` (theme code, components, composables, and styles), `data/` (build-time `*.data.ts` loaders), `node/` (build-only machinery: git, markdown, Vite plugins, SEO), and `shared/` (types, constants, and pure functions used by both build and browser).
 - `src/` contains Markdown pages and static assets; `src/public/` is copied into the build.
 - `src/repos/` holds the `blog`, `styles`, and `wiki` Git submodules.
 - `test/` contains TypeScript tests. `.github/` contains automation.

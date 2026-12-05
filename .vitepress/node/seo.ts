@@ -5,17 +5,17 @@ import type {
   TransformPageContext,
   UserConfig,
 } from 'vitepress'
-import type { Translator } from './market-translators/data/translators.data.ts'
-import type { PluginFullInfo } from './market-plugins/data/plugin-data.ts'
+import type { PluginFullInfo } from '../shared/plugin-types.ts'
+import type { Translator } from '../shared/translator-types.ts'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { getDefaultTitle, getTextSummary } from './markdown/text.ts'
 import { BLOG_POST_PREFIX, WIKI_PAGE_PREFIX } from './git/sources.ts'
-import { getTransformedPlugins } from './market-plugins/data/plugin-data.ts'
-import { getSupportedZoteroVersions } from '../theme/utils/plugin-utils.ts'
+import { readRawPlugins, transformPlugins } from '../data/plugin-source.ts'
+import { pluginZoteroVersions } from '../shared/plugin-zotero-versions.ts'
 import { isFeedPage, isIndexable } from './page-kind.ts'
-import { getStyleFieldLabels } from './market-styles/data/style-fields.ts'
-import { useItemType } from '../theme/locales/zotero.ts'
+import { getStyleFieldLabels } from '../shared/style-fields.ts'
+import { itemTypeLabel } from '../shared/zotero-labels.ts'
 
 const siteUrl = 'https://zotero-chinese.com'
 const ogCoverUrl = `${siteUrl}/og-cover.png`
@@ -30,7 +30,7 @@ const MAX_DESCRIPTION_LENGTH = 150
 const fallbackDescription =
   'Zotero 中文社区提供 Zotero 中文教程、插件下载、中文 CSL 样式与转换器，帮助中文用户快速上手 Zotero 文献管理软件。'
 
-/** CSL 样式详情页注入的 frontmatter 结构（见 node/market-styles/vite/md-transform.ts） */
+/** CSL 样式详情页注入的 frontmatter 结构（见 node/vite/style-md-transform.ts） */
 interface StyleFrontmatter {
   title?: string
   dir?: string
@@ -119,7 +119,7 @@ let duplicatePluginNamesEn: Set<string> | null = null
 
 function ensureDuplicatePluginNames() {
   if (duplicatePluginNamesZh && duplicatePluginNamesEn) return
-  const plugins = getTransformedPlugins()
+  const plugins = transformPlugins(readRawPlugins())
   const zhCounts = new Map<string, number>()
   const enCounts = new Map<string, number>()
   for (const p of plugins) {
@@ -138,7 +138,7 @@ function pluginPageMeta(pageData: PageData): { title?: string; description?: str
 
   ensureDuplicatePluginNames()
   const isEn = pageData.relativePath.startsWith('en/')
-  const versions = getSupportedZoteroVersions(plugin.releases).join('/')
+  const versions = pluginZoteroVersions(plugin.releases).join('/')
 
   if (isEn) {
     const disambiguated = duplicatePluginNamesEn!.has(plugin.name)
@@ -196,7 +196,7 @@ function translatorPageMeta(
   for (const tc of translator?.testCases ?? []) {
     if (tc.items !== 'multiple') {
       for (const item of tc.items) {
-        const label = useItemType(item.itemType)
+        const label = itemTypeLabel(item.itemType)
         if (label) itemTypeSet.add(label)
       }
     }

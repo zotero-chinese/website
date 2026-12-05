@@ -11,6 +11,8 @@
       // "@/*": ["./src/*"],
       "@theme/*": ["./.vitepress/theme/*"],
       "@node/*": ["./.vitepress/node/*"],
+      "@shared/*": ["./.vitepress/shared/*"],
+      "@data/*": ["./.vitepress/data/*"],
       // 仅用于 wiki 子模块内的静态资源（TranslatorDetails 的条目类型图标）
       "@wiki/*": ["./src/repos/wiki/*"]
     },
@@ -20,7 +22,6 @@
     // 配置文件由 Vite 的 native config loader 加载，需显式扩展名
     "allowImportingTsExtensions": true,
     "strict": true,
-    "declaration": true,
     // "composite": true,
     "noEmit": true,
     "esModuleInterop": true,
@@ -35,6 +36,8 @@
     "src/**/*.d.ts",
     // 构建期工程代码，以及其中为 VitePress/Wiki 补充的类型声明
     ".vitepress/**/*",
+    // tsc 默认扩展名不含 .vue，不列出则 .vue 内别名解析失败
+    ".vitepress/**/*.vue",
     // 测试
     "test/**/*.ts"
   ],

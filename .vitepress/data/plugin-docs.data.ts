@@ -2,6 +2,7 @@
 import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
+/** 「插件仓库 → 文档页」映射的条目 */
 export interface PluginDoc {
   /** 插件仓库，统一小写 */
   repo: string
