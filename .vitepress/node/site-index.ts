@@ -12,7 +12,7 @@ export interface SitePageRecord {
   description: string
   indexable: boolean
   /** 页面更新时间，即 `pageData.lastUpdated` */
-  lastmod?: number
+  lastUpdated?: number
   date?: string | number | Date
   draft: boolean
   /** 作者列表，已由 git 片段合并 frontmatter 署名与提交人 */
@@ -50,7 +50,7 @@ export function recordPage(pageData: PageData): void {
     description: pageData.description,
     indexable,
     // `applyPageLastUpdated` 已在 `transformPageData` 里算好，这里只读结果
-    lastmod: pageData.lastUpdated,
+    lastUpdated: pageData.lastUpdated,
     date: pageData.frontmatter.date as string | number | Date | undefined,
     draft: Boolean(pageData.frontmatter.draft),
     authors: pageData.git?.contributors?.map(({ name }) => name) ?? [],
