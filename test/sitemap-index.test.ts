@@ -170,6 +170,12 @@ describe('page update time', () => {
     ).toBeUndefined()
   })
 
+  it('never leaves a plugin list page without a time', () => {
+    for (const filePath of ['plugins/index.md', 'en/plugins/index.md']) {
+      expect(Number.isFinite(updatedAt({ relativePath: filePath, filePath })), filePath).toBe(true)
+    }
+  })
+
   it('ignores an unparsable date instead of inventing a page time', () => {
     expect(
       updatedAt({
