@@ -203,14 +203,8 @@ const displayTags = computed(() => {
   font-size: 0.9rem;
 }
 
-.plugin-hero {
-}
-
 .plugin-hero h1 {
   margin-bottom: 0.25rem;
-}
-
-.plugin-hero p {
 }
 
 .summary {
