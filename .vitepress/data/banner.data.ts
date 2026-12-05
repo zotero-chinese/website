@@ -60,10 +60,8 @@ export default defineLoader({
   },
 })
 
-/** 校验并转换一条公告；不在有效期内时返回 `undefined` */
+/** 把公告按构建时刻筛掉未生效/已过期的，剩余转换为展示项 */
 function toBannerItem(announcement: Announcement, now: number): BannerItem | undefined {
-  validate(announcement)
-
   const start = dayStart(announcement.startDate)
   const end = dayStart(announcement.endDate)
   // 结束日期当天整天有效，故与「次日 0 点」比较
@@ -74,36 +72,6 @@ function toBannerItem(announcement: Announcement, now: number): BannerItem | und
     type: 'announcement',
     text: announcement.text,
   }
-}
-
-/** 校验必填字段与日期格式，任一不满足即构建失败 */
-function validate(announcement: Announcement): void {
-  if (!announcement.text?.trim()) {
-    throw new Error('[banner] 公告缺少文本 `text`')
-  }
-  for (const key of ['startDate', 'endDate'] as const) {
-    const value = announcement[key]
-    if (!value) {
-      throw new Error(`[banner] 公告「${announcement.text}」缺少必填字段 \`${key}\``)
-    }
-    if (!isValidIsoDate(value)) {
-      throw new Error(
-        `[banner] 公告「${announcement.text}」的 \`${key}\` 不是合法的 ISO 日期（YYYY-MM-DD）：${value}`,
-      )
-    }
-  }
-  if (dayStart(announcement.startDate) > dayStart(announcement.endDate)) {
-    throw new Error(
-      `[banner] 公告「${announcement.text}」的 \`startDate\` 晚于 \`endDate\`：${announcement.startDate} > ${announcement.endDate}`,
-    )
-  }
-}
-
-/** 是否为合法的 `YYYY-MM-DD`（排除 2026-02-30 这类溢出日期） */
-function isValidIsoDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
-  const time = dayStart(value)
-  return !Number.isNaN(time) && new Date(time + 8 * 60 * 60 * 1000).toISOString().startsWith(value)
 }
 
 /** 北京时间某自然日的 0 点（毫秒时间戳） */
