@@ -4,6 +4,7 @@ import type { PluginTag } from '@theme/locales/plugin-tags'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
 import { getPluginDocUrl } from './plugin-docs'
+import VPTitle from '../ui/VPTitle.vue'
 import { getPluginTags } from '@theme/locales/plugin-tags'
 import { pluginZoteroVersions } from '@shared/plugin-zotero-versions'
 import { formatReleaseDate, getPluginDescription, getPluginDisplayName } from './plugin-utils'
@@ -74,7 +75,7 @@ const displayTags = computed(() => {
     </nav>
 
     <header class="plugin-hero">
-      <h1>{{ displayName }}</h1>
+      <VPTitle :level="1" id="h1" :text="displayName" />
       <p v-if="secondaryName" class="muted">{{ secondaryName }}</p>
       <p class="summary">{{ primaryDescription }}</p>
       <p v-if="showOriginalDescription" class="muted">
@@ -102,7 +103,7 @@ const displayTags = computed(() => {
     </header>
 
     <section aria-labelledby="overview">
-      <h2 id="overview">{{ locale.pluginOverview }}</h2>
+      <VPTitle id="overview" :text="locale.pluginOverview" />
       <el-descriptions :column="2" border>
         <el-descriptions-item :label="locale.author">
           <a :href="`${pluginBasePath}/#author=${encodeURIComponent(plugin.author.name)}`">
@@ -160,7 +161,7 @@ const displayTags = computed(() => {
     </section>
 
     <section aria-labelledby="downloads">
-      <h2 id="downloads">{{ locale.downloadLinks }}</h2>
+      <VPTitle id="downloads" :text="locale.downloadLinks" />
       <PluginDownloadNotice />
       <div v-if="plugin.releases.length" class="release-grid">
         <PluginReleaseCard
@@ -174,7 +175,7 @@ const displayTags = computed(() => {
     </section>
 
     <section aria-labelledby="install">
-      <h2 id="install">{{ locale.installGuide }}</h2>
+      <VPTitle id="install" :text="locale.installGuide" />
       <ol>
         <li>{{ locale.installStep1 }}</li>
         <li>{{ locale.installStep2 }}</li>
@@ -186,7 +187,7 @@ const displayTags = computed(() => {
     </section>
 
     <section v-if="related.length" aria-labelledby="related">
-      <h2 id="related">{{ locale.relatedPlugins }}</h2>
+      <VPTitle id="related" :text="locale.relatedPlugins" />
       <div class="related-grid">
         <a v-for="item in related" :key="item.repo" :href="`${pluginBasePath}/${item.repo}`">
           <el-card shadow="hover" class="related-card">{{ item.name }}</el-card>
