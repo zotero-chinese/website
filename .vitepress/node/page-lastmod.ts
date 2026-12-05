@@ -1,5 +1,7 @@
 import type { PageData } from 'vitepress'
 import { sitePageTimestamp } from './git/git.ts'
+import { getUpdateTime } from '../data/plugin-update-time.ts'
+import type { PluginFullInfo } from '../shared/plugin-types.ts'
 import type { Translator } from '../shared/translator-types.ts'
 
 /**
@@ -17,6 +19,19 @@ export function applyPageLastUpdated(pageData: PageData): void {
     return
   }
 
+  // 插件详情页由模板文件渲染，拿不到自己的提交，时间取自插件数据
+  const plugin = pageData.params?.plugin as PluginFullInfo | undefined
+  if (plugin) {
+    pageData.lastUpdated = toMs(plugin.lastUpdated) ?? sitePageTimestamp(pageData)
+    return
+  }
+
+  // 插件列表页展示的是插件数据的抓取时间
+  if (PLUGIN_LIST_PAGES.has(pageData.filePath)) {
+    pageData.lastUpdated = getUpdateTime() ?? sitePageTimestamp(pageData)
+    return
+  }
+
   // Git 更新日志来自真实提交（样式的批量格式化提交由 `page-git` 另行处理），
   // 比数据里手写的日期更可靠，因此优先；
   // 转换器的 Git 数据由 `trends` 合成，没有时退回数据里的更新时间
@@ -26,6 +41,8 @@ export function applyPageLastUpdated(pageData: PageData): void {
     toMs(translator?.header?.lastUpdated) ??
     sitePageTimestamp(pageData)
 }
+
+const PLUGIN_LIST_PAGES = new Set(['plugins/index.md', 'en/plugins/index.md'])
 
 const HAS_TIMEZONE = /[zZ]$|[+-]\d{2}:?\d{2}$/
 

@@ -10,6 +10,7 @@ export interface PluginLocaleData {
   downloadLoadFailed: string
   retry: string
   authorReleases: string
+  communityDownload: string
   originalDownload: string
   downloadLoading: string
 
@@ -41,6 +42,23 @@ export interface PluginLocaleData {
   copyFailed: string
   /** 文档（插件介绍页入口） */
   docs: string
+  viewDetails: string
+
+  // PluginDetails
+  backToStore: string
+  pluginOverview: string
+  latestVersion: string
+  supportedZotero: string
+  keywords: string
+  tags: string
+  installGuide: string
+  installStep1: string
+  installStep2: string
+  installStep3: string
+  installMoreGuide: string
+  relatedPlugins: string
+  originalDescription: string
+  repoLabel: string
 
   // PluginAuthorCard
   publishedPlugins: string
@@ -84,6 +102,7 @@ export const zhLocale: PluginLocaleData = {
   downloadLoadFailed: '插件数据加载失败',
   retry: '重试',
   authorReleases: '作者发布页',
+  communityDownload: '中文社区下载',
   originalDownload: '作者发布源',
   downloadLoading: '正在加载下载信息…',
 
@@ -114,6 +133,24 @@ export const zhLocale: PluginLocaleData = {
   copySucessfully: '复制成功！',
   copyFailed: '复制失败，请检查浏览器剪贴板权限后重试。',
   docs: '文档',
+  viewDetails: '查看详情',
+
+  // PluginDetails
+  backToStore: '返回插件商店',
+  pluginOverview: '插件信息',
+  latestVersion: '最新版本',
+  supportedZotero: '适配 Zotero',
+  keywords: '关键词',
+  tags: '分类标签',
+  installGuide: '如何安装此插件',
+  installStep1: '在上方下载区域选择适配你当前 Zotero 版本的插件包（.xpi 文件）。',
+  installStep2: '打开 Zotero，依次点击顶部菜单栏「工具」→「插件」（或「附加组件」）。',
+  installStep3:
+    '点击窗口右上角齿轮图标，选择「Install Plugin From File...」并选中刚下载的 .xpi 文件即可完成安装。',
+  installMoreGuide: '查看完整 Zotero 插件安装教程与常见问题',
+  relatedPlugins: '相关插件',
+  originalDescription: '原版英文简介',
+  repoLabel: '仓库',
 
   // PluginAuthorCard
   publishedPlugins: '已发布插件',
@@ -160,6 +197,7 @@ export const enLocale: PluginLocaleData = {
   downloadLoadFailed: 'Could not load plugin downloads',
   retry: 'Retry',
   authorReleases: 'Author’s releases',
+  communityDownload: 'Zotero Chinese Mirror',
   originalDownload: 'Original download',
   downloadLoading: 'Loading download options…',
 
@@ -190,6 +228,24 @@ export const enLocale: PluginLocaleData = {
   copySucessfully: 'Copied successfully!',
   copyFailed: 'Copy failed. Check your browser clipboard permissions and try again.',
   docs: 'Docs',
+  viewDetails: 'Details',
+
+  // PluginDetails
+  backToStore: 'Back to Plugin Marketplace',
+  pluginOverview: 'Plugin Overview',
+  latestVersion: 'Latest Version',
+  supportedZotero: 'Supported Zotero',
+  keywords: 'Keywords',
+  tags: 'Categories',
+  installGuide: 'How to Install',
+  installStep1: 'Download the .xpi package matching your Zotero version from the links above.',
+  installStep2: 'Open Zotero and go to Tools → Plugins (or Add-ons).',
+  installStep3:
+    'Click the gear icon in the top-right corner, select "Install Plugin From File...", and choose the downloaded .xpi file.',
+  installMoreGuide: 'Read the full Zotero plugin installation guide (Chinese)',
+  relatedPlugins: 'Related Plugins',
+  originalDescription: 'Original Description',
+  repoLabel: 'Repository',
 
   // PluginAuthorCard
   publishedPlugins: 'Published Plugins',

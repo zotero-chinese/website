@@ -7,6 +7,7 @@ import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useTimeAgoIntl } from '@vueuse/core'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
+import { getPluginDescription, getPluginDisplayName } from './plugin-utils'
 import DownloadIcon from '../icons/DownloadIcon.vue'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 import ShareIcon from '../icons/ShareIcon.vue'
@@ -22,14 +23,8 @@ const emits = defineEmits(['showDownload', 'filterByAuthor'])
 const locale = usePluginLocale()
 const { lang } = useData()
 const allTags = computed(() => getPluginTags(lang.value))
-const displayName = computed(() =>
-  lang.value.startsWith('zh') ? props.plugin.nameZh || props.plugin.name : props.plugin.name,
-)
-const description = computed(() =>
-  lang.value.startsWith('zh')
-    ? props.plugin.summaryZh || props.plugin.description
-    : props.plugin.description,
-)
+const displayName = computed(() => getPluginDisplayName(props.plugin, lang.value))
+const description = computed(() => getPluginDescription(props.plugin, lang.value))
 // 相对时间（如“3 天前”），基于 Intl.RelativeTimeFormat，随语言切换
 const lastUpdatedText = useTimeAgoIntl(() => props.plugin.lastUpdated || Date.now(), {
   get locale() {
@@ -50,9 +45,14 @@ function filterByAuthor() {
   emits('filterByAuthor', props.plugin.author.name)
 }
 
+const detailUrl = computed(() =>
+  lang.value.startsWith('en')
+    ? `/en/plugins/${props.plugin.repo}`
+    : `/plugins/${props.plugin.repo}`,
+)
+
 async function copyLink() {
-  const base = `${window.location.origin}${window.location.pathname}`
-  const link = `${base}#plugin=${encodeURIComponent(props.plugin.repo)}`
+  const link = `${window.location.origin}${detailUrl.value}`
 
   try {
     await navigator.clipboard.writeText(link)
@@ -70,17 +70,19 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
   <el-card class="plugin-card" shadow="hover">
     <template #header>
       <div class="card-header">
-        <b>
-          <el-text tag="b" size="large">{{ displayName }}</el-text>
-        </b>
-        <el-text
-          v-if="displayName !== props.plugin.name"
-          class="original-name"
-          size="small"
-          type="info"
-        >
-          {{ props.plugin.name }}
-        </el-text>
+        <a :href="detailUrl" class="plugin-title-link">
+          <b>
+            <el-text tag="b" size="large">{{ displayName }}</el-text>
+          </b>
+          <el-text
+            v-if="displayName !== props.plugin.name"
+            class="original-name"
+            size="small"
+            type="info"
+          >
+            {{ props.plugin.name }}
+          </el-text>
+        </a>
       </div>
     </template>
 
@@ -199,6 +201,16 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
   container-type: inline-size;
 }
 
+.plugin-title-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.plugin-title-link:hover :deep(.el-text) {
+  color: var(--vp-c-brand-1);
+}
+
 .original-name {
   display: block;
 }
@@ -209,7 +221,6 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
 
 .desc span {
   line-height: 20px;
-  white-space: normal;
   overflow-wrap: anywhere;
 }
 
@@ -217,7 +228,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   padding: 12px;
 }
 
@@ -229,13 +240,12 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
   gap: 6px;
 }
 
-.footer_left .el-button {
+.footer_left .el-button,
+.footer_right .el-button {
   margin-left: 0;
-  padding-inline: 8px;
 }
 
 .footer_right .el-button {
-  margin-left: 0;
   width: 32px;
   padding: 0;
 }
@@ -253,8 +263,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
     display: none;
   }
 
-  .docs-label,
-  .footer_left :deep(.el-icon + span) {
+  .docs-label {
     margin-left: 0;
   }
 }

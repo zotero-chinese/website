@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { PluginInfo } from '@shared/plugin-types'
-
 import { LATEST_ZOTERO_BETA_VERSION } from '@shared/plugin-constants'
 import { data as plugins } from '@data/plugins.data'
 import { data as pluginDocs } from '@data/plugin-docs.data'
@@ -71,11 +70,7 @@ const matchingPlugins = computed(() => {
 
 const filteredPlugins = computed(() => {
   const filtered = matchingPlugins.value.filter(
-    (plugin) =>
-      !zotero.value ||
-      plugin.releases.some((release) =>
-        release.targetZoteroVersion.split(',').some((v) => v.trim() === zotero.value),
-      ),
+    (plugin) => !zotero.value || plugin.zoteroVersions.includes(zotero.value),
   )
 
   // 排序

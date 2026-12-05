@@ -1,10 +1,7 @@
 /* eslint-disable no-console */
 /**
- * 插件数据的读取与转换（build 期）。
- *
- * 索引页只使用精简后的 `PluginInfo`（避免把全部版本与下载镜像打进索引页 chunk），
- * 完整数据由 dataAssets 插件生成到 `src/public/plugin-data/<repo>.json`，
- * 供下载弹窗按需 fetch。
+ * 插件数据的读取与转换（build 期）。索引页只下发精简后的 `PluginInfo`，
+ * 完整数据由 vite 插件生成到 `src/public/plugin-data/<repo>.json` 供详情页按需 fetch。
  */
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -114,9 +111,8 @@ export function transformPlugins(raw: RawPlugin[]): PluginFullInfo[] {
       summaryZh: p.summaryZh,
       keywords: p.keywords,
       description: p.description,
-      stars: p.stars,
+      stars: p.stars ?? p.star ?? 0,
       author: normalizeAuthor(p.author, p.repo),
-      recommended: p.recommended,
       tags: [
         ...(fav.includes(p.repo) ? ['favorite'] : []),
         ...(fav4zh.includes(p.repo) ? ['favorite_zh'] : []),
@@ -127,6 +123,7 @@ export function transformPlugins(raw: RawPlugin[]): PluginFullInfo[] {
         ...(p.tags || []),
       ] as PluginInfo['tags'],
       releases,
+      lastUpdated: releases[0]?.releaseDate ?? '',
     }
   })
 }
@@ -156,8 +153,16 @@ function normalizeAuthor(
   }
 }
 
-/** 提取索引页使用的精简数据 */
+/** 提取索引页使用的精简数据：去掉版本、镜像与推荐标记 */
 export function toPluginSummary(plugin: PluginFullInfo): PluginInfo {
+  const zoteroVersions = new Set<string>()
+  for (const release of plugin.releases) {
+    for (const version of release.targetZoteroVersion.split(',')) {
+      const trimmed = version.trim()
+      if (trimmed) zoteroVersions.add(trimmed)
+    }
+  }
+
   return {
     repo: plugin.repo,
     name: plugin.name,
@@ -168,12 +173,7 @@ export function toPluginSummary(plugin: PluginFullInfo): PluginInfo {
     stars: plugin.stars,
     author: plugin.author,
     tags: plugin.tags,
-    recommended: plugin.recommended,
-    releases: plugin.releases.map((r) => ({
-      targetZoteroVersion: r.targetZoteroVersion,
-      tagName: r.tagName,
-      releaseDate: r.releaseDate,
-    })),
+    zoteroVersions: [...zoteroVersions].sort((a, b) => Number(a) - Number(b)),
     lastUpdated: plugin.releases[0]?.releaseDate ?? '',
   }
 }
