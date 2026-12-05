@@ -11,7 +11,6 @@ export interface SitePageRecord {
   rawTitle: string
   description: string
   indexable: boolean
-  /** 页面更新时间，即 `pageData.lastUpdated` */
   lastUpdated?: number
   date?: string | number | Date
   draft: boolean
@@ -49,7 +48,6 @@ export function recordPage(pageData: PageData): void {
     rawTitle: pageData.rawTitle,
     description: pageData.description,
     indexable,
-    // `applyPageLastUpdated` 已在 `transformPageData` 里算好，这里只读结果
     lastUpdated: pageData.lastUpdated,
     date: pageData.frontmatter.date as string | number | Date | undefined,
     draft: Boolean(pageData.frontmatter.draft),

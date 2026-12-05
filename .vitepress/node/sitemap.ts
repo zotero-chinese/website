@@ -1,6 +1,6 @@
 import { getPage, normalizeKey } from './site-index.ts'
 
-/** 条目通常带 `url`，也允许直接给路径字符串；其余字段（lastmod、links）原样透传 */
+/** 条目一般是带 `url` 的对象，也可能是路径字符串；`lastmod`、`links` 等其余字段原样透传 */
 type SitemapEntry = string | { url: string }
 
 /** 导航中不可达的页面：自述、行为准则、贡献者名单 */
@@ -37,14 +37,7 @@ export function filterItems<T extends SitemapEntry>(
   })
 }
 
-/**
- * VitePress `sitemap.transformItems`：过滤不可达页面并按 url 去重。
- *
- * `<lastmod>` 不用在这里补：`transformPageData` 写下的 `pageData.lastUpdated` 会由
- * VitePress 记进 `pageMetaMap`，`generateSitemap` 在调用本钩子之前就用它填好了。
- *
- * 交给 VitePress 自己的 `SitemapStream` 序列化，URL 编码与 hreflang 都由它处理。
- */
+/** VitePress `sitemap.transformItems`：过滤不可达页面并按 url 去重 */
 export async function transformItems<T extends SitemapEntry>(items: T[]): Promise<T[]> {
   return filterItems(items, (key) => getPage(key)?.indexable)
 }

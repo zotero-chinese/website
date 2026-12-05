@@ -12,7 +12,7 @@ function fakePage(options: {
   rawTitle?: string
   description?: string
   indexable?: boolean
-  lastmod?: number
+  lastUpdated?: number
   date?: string
   draft?: boolean
   contributors?: string[]
@@ -30,13 +30,13 @@ function fakePage(options: {
     frontmatter: { date: options.date, draft: options.draft, ...options.frontmatter },
     params: options.params,
     // 真实流程里由 `applyPageLastUpdated` 写入
-    lastUpdated: options.lastmod,
+    lastUpdated: options.lastUpdated,
     // 真实流程里由 `transformGitPageData` 写入；更新时间取自 changelog 首条
     git:
-      options.contributors || options.lastmod
+      options.contributors || options.lastUpdated
         ? {
             contributors: options.contributors?.map((name) => ({ name })),
-            changelog: options.lastmod ? [{ time: options.lastmod }] : undefined,
+            changelog: options.lastUpdated ? [{ time: options.lastUpdated }] : undefined,
           }
         : undefined,
   }
@@ -66,14 +66,14 @@ describe('site index', () => {
     expect(itemKey('https://zotero-chinese.com/about')).toBe('about')
   })
 
-  it('reads the page update time and rawTitle off pageData rather than as arguments', () => {
+  it('takes the update time and rawTitle from pageData, not from arguments', () => {
     resetPages()
     const page = record({
       relativePath: 'user-guide/install.md',
       filePath: 'repos/wiki/user-guide/install.md',
       title: 'Zotero 安装',
       rawTitle: '安装',
-      lastmod: 1_700_000_000_000,
+      lastUpdated: 1_700_000_000_000,
     })
     expect(page?.lastUpdated).toBe(1_700_000_000_000)
     expect(page?.rawTitle).toBe('安装')
@@ -124,17 +124,6 @@ describe('site index', () => {
     })
     expect(page?.authors).toEqual(['Northword', 'YDX-2147483647'])
   })
-
-  it('records the page update time already computed on pageData', () => {
-    resetPages()
-    const lastmod = Date.UTC(2026, 8, 2)
-    const page = record({
-      relativePath: 'user-guide/install.md',
-      filePath: 'repos/wiki/user-guide/install.md',
-      lastmod,
-    })
-    expect(page?.lastUpdated).toBe(lastmod)
-  })
 })
 
 describe('page update time', () => {
@@ -148,15 +137,15 @@ describe('page update time', () => {
   it('prefers the git changelog, so style pages take commits rather than metadata dates', () => {
     // 样式页的正文由 metadata 生成，但它的 `updated` 只随内容手改而变，
     // 提交换算的时间（含批量格式化之外的修复）才是真实的页面更新时间。
-    const lastmod = Date.UTC(2026, 7, 10)
+    const time = Date.UTC(2026, 7, 10)
     expect(
       updatedAt({
         relativePath: 'styles/chinese/gb-t-7714-2015-numeric.md',
         filePath: 'repos/styles/src/chinese/gb-t-7714-2015-numeric.md',
         frontmatter: { styleData: { updated: '2026-08-09T17:19:20+08:00' } },
-        lastmod,
+        lastUpdated: time,
       }),
-    ).toBe(lastmod)
+    ).toBe(time)
   })
 
   it('falls back to the translator update time when there is no changelog', () => {
