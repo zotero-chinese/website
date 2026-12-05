@@ -42,7 +42,7 @@ function parseBlogDate(raw: unknown): Date | undefined {
 function pageDate(page: SitePageRecord): Date | undefined {
   const blogDate = page.filePath.startsWith(BLOG_POST_PREFIX) ? parseBlogDate(page.date) : undefined
   if (blogDate) return blogDate
-  return page.lastmod ? new Date(page.lastmod) : undefined
+  return page.lastUpdated ? new Date(page.lastUpdated) : undefined
 }
 
 /** 挑选进入订阅源的页面并组装条目，标题、描述与作者都已由 `transformPageData` 算好 */

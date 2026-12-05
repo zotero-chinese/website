@@ -66,7 +66,7 @@ describe('site index', () => {
     expect(itemKey('https://zotero-chinese.com/about')).toBe('about')
   })
 
-  it('reads lastmod and rawTitle off pageData rather than taking them as arguments', () => {
+  it('reads the page update time and rawTitle off pageData rather than as arguments', () => {
     resetPages()
     const page = record({
       relativePath: 'user-guide/install.md',
@@ -75,7 +75,7 @@ describe('site index', () => {
       rawTitle: '安装',
       lastmod: 1_700_000_000_000,
     })
-    expect(page?.lastmod).toBe(1_700_000_000_000)
+    expect(page?.lastUpdated).toBe(1_700_000_000_000)
     expect(page?.rawTitle).toBe('安装')
     expect(page?.description).toBe('描述')
   })
@@ -133,7 +133,7 @@ describe('site index', () => {
       filePath: 'repos/wiki/user-guide/install.md',
       lastmod,
     })
-    expect(page?.lastmod).toBe(lastmod)
+    expect(page?.lastUpdated).toBe(lastmod)
   })
 })
 

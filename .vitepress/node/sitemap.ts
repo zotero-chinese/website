@@ -1,14 +1,7 @@
 import { getPage, normalizeKey } from './site-index.ts'
 
-/** VitePress 未导出 `SitemapItem`，这里只声明用到的字段 */
-interface SitemapItem {
-  url: string
-  lastmod?: string | number | Date
-  links?: unknown[]
-}
-
-/** 条目通常带 `url`，也允许直接给路径字符串 */
-type SitemapEntry = string | SitemapItem
+/** 条目通常带 `url`，也允许直接给路径字符串；其余字段（lastmod、links）原样透传 */
+type SitemapEntry = string | { url: string }
 
 /** 导航中不可达的页面：自述、行为准则、贡献者名单 */
 const EXCLUDED = /^\/?(AGENTS|README|code_of_conduct|contributors?|public\/readme?)(\.html)?$/i
