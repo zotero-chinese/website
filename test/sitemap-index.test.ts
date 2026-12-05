@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
+import { applyPageLastUpdated } from '../.vitepress/node/page-lastmod.ts'
 import { isFeedPage } from '../.vitepress/node/page-kind.ts'
 import { filterItems, itemKey, transformItems } from '../.vitepress/node/sitemap.ts'
 import { getPage, normalizeKey, recordPage, resetPages } from '../.vitepress/node/site-index.ts'
@@ -11,26 +12,31 @@ function fakePage(options: {
   rawTitle?: string
   description?: string
   indexable?: boolean
-  lastmod?: number
+  lastUpdated?: number
   date?: string
   draft?: boolean
   contributors?: string[]
+  params?: Record<string, unknown>
+  frontmatter?: Record<string, unknown>
 }) {
   const title = options.title ?? '标题'
   const pageData = {
     relativePath: options.relativePath,
     filePath: options.filePath,
     title,
-    // 真实流程里由 `attachPageMeta` 写入，这里直接给
+    // 真实流程里由 `attachSEOPageMeta` 写入，这里直接给
     rawTitle: options.rawTitle ?? title,
     description: options.description ?? '描述',
-    frontmatter: { date: options.date, draft: options.draft },
+    frontmatter: { date: options.date, draft: options.draft, ...options.frontmatter },
+    params: options.params,
+    // 真实流程里由 `applyPageLastUpdated` 写入
+    lastUpdated: options.lastUpdated,
     // 真实流程里由 `transformGitPageData` 写入；更新时间取自 changelog 首条
     git:
-      options.contributors || options.lastmod
+      options.contributors || options.lastUpdated
         ? {
             contributors: options.contributors?.map((name) => ({ name })),
-            changelog: options.lastmod ? [{ time: options.lastmod }] : undefined,
+            changelog: options.lastUpdated ? [{ time: options.lastUpdated }] : undefined,
           }
         : undefined,
   }
@@ -60,16 +66,16 @@ describe('site index', () => {
     expect(itemKey('https://zotero-chinese.com/about')).toBe('about')
   })
 
-  it('reads lastmod and rawTitle off pageData rather than taking them as arguments', () => {
+  it('takes the update time and rawTitle from pageData, not from arguments', () => {
     resetPages()
     const page = record({
       relativePath: 'user-guide/install.md',
       filePath: 'repos/wiki/user-guide/install.md',
       title: 'Zotero 安装',
       rawTitle: '安装',
-      lastmod: 1_700_000_000_000,
+      lastUpdated: 1_700_000_000_000,
     })
-    expect(page?.lastmod).toBe(1_700_000_000_000)
+    expect(page?.lastUpdated).toBe(1_700_000_000_000)
     expect(page?.rawTitle).toBe('安装')
     expect(page?.description).toBe('描述')
   })
@@ -120,6 +126,79 @@ describe('site index', () => {
   })
 })
 
+describe('page update time', () => {
+  /** 走一遍 `transformPageData` 里的写入，再读回页面上的值 */
+  function updatedAt(options: Parameters<typeof fakePage>[0]) {
+    const pageData = fakePage(options) as { lastUpdated?: number }
+    applyPageLastUpdated(pageData as never)
+    return pageData.lastUpdated
+  }
+
+  it('prefers the git changelog, so style pages take commits rather than metadata dates', () => {
+    // 样式页的正文由 metadata 生成，但它的 `updated` 只随内容手改而变，
+    // 提交换算的时间（含批量格式化之外的修复）才是真实的页面更新时间。
+    const time = Date.UTC(2026, 7, 10)
+    expect(
+      updatedAt({
+        relativePath: 'styles/chinese/gb-t-7714-2015-numeric.md',
+        filePath: 'repos/styles/src/chinese/gb-t-7714-2015-numeric.md',
+        frontmatter: { styleData: { updated: '2026-08-09T17:19:20+08:00' } },
+        lastUpdated: time,
+      }),
+    ).toBe(time)
+  })
+
+  it('falls back to the translator update time when there is no changelog', () => {
+    const params = { translator: { header: { lastUpdated: '2026-09-02T00:00:00Z' } } }
+    expect(
+      updatedAt({
+        relativePath: 'translators/abc.md',
+        filePath: 'translators/[translatorID].md',
+        params,
+      }),
+    ).toBe(Date.parse('2026-09-02T00:00:00Z'))
+  })
+
+  it('leaves plugin detail pages to their template, as the data carries no page time yet', () => {
+    // 一个模板文件承载全部插件详情页，页面时间要等插件数据提供
+    expect(
+      updatedAt({
+        relativePath: 'plugins/00sapo/zotero-sidebrowser.md',
+        filePath: 'plugins/[owner]/[repo].md',
+        params: { plugin: { lastUpdated: '2026-10-01T08:00:00Z' } },
+      }),
+    ).toBeUndefined()
+  })
+
+  it('ignores an unparsable date instead of inventing a page time', () => {
+    expect(
+      updatedAt({
+        relativePath: 'translators/abc.md',
+        filePath: 'translators/missing.md',
+        params: { translator: { header: { lastUpdated: '' } } },
+      }),
+    ).toBeUndefined()
+  })
+
+  it('honours the frontmatter override, including turning the time off', () => {
+    const time = Date.UTC(2026, 4, 6)
+    expect(
+      updatedAt({
+        relativePath: 'example.md',
+        filePath: 'example.md',
+        frontmatter: { lastUpdated: new Date(time) },
+      }),
+    ).toBe(time)
+    expect(
+      updatedAt({
+        relativePath: 'example.md',
+        filePath: 'example.md',
+        frontmatter: { lastUpdated: false },
+      }),
+    ).toBeUndefined()
+  })
+})
+
 describe('sitemap items', () => {
   it('drops unreachable pages and duplicates', () => {
     resetPages()
@@ -143,26 +222,13 @@ describe('sitemap items', () => {
     expect(kept.map((item) => item.url)).toEqual(['about'])
   })
 
-  it('writes lastmod as an ISO string and keeps hreflang links intact', async () => {
+  it('keeps the lastmod VitePress already wrote and the hreflang links', async () => {
     resetPages()
-    const lastmod = Date.UTC(2026, 0, 24)
-    record({ relativePath: 'plugins/index.md', filePath: 'plugins/index.md', lastmod })
+    // lastmod 由 VitePress 依 `pageMetaMap` 写入，这里只需保证过滤不会丢掉它
+    const lastmod = new Date(Date.UTC(2026, 0, 24)).toISOString()
+    const links = [{ url: 'https://zotero-chinese.com/en/styles/', lang: 'en-US' }]
+    const [item] = await transformItems([{ url: 'styles/', lastmod, links }])
 
-    const links = [{ url: 'https://zotero-chinese.com/en/plugins/', lang: 'en-US' }]
-    const [item] = await transformItems([{ url: 'plugins/', links }])
-
-    expect(item).toMatchObject({ url: 'plugins/', lastmod: new Date(lastmod).toISOString() })
-    // 语言互链不能丢，否则 sitemap 里的 hreflang 会消失
-    expect((item as { links: unknown }).links).toEqual(links)
-  })
-
-  it('falls back to the source page for locale paths without their own file', async () => {
-    resetPages()
-    const lastmod = Date.UTC(2026, 1, 1)
-    record({ relativePath: 'plugins/index.md', filePath: 'plugins/index.md', lastmod })
-
-    // `en/plugins/index.md` 是独立源文件（无 git 历史），回退到 `plugins/` 的时间
-    const [item] = await transformItems([{ url: 'en/plugins/' }])
-    expect(item).toMatchObject({ lastmod: new Date(lastmod).toISOString() })
+    expect(item).toEqual({ url: 'styles/', lastmod, links })
   })
 })

@@ -10,6 +10,7 @@ import {
   srcExclude as styleSrcExclude,
   rewrites as styleRewrites,
 } from './node/market-styles/index.ts'
+import { applyPageLastUpdated } from './node/page-lastmod.ts'
 import { attachPageHead, attachSEOPageMeta } from './node/seo.ts'
 import { recordPage } from './node/site-index.ts'
 import { transformItems } from './node/sitemap.ts'
@@ -50,8 +51,11 @@ export default defineConfig({
   markdown,
 
   transformPageData(pageData, ctx) {
-    attachSEOPageMeta(pageData, ctx)
+    // 页面更新时间要早于其余片段：SEO 的 dateModified 与索引都直接读它。
+    // 它随页面载荷下发客户端，并由 VitePress 写入 sitemap 的 lastmod
     transformGitPageData(pageData)
+    applyPageLastUpdated(pageData)
+    attachSEOPageMeta(pageData, ctx)
     recordPage(pageData)
   },
 
@@ -60,7 +64,6 @@ export default defineConfig({
 
   ignoreDeadLinks: [/^https?:\/\/localhost/],
 
-  // 订阅源在页面全部编译完后才写盘；sitemap 的 `<lastmod>` 由 `transformItems` 填（见 node/sitemap.ts）
   async buildEnd(config) {
     await feed(config)
   },

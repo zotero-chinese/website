@@ -1,7 +1,5 @@
 <script setup lang="ts">
 // @ts-expect-error data 是 vitepress 的隐式导出
-import { data as _updateTime } from '@node/time.data'
-// @ts-expect-error data 是 vitepress 的隐式导出
 import { data as _pluginUpdateTime } from '@node/market-plugins/data/update-time.data'
 
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
@@ -10,12 +8,12 @@ import { computed, defineAsyncComponent } from 'vue'
 import Loading from '../ui/Loading.vue'
 import MarketHero from './MarketHero.vue'
 
-const { frontmatter } = useData()
+const { frontmatter, page } = useData()
 const locale = usePluginLocale()
 const isPluginMarket = computed(() => frontmatter.value.type === 'plugin')
 const description = computed(() => {
   // if (frontmatter.value.description != null) return frontmatter.value.description
-  const timestamp = isPluginMarket.value ? _pluginUpdateTime.lastUpdate : _updateTime
+  const timestamp = isPluginMarket.value ? _pluginUpdateTime.lastUpdate : page.value.lastUpdated
   if (!timestamp) return ''
   const date = new Date(timestamp)
   if (Number.isNaN(date.getTime())) return ''

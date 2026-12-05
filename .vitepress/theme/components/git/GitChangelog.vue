@@ -5,6 +5,8 @@ import GitContributors from './GitContributors.vue'
 
 const props = defineProps<{
   commits: GitCommit[]
+  /** 页面更新时间，取自 `pageData.lastUpdated`，优先于提交时间 */
+  updated?: number
   /** 更新日志末尾那条「最早的提交」的 hash，其上方需要插入省略说明 */
   initialHash?: string
   /** 被省略的历史变更数量 */
@@ -24,7 +26,7 @@ const timeFormatter = new Intl.DateTimeFormat('zh-CN', {
 })
 
 const latest = computed(() => {
-  const time = props.commits[0]?.time
+  const time = props.updated ?? props.commits[0]?.time
   return time ? timeFormatter.format(time) : ''
 })
 

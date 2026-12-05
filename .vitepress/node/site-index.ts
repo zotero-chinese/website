@@ -1,5 +1,4 @@
 import type { PageData } from 'vitepress'
-import { sitePageTimestamp } from './git/git.ts'
 import { isFeedPage, isIndexable } from './page-kind.ts'
 
 /** 构建期在 `transformPageData` 里为每一页记下的摘要，供 sitemap 与订阅源复用 */
@@ -12,8 +11,7 @@ export interface SitePageRecord {
   rawTitle: string
   description: string
   indexable: boolean
-  /** 最近一次提交的时间戳，毫秒 */
-  lastmod?: number
+  lastUpdated?: number
   date?: string | number | Date
   draft: boolean
   /** 作者列表，已由 git 片段合并 frontmatter 署名与提交人 */
@@ -50,8 +48,7 @@ export function recordPage(pageData: PageData): void {
     rawTitle: pageData.rawTitle,
     description: pageData.description,
     indexable,
-    // 有更新日志时首条即最近一次提交，否则查主仓库的提交时间
-    lastmod: pageData.git?.changelog?.[0]?.time ?? sitePageTimestamp(pageData),
+    lastUpdated: pageData.lastUpdated,
     date: pageData.frontmatter.date as string | number | Date | undefined,
     draft: Boolean(pageData.frontmatter.draft),
     authors: pageData.git?.contributors?.map(({ name }) => name) ?? [],
