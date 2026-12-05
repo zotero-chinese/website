@@ -52,29 +52,19 @@ export default defineLoader({
         url,
       }))
 
-    const currentAnnouncements = announcements
-      .map((announcement) => toBannerItem(announcement, now))
-      .filter((item): item is BannerItem => item !== undefined)
+    const currentAnnouncements: BannerItem[] = announcements
+      .filter(({ startDate, endDate }) => {
+        // 起止日期均按北京时间自然日，结束日期当天整天有效
+        const start = +new Date(`${startDate}T00:00:00${UTC8_OFFSET}`)
+        const end = +new Date(`${endDate}T00:00:00${UTC8_OFFSET}`) + DAY_MS
+        return now >= start && now < end
+      })
+      .map(({ startDate, text }) => ({
+        id: `announcement-${startDate}`,
+        type: 'announcement',
+        text,
+      }))
 
     return [...posts, ...currentAnnouncements]
   },
 })
-
-/** 把公告按构建时刻筛掉未生效/已过期的，剩余转换为展示项 */
-function toBannerItem(announcement: Announcement, now: number): BannerItem | undefined {
-  const start = dayStart(announcement.startDate)
-  const end = dayStart(announcement.endDate)
-  // 结束日期当天整天有效，故与「次日 0 点」比较
-  if (now < start || now >= end + DAY_MS) return undefined
-
-  return {
-    id: `announcement-${announcement.startDate}`,
-    type: 'announcement',
-    text: announcement.text,
-  }
-}
-
-/** 北京时间某自然日的 0 点（毫秒时间戳） */
-function dayStart(date: string): number {
-  return +new Date(`${date}T00:00:00${UTC8_OFFSET}`)
-}
