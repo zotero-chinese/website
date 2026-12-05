@@ -244,27 +244,13 @@ describe('sitemap items', () => {
     expect(kept.map((item) => item.url)).toEqual(['about'])
   })
 
-  it('writes lastmod as an ISO string and keeps hreflang links intact', async () => {
+  it('keeps the lastmod VitePress already wrote and the hreflang links', async () => {
     resetPages()
-    const lastmod = Date.UTC(2026, 0, 24)
-    // 用非数据驱动的页面，免得时间来自插件数据而不是这里记的值
-    record({ relativePath: 'styles/index.md', filePath: 'styles/index.md', lastmod })
-
+    // lastmod 由 VitePress 依 `pageMetaMap` 写入，这里只需保证过滤不会丢掉它
+    const lastmod = new Date(Date.UTC(2026, 0, 24)).toISOString()
     const links = [{ url: 'https://zotero-chinese.com/en/styles/', lang: 'en-US' }]
-    const [item] = await transformItems([{ url: 'styles/', links }])
+    const [item] = await transformItems([{ url: 'styles/', lastmod, links }])
 
-    expect(item).toMatchObject({ url: 'styles/', lastmod: new Date(lastmod).toISOString() })
-    // 语言互链不能丢，否则 sitemap 里的 hreflang 会消失
-    expect((item as { links: unknown }).links).toEqual(links)
-  })
-
-  it('falls back to the source page for locale paths without their own file', async () => {
-    resetPages()
-    const lastmod = Date.UTC(2026, 1, 1)
-    record({ relativePath: 'styles/index.md', filePath: 'styles/index.md', lastmod })
-
-    // `en/styles/index.md` 是独立源文件（无 git 历史），回退到 `styles/` 的时间
-    const [item] = await transformItems([{ url: 'en/styles/' }])
-    expect(item).toMatchObject({ lastmod: new Date(lastmod).toISOString() })
+    expect(item).toEqual({ url: 'styles/', lastmod, links })
   })
 })
