@@ -16,7 +16,7 @@ const repo = computed<string | undefined>(() => {
   return typeof r === 'string' && r ? r : undefined
 })
 const repoRef = computed(() => repo.value)
-const { full, failed } = usePluginDownloads(repoRef)
+const { full } = usePluginDownloads(repoRef)
 
 // 元数据优先取商店数据（构建期可得，SSR 即可渲染），其次取按需加载的完整数据
 const storePlugin = computed(() =>
@@ -41,12 +41,12 @@ const updatedAt = computed(() =>
 
 const homepageUrl = computed(() => (repo.value ? `https://github.com/${repo.value}` : ''))
 const issuesUrl = computed(() => (repo.value ? `https://github.com/${repo.value}/issues/new` : ''))
-/** 下载：跳转插件详情页的下载区域 */
-const storeUrl = computed(() => (repo.value ? `/plugins/${repo.value}#downloads` : ''))
+/** 商店详情页 */
+const storeUrl = computed(() => (repo.value ? `/plugins/${repo.value}` : ''))
 </script>
 
 <template>
-  <el-card v-if="repo" class="plugin-doc-header">
+  <el-card v-if="repo" shadow="hover" class="plugin-doc-header">
     <div class="info">
       <strong>{{ pluginName }}</strong>
       <span class="meta">
@@ -79,13 +79,13 @@ const storeUrl = computed(() => (repo.value ? `/plugins/${repo.value}#downloads`
       </span>
     </div>
     <el-space wrap>
+      <el-button tag="a" :href="storeUrl" type="primary">
+        <el-icon><i-ep-download /></el-icon>
+        <span>插件详情</span>
+      </el-button>
       <el-button tag="a" :href="homepageUrl" target="_blank" rel="noopener">
         <el-icon><GitHubIcon /></el-icon>
         <span>官网</span>
-      </el-button>
-      <el-button v-if="!failed" tag="a" :href="storeUrl">
-        <el-icon><i-ep-download /></el-icon>
-        <span>下载</span>
       </el-button>
       <el-button tag="a" :href="issuesUrl" target="_blank" rel="noopener">
         <el-icon><i-ep-chat-dot-round /></el-icon>

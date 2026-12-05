@@ -162,7 +162,7 @@ const displayTags = computed(() => {
     <section aria-labelledby="downloads">
       <h2 id="downloads">{{ locale.downloadLinks }}</h2>
       <PluginDownloadNotice />
-      <el-space v-if="plugin.releases.length" direction="vertical" fill>
+      <div v-if="plugin.releases.length" class="release-grid">
         <PluginReleaseCard
           v-for="release in plugin.releases"
           :key="`${release.xpiVersion}-${release.targetZoteroVersion}`"
@@ -170,7 +170,7 @@ const displayTags = computed(() => {
           :plugin-display-name="displayName"
           :release="release"
         />
-      </el-space>
+      </div>
     </section>
 
     <section aria-labelledby="install">
@@ -233,6 +233,12 @@ const displayTags = computed(() => {
 .related-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.release-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 1rem;
 }
 

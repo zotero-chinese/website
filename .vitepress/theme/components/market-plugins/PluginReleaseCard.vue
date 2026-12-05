@@ -26,61 +26,75 @@ const releaseDateText = computed(() => formatReleaseDate(props.release.releaseDa
 </script>
 
 <template>
-  <el-card class="release-card">
+  <el-card shadow="never" class="release-card">
     <template #header>
-      <el-space wrap :size="8">
+      <div class="release-header">
         <strong>{{ headerTitle }}</strong>
         <el-tag v-if="recommendedLabel" type="success" effect="light" round>
           {{ recommendedLabel }}
         </el-tag>
-      </el-space>
+      </div>
     </template>
 
-    <ul class="release-meta">
-      <li>{{ locale.pluginVersion }}<code>{{ release.xpiVersion }}</code></li>
-      <li>{{ locale.releaseDate }}{{ releaseDateText }}</li>
-      <li>
-        {{ locale.range }}Zotero {{ release.minZoteroVersion }} — {{ release.maxZoteroVersion }}
-      </li>
-      <li>
-        {{ locale.downloadCount }}
+    <dl class="release-meta">
+      <dt>{{ locale.pluginVersion }}</dt>
+      <dd><code>{{ release.xpiVersion }}</code></dd>
+      <dt>{{ locale.releaseDate }}</dt>
+      <dd>{{ releaseDateText }}</dd>
+      <dt>{{ locale.range }}</dt>
+      <dd>Zotero {{ release.minZoteroVersion }} — {{ release.maxZoteroVersion }}</dd>
+      <dt>{{ locale.downloadCount }}</dt>
+      <dd>
         <img
           :alt="`${pluginDisplayName} ${release.tagName} ${locale.downloadCount}`"
           :src="`https://img.shields.io/github/downloads/${repo}/${release.tagName}/total`"
           loading="lazy"
           class="shield-badge"
         />
-      </li>
-      <li>
-        {{ locale.downloadLink }}
-        <el-space wrap :size="8">
-          <el-button
-            v-for="(url, source) in downloadUrls"
-            :key="source"
-            tag="a"
-            :href="url"
-            :type="source === 'community' ? 'primary' : 'default'"
-            size="small"
-            rel="noopener"
-          >
-            {{ getDownloadSourceLabel(String(source), locale) }}
-          </el-button>
-        </el-space>
-      </li>
-    </ul>
+      </dd>
+    </dl>
+
+    <template #footer>
+      <el-space wrap :size="8">
+        <el-button
+          v-for="(url, source) in downloadUrls"
+          :key="source"
+          tag="a"
+          :href="url"
+          :type="source === 'community' ? 'primary' : 'default'"
+          size="small"
+          rel="noopener"
+        >
+          {{ getDownloadSourceLabel(String(source), locale) }}
+        </el-button>
+      </el-space>
+    </template>
   </el-card>
 </template>
 
 <style scoped>
-.release-meta {
-  margin: 0;
-  padding-left: 1.25rem;
-  line-height: 1.65;
-  overflow-wrap: anywhere;
+.release-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.release-meta li {
-  margin: 0.25rem 0;
+.release-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.release-meta dt {
+  color: var(--vp-c-text-2);
+}
+
+.release-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .shield-badge {

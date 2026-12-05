@@ -37,6 +37,24 @@
   margin-left: 8px;
 }
 
+/**
+ * Element Plus 按钮渲染为 <a> 时（`el-button tag="a"`），
+ * 会被 `.vp-doc a` 的链接样式覆盖文字颜色，暗色模式下与按钮背景几乎同色。
+ */
+.vp-doc a.el-button.el-button,
+.vp-doc a.el-button.el-button:hover,
+.dark .vp-doc a.el-button.el-button,
+.dark .vp-doc a.el-button.el-button:hover {
+  color: var(--el-button-text-color);
+  font-weight: var(--el-font-weight-primary);
+  text-decoration: none;
+}
+
+/* 不显示外链小图标 */
+.vp-doc a.el-button::after {
+  content: none;
+}
+
 ul.el-timeline {
   list-style: none;
 }
@@ -46,6 +64,12 @@ ul.el-timeline {
 }
 .vp-doc .el-card {
   margin: 0.5rem 0;
+}
+/* 栅格内由 gap 控制间距 */
+.release-grid .el-card,
+.related-grid .el-card {
+  margin: 0;
+  height: 100%;
 }
 
 .footnotes {

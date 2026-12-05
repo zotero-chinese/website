@@ -10,14 +10,16 @@ const sentenceEnd = computed(() => (lang.value.startsWith('en') ? '.' : '。'))
 
 <template>
   <div class="custom-block warning plugin-download-notice">
-    <p>{{ locale.downloadTips1 }}</p>
-    <p>{{ locale.downloadTips2 }}</p>
-    <p>{{ locale.downloadTips3 }}</p>
-    <p class="compat-warning">
-      {{ locale.downloadWarning }}
-      <a href="/user-guide/plugins/about-plugin">{{ locale.compatibilityWarning }}</a
-      >{{ sentenceEnd }}
-    </p>
+    <ul>
+      <li>{{ locale.downloadTips1 }}</li>
+      <li>{{ locale.downloadTips2 }}</li>
+      <li>{{ locale.downloadTips3 }}</li>
+      <li class="compat-warning">
+        {{ locale.downloadWarning }}
+        <a href="/user-guide/plugins/about-plugin">{{ locale.compatibilityWarning }}</a
+        >{{ sentenceEnd }}
+      </li>
+    </ul>
   </div>
 </template>
 
