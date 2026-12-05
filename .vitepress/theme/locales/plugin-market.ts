@@ -148,7 +148,7 @@ export const zhLocale: PluginLocaleData = {
   installStep3:
     '点击窗口右上角齿轮图标，选择「Install Plugin From File...」并选中刚下载的 .xpi 文件即可完成安装。',
   installMoreGuide: '查看完整 Zotero 插件安装教程与常见问题',
-  relatedPlugins: '相关插件推荐',
+  relatedPlugins: '相关插件',
   originalDescription: '原版英文简介',
   repoLabel: '仓库',
 
