@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
+import type { PluginInfo } from '@node/market-plugins/data/plugin-data'
 
 import { LATEST_ZOTERO_BETA_VERSION } from '@node/market-plugins/data/constants'
 import { data as plugins } from '@node/market-plugins/data/plugins.data'
 import { data as pluginDocs } from '@node/market-plugins/data/plugin-docs.data'
 import { searchPlugins } from '@theme/composables/pluginSearch'
-import { getPluginTags } from '@node/market-plugins/data/plugin-tags'
+import { getPluginTags } from '@theme/locales/plugin-tags'
 import MarketSearch from '@theme/components/market/MarketSearch.vue'
 import MarketTagsFilter from '@theme/components/market/MarketTagsFilter.vue'
 import MarketToolBar from '@theme/components/market/MarketToolbar.vue'
@@ -71,11 +71,7 @@ const matchingPlugins = computed(() => {
 
 const filteredPlugins = computed(() => {
   const filtered = matchingPlugins.value.filter(
-    (plugin) =>
-      !zotero.value ||
-      plugin.releases.some((release) =>
-        release.targetZoteroVersion.split(',').some((v) => v.trim() === zotero.value),
-      ),
+    (plugin) => !zotero.value || plugin.zoteroVersions.includes(zotero.value),
   )
 
   // 排序

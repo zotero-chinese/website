@@ -1,14 +1,11 @@
 <script setup lang="ts">
-/**
- * 插件文档页头部，由 wiki 的 md 变换注入到一级标题之后。
- *
- * 仓库取自 frontmatter 的 `plugin` 字段，未标注时整体隐藏。
- */
+// 由 wiki 的 md 变换注入到一级标题之后，仓库取自 frontmatter 的 `plugin` 字段
 import { computed } from 'vue'
 import { useData } from 'vitepress'
 import { usePluginDownloads } from '@theme/composables/usePluginDownloads'
 import { data as plugins } from '@node/market-plugins/data/plugins.data'
-import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
+import type { PluginInfo } from '@node/market-plugins/data/plugin-data'
+import { getSupportedZoteroVersions } from '@theme/utils/plugin-utils'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 
 const { frontmatter } = useData()
@@ -30,10 +27,9 @@ const stars = computed(() => storePlugin.value?.stars ?? full.value?.stars)
 const author = computed(() => storePlugin.value?.author ?? full.value?.author)
 /** 如 "7,8" → "7、8" */
 const compatibility = computed(() => {
-  const raw =
-    storePlugin.value?.releases[0]?.targetZoteroVersion ??
-    full.value?.releases[0]?.targetZoteroVersion
-  return raw ? raw.replaceAll(',', '、') : undefined
+  const versions =
+    storePlugin.value?.zoteroVersions ?? getSupportedZoteroVersions(full.value?.releases ?? [])
+  return versions.length ? versions.join('、') : undefined
 })
 /** ISO 8601 */
 const lastUpdated = computed(
@@ -50,9 +46,9 @@ const storeUrl = computed(() => (repo.value ? `/plugins/${repo.value}#downloads`
 </script>
 
 <template>
-  <div v-if="repo" class="plugin-doc-header">
+  <el-card v-if="repo" class="plugin-doc-header">
     <div class="info">
-      <span class="name">{{ pluginName }}</span>
+      <strong>{{ pluginName }}</strong>
       <span class="meta">
         <template v-if="stars !== undefined">
           <el-icon>
@@ -82,7 +78,7 @@ const storeUrl = computed(() => (repo.value ? `/plugins/${repo.value}#downloads`
         </template>
       </span>
     </div>
-    <div class="actions">
+    <el-space wrap>
       <el-button tag="a" :href="homepageUrl" target="_blank" rel="noopener">
         <el-icon><GitHubIcon /></el-icon>
         <span>官网</span>
@@ -95,22 +91,21 @@ const storeUrl = computed(() => (repo.value ? `/plugins/${repo.value}#downloads`
         <el-icon><i-ep-chat-dot-round /></el-icon>
         <span>反馈</span>
       </el-button>
-    </div>
-  </div>
+    </el-space>
+  </el-card>
 </template>
 
 <style scoped>
 .plugin-doc-header {
+  margin: 1rem 0 1.5rem;
+}
+
+.plugin-doc-header :deep(.el-card__body) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin: 1rem 0 1.5rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  background-color: var(--vp-c-bg-soft);
 }
 
 .info {
@@ -121,12 +116,6 @@ const storeUrl = computed(() => (repo.value ? `/plugins/${repo.value}#downloads`
   min-width: 0;
 }
 
-.name {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-}
-
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -134,25 +123,5 @@ const storeUrl = computed(() => (repo.value ? `/plugins/${repo.value}#downloads`
   gap: 0.25rem;
   font-size: 0.875rem;
   color: var(--vp-c-text-2);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.actions :deep(.el-button) {
-  margin-left: 0;
-}
-
-.actions :deep(.el-button + .el-button) {
-  margin-left: 0;
-}
-
-@media (max-width: 640px) {
-  .actions {
-    width: 100%;
-  }
 }
 </style>

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
-import type { PluginTag } from '@node/market-plugins/data/plugin-tags'
-import { getPluginDocUrl } from '@node/market-plugins/data/plugin-docs'
-import { getPluginTags } from '@node/market-plugins/data/plugin-tags'
+import type { PluginInfo } from '@node/market-plugins/data/plugin-data'
+import type { PluginTag } from '@theme/locales/plugin-tags'
+import { getPluginDocUrl } from '@theme/utils/plugin-docs'
+import { getPluginTags } from '@theme/locales/plugin-tags'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useTimeAgoIntl } from '@vueuse/core'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
-import { getPluginDescription, getPluginDisplayName } from '@node/market-plugins/data/plugin-utils'
+import { getPluginDescription, getPluginDisplayName } from '@theme/utils/plugin-utils'
 import DownloadIcon from '../icons/DownloadIcon.vue'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 import ShareIcon from '../icons/ShareIcon.vue'
@@ -221,7 +221,6 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
 
 .desc span {
   line-height: 20px;
-  white-space: normal;
   overflow-wrap: anywhere;
 }
 
@@ -229,7 +228,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   padding: 12px;
 }
 
@@ -241,13 +240,12 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
   gap: 6px;
 }
 
-.footer_left .el-button {
+.footer_left .el-button,
+.footer_right .el-button {
   margin-left: 0;
-  padding-inline: 8px;
 }
 
 .footer_right .el-button {
-  margin-left: 0;
   width: 32px;
   padding: 0;
 }
@@ -265,8 +263,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
     display: none;
   }
 
-  .docs-label,
-  .footer_left :deep(.el-icon + span) {
+  .docs-label {
     margin-left: 0;
   }
 }

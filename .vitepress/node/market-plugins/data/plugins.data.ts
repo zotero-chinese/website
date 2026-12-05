@@ -1,24 +1,12 @@
 import { getTransformedPlugins, toPluginSummary } from './plugin-data.ts'
 import type { PluginInfo } from './plugin-data.ts'
 
+// 索引页只下发精简数据，完整数据由 PluginDataAssets 生成到 public/plugin-data/<repo>.json
 declare const data: PluginInfo[]
 export { data }
 
-export type {
-  PluginAuthor,
-  PluginFullInfo,
-  PluginInfo,
-  PluginInfoBase,
-  PluginTagType,
-  ReleaseInfo,
-  ReleaseInfoBase,
-  ReleaseInfoSlim,
-} from './plugin-data.ts'
-
 export default {
   async load() {
-    // 索引页仅加载精简字段，完整数据（全部版本与下载镜像）
-    // 由 PluginDataAssets 插件生成到 public/plugin-data/<repo>.json，按需 fetch
     return getTransformedPlugins().map(toPluginSummary)
   },
 }

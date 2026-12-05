@@ -6,17 +6,10 @@
  *
  * 供下载抽屉（PluginDownloadModal）与插件文档头部（PluginDocHeader）共用。
  */
+import type { PluginFullInfo } from '@node/market-plugins/data/plugin-data'
 import { ref, watch, type Ref } from 'vue'
-import type { PluginFullInfo, ReleaseInfo } from '@node/market-plugins/data/plugins.data'
-import {
-  buildCommunityDownloadUrl,
-  buildPluginDownloadUrls,
-} from '@node/market-plugins/data/plugin-utils.ts'
-
-export { buildCommunityDownloadUrl, buildPluginDownloadUrls }
 
 export function usePluginDownloads(repo: Ref<string | undefined>) {
-  // 完整插件数据（含全部版本与下载信息）
   const full = ref<PluginFullInfo | null>(null)
   const loading = ref(false)
   const failed = ref(false)
@@ -51,13 +44,9 @@ export function usePluginDownloads(repo: Ref<string | undefined>) {
     )
   }
 
-  function buildXpiDownloadUrl(release: ReleaseInfo): Record<string, string> {
-    return buildPluginDownloadUrls(repo.value, release)
-  }
-
   function retry() {
     retryAttempt.value++
   }
 
-  return { full, loading, failed, retry, buildXpiDownloadUrl }
+  return { full, loading, failed, retry }
 }

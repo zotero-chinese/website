@@ -1,6 +1,6 @@
 import type { PluginLocaleData } from '@theme/locales/plugin-market.ts'
-import type { ReleaseInfo } from './plugin-data.ts'
-import { LATEST_ZOTERO_BETA_VERSION } from './constants.ts'
+import type { ReleaseInfo } from '../../node/market-plugins/data/plugin-data.ts'
+import { LATEST_ZOTERO_BETA_VERSION } from '../../node/market-plugins/data/constants.ts'
 
 const COMMUNITY_ADDONS_MIRROR_BASE = 'https://ftp.zotero-chinese.com/addons'
 

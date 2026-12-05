@@ -5,7 +5,7 @@ import {
   buildPluginDownloadUrls,
   getPluginDisplayName,
   getSupportedZoteroVersions,
-} from '../.vitepress/node/market-plugins/data/plugin-utils.ts'
+} from '../.vitepress/theme/utils/plugin-utils.ts'
 
 describe('plugin helpers', () => {
   it('buildCommunityDownloadUrl handles v-prefixed, bare, uppercase-V, and Gitee releases', () => {

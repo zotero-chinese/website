@@ -8,7 +8,6 @@ import MarketHero from './MarketHero.vue'
 const { frontmatter, page } = useData()
 const locale = usePluginLocale()
 const description = computed(() => {
-  // if (frontmatter.value.description != null) return frontmatter.value.description
   const timestamp = page.value.lastUpdated
   if (!timestamp) return ''
   const date = new Date(timestamp)
@@ -56,11 +55,7 @@ function getComponentByType(type: string) {
       :actions="frontmatter.actions"
     />
     <main class="MarketMain">
-      <!--
-        charts（插件排行榜）依赖 Highcharts，无法在 Node 端渲染，保留仅客户端加载；
-        其余列表页（插件商店 / CSL 样式 / 转换器 / 博客）的数据在构建期即可取得，
-        故改为服务端渲染，使正文出现在初始 HTML 中，供搜索引擎抓取。
-      -->
+      <!-- charts 依赖 Highcharts，无法在 Node 端渲染；其余列表页数据在构建期即可取得，故 SSR -->
       <ClientOnly v-if="frontmatter.type === 'charts'">
         <Suspense timeout="0">
           <template #default>

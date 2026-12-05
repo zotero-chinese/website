@@ -1,19 +1,10 @@
 /* eslint-disable no-console */
-/**
- * 插件数据共享模块。
- *
- * 索引页只使用精简后的 `PluginInfo`（避免把全部版本与下载镜像打进索引页 chunk），
- * 完整数据由 dataAssets 插件生成到 `src/public/plugin-data/<repo>.json`，
- * 供下载弹窗按需 fetch。
- */
+/** 插件数据：`PluginInfo` 是索引页用的精简数据，完整数据由 dataAssets 生成到 `src/public/plugin-data/<repo>.json` */
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { LATEST_ZOTERO_BETA_VERSION } from './constants.ts'
 
-export const pluginsLocalPath = path.resolve('.vitepress/node/market-plugins/data/raw/plugins.json')
-// eslint-disable-next-line unused-imports/no-unused-vars
-export const pluginsRemotePath =
-  'https://raw.githubusercontent.com/zotero-chinese/zotero-plugins/gh-pages/dist/plugins.json'
+const pluginsLocalPath = path.resolve('.vitepress/node/market-plugins/data/raw/plugins.json')
 
 export interface PluginInfoBase {
   nameZh?: string
@@ -27,30 +18,7 @@ export interface PluginInfoBase {
    * 注意前后均无 `/`
    */
   repo: string
-  /**
-   * 插件的发布地址信息
-   */
-  releases: ReleaseInfoBase[]
-
   tags: PluginTagType[]
-  recommended: boolean
-}
-
-export interface ReleaseInfoBase {
-  /**
-   * 当前发布版对应的 Zotero 版本
-   */
-  targetZoteroVersion: string
-  /**
-   * 当前发布版对应的下载通道
-   *
-   * `latest`：最新正式发布；
-   * `pre`：最新预发布；
-   * `string`：发布对应的 `git.tag_name`；
-   * 注意 `git.tag_name` 有的有 `v` 而有的没有，可以通过发布链接来判断
-   * 程序执行后，`tagName` 将替换为实际的 `git.tag_name`
-   */
-  tagName: 'latest' | 'pre' | string
 }
 
 export interface PluginAuthor {
@@ -65,37 +33,33 @@ export interface PluginInfo extends PluginInfoBase {
    * 插件名称
    */
   name: string
-  releases: ReleaseInfoSlim[]
+  /** 全部发布版声明兼容的 Zotero 版本号（去重、升序） */
+  zoteroVersions: string[]
   /**
-   * 插件文件最新更新时间（ISO 8601），取自 releases 中最新的 releaseDate；
+   * 插件最新发布的时间（ISO 8601），取自 releases 中最新的 releaseDate；
    * 无 release 时为空字符串
    */
   lastUpdated: string
   description: string
   stars: number
   author: PluginAuthor
-}
-
-/** 索引页使用的精简发布信息（仅保留筛选与排序所需字段） */
-export interface ReleaseInfoSlim extends ReleaseInfoBase {
-  releaseDate: string
 }
 
 /** 下载弹窗使用的完整插件信息（来自静态 JSON） */
 export interface PluginFullInfo extends PluginInfoBase {
   name: string
   releases: ReleaseInfo[]
-  /**
-   * 插件文件最新更新时间（ISO 8601），取自 releases 中最新的 releaseDate；
-   * 无 release 时为空字符串
-   */
   lastUpdated: string
   description: string
   stars: number
   author: PluginAuthor
 }
 
-export interface ReleaseInfo extends ReleaseInfoBase {
+export interface ReleaseInfo {
+  /** 当前发布版声明兼容的 Zotero 版本，多个时以 `,` 分隔 */
+  targetZoteroVersion: string
+  /** `git.tag_name`，部分带 `v` 前缀 */
+  tagName: string
   /**
    * 插件 ID，自 XPI 中提取
    */
@@ -198,7 +162,7 @@ const fav4zh = ['l0o0/jasminum']
 const fav4en = ['']
 
 /** 读取本地原始插件数据（与 fetch-data 脚本产物一致） */
-export function readRawPlugins(): RawPlugin[] {
+function readRawPlugins(): RawPlugin[] {
   if (!existsSync(pluginsLocalPath)) {
     console.log('Local plugins.json not found, will use empty data')
     return []
@@ -208,10 +172,7 @@ export function readRawPlugins(): RawPlugin[] {
 
 let cachedTransformedPlugins: PluginFullInfo[] | null = null
 
-/**
- * 构建期共享的转换后插件全量数据（进程内缓存，避免 plugins.data、PluginDataAssets、
- * plugin-paths、seo 与 site-index 重复读取和解析 plugins.json）。
- */
+/** 构建期共享的转换结果（进程内缓存） */
 export function getTransformedPlugins(): PluginFullInfo[] {
   if (!cachedTransformedPlugins) {
     cachedTransformedPlugins = transformPlugins(readRawPlugins())
@@ -219,21 +180,12 @@ export function getTransformedPlugins(): PluginFullInfo[] {
   return cachedTransformedPlugins
 }
 
-/**
- * 对原始数据做统一转换：
- * - 移除网站侧无用的 `star` 字段
- * - 增强 tags（favorite 标记）
- * - 按 xpiVersion 合并 releases，并按发布时间降序排序
- * - 删除 release 的 name/description
- * - 各镜像下载地址原样保留（可能为 Gitee 直链等非 GitHub 格式），
- *   同时提取 xpi 文件名作为下载链接缺失时的兜底
- */
-export function transformPlugins(raw: RawPlugin[]): PluginFullInfo[] {
+/** 转换原始数据：增强 tags、按 xpiVersion 合并 releases 并降序排列 */
+function transformPlugins(raw: RawPlugin[]): PluginFullInfo[] {
   return raw.map((p) => {
     const releases = mergeReleasesByXpiVersion(p.releases)
       .map((r) => {
-        // 各镜像下载地址原样保留：`github` 键的值可能是 Gitee 直链等非 GitHub 链接，
-        // 无法按固定格式推导，必须以数据为准；仅提取文件名作为无 URL 时的兑底
+        // 镜像地址可能为 Gitee 直链，原样保留，仅提取文件名兜底
         const urls = r.xpiDownloadUrl
         const anyUrl = urls && Object.values(urls).find((u) => u)
         const xpiFileName = anyUrl ? anyUrl.split('/').pop()! : ''
@@ -249,8 +201,7 @@ export function transformPlugins(raw: RawPlugin[]): PluginFullInfo[] {
           ...(xpiFileName ? { xpiFileName } : {}),
         } as ReleaseInfo
       })
-      // 数据源不保证按发布时间排序，这里统一按发布时间降序排列，
-      // 保证 `releases[0]` 即最新版本（下载弹窗、lastUpdated 等也依赖此顺序）
+      // 数据源不保证排序，降序后 `releases[0]` 即最新
       .sort((a, b) => +new Date(b.releaseDate) - +new Date(a.releaseDate))
 
     return {
@@ -262,7 +213,6 @@ export function transformPlugins(raw: RawPlugin[]): PluginFullInfo[] {
       description: p.description,
       stars: p.stars,
       author: normalizeAuthor(p.author, p.repo),
-      recommended: p.recommended,
       lastUpdated: releases[0]?.releaseDate ?? '',
       tags: [
         ...(fav.includes(p.repo) ? ['favorite'] : []),
@@ -278,13 +228,7 @@ export function transformPlugins(raw: RawPlugin[]): PluginFullInfo[] {
   })
 }
 
-/**
- * 规范化插件作者信息。
- *
- * 插件数据由外部抓取器生成，部分插件（例如没有可读取仓库元数据的插件）可能没有
- * `author`。作者仍用于卡片展示、排序和筛选，因此使用仓库所有者作为可用的兜底值，
- * 避免单条异常数据导致整个插件商店崩溃。
- */
+/** 部分插件缺少 author，用仓库所有者兜底 */
 function normalizeAuthor(
   author: Partial<PluginAuthor> | null | undefined,
   repo: string,
@@ -305,6 +249,14 @@ function normalizeAuthor(
 
 /** 提取索引页使用的精简数据 */
 export function toPluginSummary(plugin: PluginFullInfo): PluginInfo {
+  const versions = new Set<string>()
+  for (const release of plugin.releases) {
+    for (const version of release.targetZoteroVersion.split(',')) {
+      const trimmed = version.trim()
+      if (trimmed) versions.add(trimmed)
+    }
+  }
+
   return {
     repo: plugin.repo,
     name: plugin.name,
@@ -315,12 +267,7 @@ export function toPluginSummary(plugin: PluginFullInfo): PluginInfo {
     stars: plugin.stars,
     author: plugin.author,
     tags: plugin.tags,
-    recommended: plugin.recommended,
-    releases: plugin.releases.map((r) => ({
-      targetZoteroVersion: r.targetZoteroVersion,
-      tagName: r.tagName,
-      releaseDate: r.releaseDate,
-    })),
+    zoteroVersions: [...versions].sort((a, b) => Number(a) - Number(b)),
     lastUpdated: plugin.releases[0]?.releaseDate ?? '',
   }
 }
@@ -349,8 +296,7 @@ function mergeReleasesByXpiVersion(releases: RawRelease[]): RawRelease[] {
 
       if (versions.length > 0) {
         merged.targetZoteroVersion = versions
-          // 爬虫仓库提前写到了 v11，但部分插件的 strict_max_version 写的过大
-          // 导致网站侧出现了 Zotero 11 的信息，容易造成误导
+          // 部分插件的 strict_max_version 写得过大，导致网站上出现误导性的 Zotero 11
           .filter((v) => v <= LATEST_ZOTERO_BETA_VERSION)
           .map(String)
           .join(',')

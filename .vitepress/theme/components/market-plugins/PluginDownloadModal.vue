@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { PluginInfo } from '@node/market-plugins/data/plugins.data'
-import { getPluginDocUrl } from '@node/market-plugins/data/plugin-docs'
+import type { PluginInfo } from '@node/market-plugins/data/plugin-data'
+import { getPluginDocUrl } from '@theme/utils/plugin-docs'
 import { usePluginDownloads } from '@theme/composables/usePluginDownloads'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useMediaQuery } from '@vueuse/core'
 import { useData } from 'vitepress'
 import { computed } from 'vue'
-import { getPluginDisplayName } from '@node/market-plugins/data/plugin-utils'
+import { getPluginDisplayName } from '@theme/utils/plugin-utils'
 import PluginDownloadNotice from './PluginDownloadNotice.vue'
 import PluginReleaseCard from './PluginReleaseCard.vue'
 

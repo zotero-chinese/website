@@ -7,11 +7,10 @@ const jasminum: PluginInfo = {
   name: 'Jasminum',
   description: 'Retrieve CNKI metadata',
   author: { name: 'l0o0', url: '', avatar: '' },
-  releases: [],
+  zoteroVersions: [],
   lastUpdated: '',
   stars: 0,
   tags: ['metadata'],
-  recommended: false,
 }
 
 describe('plugin search', () => {
