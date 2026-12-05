@@ -26,7 +26,7 @@ const releaseDateText = computed(() => formatReleaseDate(props.release.releaseDa
 </script>
 
 <template>
-  <el-card shadow="never" class="release-card">
+  <el-card shadow="hover" class="release-card">
     <template #header>
       <div class="release-header">
         <strong>{{ headerTitle }}</strong>

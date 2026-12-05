@@ -207,9 +207,8 @@ const displayTags = computed(() => {
 }
 
 .plugin-hero {
-  margin-bottom: 2rem;
+  /* margin-bottom: 2rem; */
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--vp-c-divider);
 }
 
 .plugin-hero h1 {
