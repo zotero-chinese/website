@@ -22,12 +22,3 @@ const sentenceEnd = computed(() => (lang.value.startsWith('en') ? '.' : '。'))
     </ul>
   </div>
 </template>
-
-<style scoped>
-.plugin-download-notice p {
-  margin: 0.35rem 0;
-}
-.compat-warning {
-  font-weight: 500;
-}
-</style>

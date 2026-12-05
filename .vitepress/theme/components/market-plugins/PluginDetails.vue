@@ -198,18 +198,12 @@ const displayTags = computed(() => {
 </template>
 
 <style scoped>
-.plugin-detail {
-  margin: 0 auto;
-}
-
 .breadcrumb {
   margin-bottom: 1rem;
   font-size: 0.9rem;
 }
 
 .plugin-hero {
-  /* margin-bottom: 2rem; */
-  padding-bottom: 1.5rem;
 }
 
 .plugin-hero h1 {
@@ -217,17 +211,18 @@ const displayTags = computed(() => {
 }
 
 .plugin-hero p {
-  margin: 0 0 0.75rem;
 }
 
 .summary {
   font-size: 1.05rem;
   line-height: 1.7;
+  margin: 0;
 }
 
 .muted {
   font-size: 0.9rem;
   color: var(--vp-c-text-2);
+  margin: 0 0 1rem 0;
 }
 
 .related-grid {
