@@ -9,8 +9,10 @@ import GitInfo from './components/git/GitInfo.vue'
 import Giscus from './components/layout/Giscus.vue'
 
 import { useLanguageNotification } from './composables/useLanguageNotification.ts'
+import { useAnchorScrollStabilizer } from './composables/useAnchorScrollStabilizer.ts'
 
 useLanguageNotification()
+useAnchorScrollStabilizer()
 
 // https://vitepress.dev/guide/extending-default-theme#layout-slots
 const { Layout } = DefaultTheme
