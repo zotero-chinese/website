@@ -20,14 +20,15 @@ export function applyPageLastUpdated(pageData: PageData): void {
     return
   }
 
-  // 插件详情页由模板文件渲染，拿不到自己的提交；列表页同理，时间取数据里的最新发布
+  // 插件详情页与列表页都由模板或列表文件渲染，拿不到与自己对应的提交，时间取自数据；
+  // 数据未抓取（例如只跑测试）时仍退回源文件的提交时间，免得留空
   const plugin = pageData.params?.plugin as PluginFullInfo | undefined
   if (plugin) {
-    pageData.lastUpdated = toMs(plugin.lastUpdated)
+    pageData.lastUpdated = toMs(plugin.lastUpdated) ?? sitePageTimestamp(pageData)
     return
   }
   if (PLUGIN_LIST_PAGES.has(pageData.filePath)) {
-    pageData.lastUpdated = latestPluginRelease()
+    pageData.lastUpdated = latestPluginRelease() ?? sitePageTimestamp(pageData)
     return
   }
 
