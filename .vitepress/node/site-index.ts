@@ -11,7 +11,7 @@ export interface SitePageRecord {
   rawTitle: string
   description: string
   indexable: boolean
-  /** 页面更新时间戳（毫秒），取自 `pageData.lastUpdated` */
+  /** 页面更新时间，即 `pageData.lastUpdated` */
   lastmod?: number
   date?: string | number | Date
   draft: boolean
