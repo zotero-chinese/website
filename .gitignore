@@ -21,6 +21,9 @@ dist
 # 用 `**/` 而非 `src/` 开头：Vite 配置一旦在别处被加载，publicDir 会落到仓库根
 **/public/styles/
 
+# 社区资料构建产物（由 CommunityAssets 插件从 community 子模块复制）
+**/public/community/
+
 # dataAssets 插件生成的按需加载数据
 **/public/styles-data/
 **/public/plugin-data/

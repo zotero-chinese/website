@@ -4,7 +4,7 @@
 
 - `.vitepress/` holds `theme/` (theme code, components, composables, and styles), `data/` (build-time `*.data.ts` loaders), `node/` (build-only machinery: git, markdown, Vite plugins, SEO), and `shared/` (types, constants, and pure functions used by both build and browser).
 - `src/` contains Markdown pages and static assets; `src/public/` is copied into the build.
-- `src/repos/` holds the `blog`, `styles`, and `wiki` Git submodules.
+- `src/repos/` holds the `blog`, `community`, `styles`, and `wiki` Git submodules. `community` provides the contributor roster used to merge Git authors, and its `generated/` files are published to `public/community/`.
 - `test/` contains TypeScript tests. `.github/` contains automation.
 
 The site is driven by VitePress. Pass Vite options through the VitePress configuration in `.vitepress/config.ts`; VitePress does not load the root `vite.config.ts`, which configures Vite+ tooling such as tests, linting, and formatting.
