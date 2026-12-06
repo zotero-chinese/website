@@ -1,211 +1,123 @@
 <script setup lang="ts">
-import type { Announcement } from './announcements'
-import { data as posts } from '@data/blog.data'
+import type { BannerItem } from '@shared/banner'
+import { data as items } from '@data/banner.data'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { announcements } from './announcements'
 
-interface BannerItem {
-  id: string
-  type: 'blog' | 'announcement'
-  data: any
-}
-
-const showBanner = ref(true)
 const LOCAL_STORAGE_KEY = 'banner-dismissed-items'
+const TURN_INTERVAL_MS = 10_000
+const BANNER_HEIGHT = '50px'
 
+const dismissedIds = ref<Set<string>>(new Set())
+const visibleItems = computed<BannerItem[]>(() =>
+  items.filter((item) => !dismissedIds.value.has(item.id)),
+)
+const showBanner = ref(true)
 const currentIndex = ref(0)
-const autoScrollInterval = ref<NodeJS.Timeout | null>(null)
+const timer = ref<ReturnType<typeof setInterval> | null>(null)
 
-// 获取已关闭的项目 ID 列表
+const currentItem = computed(() => {
+  if (visibleItems.value.length === 0) return null
+  return visibleItems.value[currentIndex.value % visibleItems.value.length]
+})
+const hasMultipleItems = computed(() => visibleItems.value.length > 1)
+
 function getDismissedItems(): Set<string> {
-  if (typeof window === 'undefined') {
+  if (typeof window === 'undefined') return new Set()
+  try {
+    const dismissed = localStorage.getItem(LOCAL_STORAGE_KEY)
+    return dismissed ? new Set(JSON.parse(dismissed) as string[]) : new Set()
+  } catch {
     return new Set()
   }
-  const dismissed = localStorage.getItem(LOCAL_STORAGE_KEY)
-  return dismissed ? new Set(JSON.parse(dismissed)) : new Set()
 }
 
-// 检查公告是否在有效期内
-function isAnnouncementValid(announcement: Announcement): boolean {
-  const now = new Date()
-  if (announcement.startDate) {
-    const startDate = new Date(announcement.startDate)
-    if (now < startDate) return false
-  }
-  if (announcement.endDate) {
-    const endDate = new Date(announcement.endDate)
-    // 设置到当天末尾
-    endDate.setHours(23, 59, 59, 999)
-    if (now > endDate) return false
-  }
-  return true
+function turn(step: number) {
+  const length = visibleItems.value.length
+  if (length > 0) currentIndex.value = (currentIndex.value + step + length) % length
 }
 
-// 获取有效的公告
-const validAnnouncements = computed(() => {
-  return announcements.filter(isAnnouncementValid)
-})
-
-// 组合所有项目（博客 + 公告）
-const bannerItems = computed<BannerItem[]>(() => {
-  const items: BannerItem[] = []
-  const dismissedItems = getDismissedItems()
-
-  // 添加最近的博客文章
-  const now = Date.now()
-  const oneMonthAgo = now - 14 * 24 * 60 * 60 * 1000
-  const recentPosts = posts.filter((post) => post.date.time > oneMonthAgo)
-
-  if (recentPosts.length > 0) {
-    recentPosts.forEach((post) => {
-      // 使用博文发布时间作为稳定的 ID
-      const itemId = `blog-${post.date.time}`
-      if (!dismissedItems.has(itemId)) {
-        items.push({
-          id: itemId,
-          type: 'blog',
-          data: post,
-        })
-      }
-    })
-  }
-
-  // 添加有效的公告
-  validAnnouncements.value.forEach((announcement) => {
-    // 使用公告起始时间作为稳定的 ID
-    const itemId = `announcement-${announcement.startDate}`
-    if (!dismissedItems.has(itemId)) {
-      items.push({
-        id: itemId,
-        type: 'announcement',
-        data: announcement,
-      })
-    }
-  })
-
-  return items
-})
-
-// 当前显示的项目
-const currentItem = computed(() => {
-  if (bannerItems.value.length === 0) return null
-  return bannerItems.value[currentIndex.value % bannerItems.value.length]
-})
-
-// 是否需要翻页
-const hasMultipleItems = computed(() => bannerItems.value.length > 1)
-
-// 下一页
-function nextPage() {
-  if (bannerItems.value.length > 0) {
-    currentIndex.value = (currentIndex.value + 1) % bannerItems.value.length
-  }
-}
-
-// 上一页
-function prevPage() {
-  if (bannerItems.value.length > 0) {
-    currentIndex.value =
-      (currentIndex.value - 1 + bannerItems.value.length) % bannerItems.value.length
-  }
-}
-
-// 关闭横幅
-function dismissBanner() {
-  if (currentItem.value) {
-    // 将当前项目添加到已关闭列表
-    const dismissedItems = getDismissedItems()
-    dismissedItems.add(currentItem.value.id)
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(Array.from(dismissedItems)))
-  }
-  showBanner.value = false
-  stopAutoScroll()
-}
-
-// 启动自动滚动
-function startAutoScroll() {
-  if (hasMultipleItems.value && !autoScrollInterval.value) {
-    autoScrollInterval.value = setInterval(() => {
-      nextPage()
-    }, 10000)
-  }
-}
-
-// 停止自动滚动
 function stopAutoScroll() {
-  if (autoScrollInterval.value) {
-    clearInterval(autoScrollInterval.value)
-    autoScrollInterval.value = null
+  if (timer.value) {
+    clearInterval(timer.value)
+    timer.value = null
   }
 }
 
-// 重置自动滚动计时器（用户交互后）
+function startAutoScroll() {
+  if (hasMultipleItems.value && !timer.value) {
+    timer.value = setInterval(() => turn(1), TURN_INTERVAL_MS)
+  }
+}
+
+// 用户翻页后重新计时
 function resetAutoScroll() {
   stopAutoScroll()
   startAutoScroll()
 }
 
-onMounted(() => {
-  // 如果有需要显示的项目，则显示；否则隐藏
-  if (bannerItems.value.length > 0) {
-    showBanner.value = true
-    startAutoScroll()
-  } else {
-    showBanner.value = false
+function dismissBanner() {
+  if (currentItem.value) {
+    dismissedIds.value.add(currentItem.value.id)
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([...dismissedIds.value]))
   }
-  // 设置初始CSS变量
-  document.documentElement.style.setProperty(
-    '--vp-layout-top-height',
-    showBanner.value ? '50px' : '0px',
-  )
+  showBanner.value = false
+  stopAutoScroll()
+}
+
+function applyLayoutTopHeight(height: string) {
+  document.documentElement.style.setProperty('--vp-layout-top-height', height)
+}
+
+onMounted(() => {
+  dismissedIds.value = getDismissedItems()
+  showBanner.value = visibleItems.value.length > 0
+  startAutoScroll()
+  applyLayoutTopHeight(showBanner.value ? BANNER_HEIGHT : '0px')
 })
 
-watch(showBanner, (newVal) => {
-  document.documentElement.style.setProperty('--vp-layout-top-height', newVal ? '50px' : '0px')
+watch(showBanner, (visible) => {
+  applyLayoutTopHeight(visible ? BANNER_HEIGHT : '0px')
 })
 
 onBeforeUnmount(() => {
   stopAutoScroll()
-  document.documentElement.style.setProperty('--vp-layout-top-height', '0px')
+  applyLayoutTopHeight('0px')
 })
 </script>
 
 <template>
-  <div v-if="showBanner && currentItem" class="banner" :class="[`banner-${currentItem.type}`]">
+  <div v-if="showBanner && currentItem" class="banner" :class="`banner-${currentItem.type}`">
     <div class="banner-content">
-      <!-- 博客内容 -->
-      <template v-if="currentItem.type === 'blog'">
+      <template v-if="currentItem.url">
         <span>📢 社区博客有更新：</span>
-        <a :href="currentItem.data.url" class="banner-link">{{ currentItem.data.title }}</a>
+        <a :href="currentItem.url" class="banner-link">{{ currentItem.text }}</a>
       </template>
-
-      <!-- 公告内容 -->
-      <template v-else-if="currentItem.type === 'announcement'">
-        <span>{{ currentItem.data.text }}</span>
+      <template v-else>
+        <span>{{ currentItem.text }}</span>
       </template>
     </div>
 
     <!-- 翻页控制（多个项目时显示） -->
     <div v-if="hasMultipleItems" class="banner-pagination">
       <button
-        class="btn pagination-btn prev-btn"
+        class="btn"
         title="上一条"
         @click="
           () => {
-            prevPage()
+            turn(-1)
             resetAutoScroll()
           }
         "
       >
         ‹
       </button>
-      <span class="pagination-indicator">{{ currentIndex + 1 }}/{{ bannerItems.length }}</span>
+      <span class="pagination-indicator">{{ currentIndex + 1 }}/{{ visibleItems.length }}</span>
       <button
-        class="btn pagination-btn next-btn"
+        class="btn"
         title="下一条"
         @click="
           () => {
-            nextPage()
+            turn(1)
             resetAutoScroll()
           }
         "
@@ -220,45 +132,40 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .banner {
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 50px;
-  color: white;
-  text-align: center;
-  padding: 12px 15px;
-  font-weight: bold;
-  z-index: 1000;
   position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  transition: all 0.3s ease-in-out;
+  /* 高度取脚本写入的变量，保证与页面让位的 --vp-layout-top-height 一致 */
+  height: var(--vp-layout-top-height, 50px);
+  padding: 0 15px;
+  color: white;
+  font-weight: bold;
+  text-align: center;
 }
 
-.banner.banner-blog {
+.banner-blog {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
-.banner.banner-announcement {
+.banner-announcement {
   background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
 }
 
 .banner-content {
+  flex: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  flex-wrap: wrap;
-  flex: 1;
-  min-height: 20px;
 }
 
 .banner-link {
-  color: white;
-  text-decoration: underline;
   font-weight: bold;
+  text-decoration: underline;
 }
 
 .banner-link:hover {
@@ -269,81 +176,63 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: 12px;
-  margin-right: 20px;
   white-space: nowrap;
 }
 
+.pagination-indicator {
+  min-width: 40px;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
 .btn {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  color: white;
-  font-size: 18px;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 32px;
   height: 32px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
 }
 
-.pagination-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+.btn:hover {
   border-color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.3);
 }
 
-.pagination-btn:active {
+.btn:active {
   background: rgba(255, 255, 255, 0.4);
 }
 
-.pagination-indicator {
-  font-size: 12px;
-  opacity: 0.9;
-  min-width: 40px;
-}
-
 .close-btn:hover {
+  border-color: #ff3b30;
   background: rgba(255, 59, 48, 0.8);
-  border-color: rgba(255, 59, 48, 1);
 }
 
 @media (max-width: 768px) {
   .banner {
+    padding: 0 8px;
     font-size: 12px;
-    padding: 10px 8px;
-    flex-wrap: nowrap;
-    justify-content: space-between;
+  }
+
+  .banner-announcement {
+    font-size: 14px;
   }
 
   .banner-content {
     gap: 6px;
-    flex: 1;
   }
 
   .banner-pagination {
     display: none;
-  }
-
-  .close-btn {
-    margin-left: auto;
-  }
-
-  .banner.banner-announcement {
-    font-size: 14px;
-  }
-
-  .pagination-btn {
-    min-width: 28px;
-    height: 28px;
-    font-size: 16px;
-  }
-
-  .pagination-indicator {
-    font-size: 11px;
-    min-width: 36px;
   }
 }
 </style>
