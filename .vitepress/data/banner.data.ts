@@ -2,7 +2,7 @@ import type { BannerItem } from '../shared/banner.ts'
 import { blogPostsLoader, DAY_MS, parseSourceDate } from './blog-posts.ts'
 import { defineLoader } from 'vitepress'
 
-/** 只展示近 7 天（7 × 24h）内发布的博文 */
+/** 只展示近 7 天内发布的博文 */
 const BLOG_WINDOW_MS = 7 * DAY_MS
 
 /** 人工维护的公告或贺词 */
@@ -14,7 +14,6 @@ interface Announcement {
   endDate: string
 }
 
-/** 人工维护的公告列表：新增条目在此追加，过期条目保留即可 */
 const announcements = [
   {
     text: '🎉 新年快乐！Zotero 中文社区祝全球学者万事如意，阖家幸福！🎊',
@@ -32,13 +31,8 @@ const announcements = [
 declare const data: BannerItem[]
 export { data }
 
-/**
- * 顶部横幅的数据源：近期博文 + 人工公告，构建期合并并过滤「当前有效」的条目。
- *
- * 有效期在构建期判定，过期、未生效与 draft 条目一律不进客户端产物，客户端
- * 拿到即展示，不做任何时间判断。
- */
 export default defineLoader({
+  // 用加载器解析后的绝对 glob：这里再写相对路径会被拼接两次，得到空结果
   watch: blogPostsLoader.watch,
   async load(files): Promise<BannerItem[]> {
     const now = Date.now()
@@ -55,9 +49,9 @@ export default defineLoader({
     const currentAnnouncements: BannerItem[] = announcements
       .filter(({ startDate, endDate }) => {
         // 起止日期按北京时间自然日，结束日期当天整天有效
-        const start = parseSourceDate(startDate).getTime()
-        const end = parseSourceDate(endDate).getTime()
-        return now >= start && now < end + DAY_MS
+        const startTime = parseSourceDate(startDate).getTime()
+        const endTime = parseSourceDate(endDate).getTime() + DAY_MS
+        return now >= startTime && now < endTime
       })
       .map(({ startDate, text }) => ({
         id: `announcement-${startDate}`,

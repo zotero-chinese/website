@@ -3,13 +3,6 @@ import type { BannerItem } from '@shared/banner'
 import { data as items } from '@data/banner.data'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-/**
- * 顶部横幅：近期博文 + 人工公告。
- *
- * 数据由 `banner.data.ts` 在构建期合并并过滤，过期与未生效的条目不会进入
- * 客户端产物，因此这里拿到即展示，不做任何时间判断。
- */
-
 const LOCAL_STORAGE_KEY = 'banner-dismissed-items'
 const TURN_INTERVAL_MS = 10_000
 const BANNER_HEIGHT = '50px'

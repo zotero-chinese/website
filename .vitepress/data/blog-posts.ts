@@ -6,7 +6,6 @@ const BLOG_POSTS_GLOB = 'repos/blog/posts/!(_template|index).md'
 /** 一天的毫秒数 */
 export const DAY_MS = 24 * 60 * 60 * 1000
 
-/** 一篇已发布的博文 */
 export interface BlogPost {
   title: string
   url: string
@@ -26,12 +25,6 @@ export function parseSourceDate(raw: string): Date {
   return new Date(`${raw} UTC+8`)
 }
 
-/**
- * 博文加载器：过滤 draft、按 UTC+8 解析日期、规范化 url，并按时间倒序。
- *
- * 放在 `.data.ts` 之外，是因为数据文件在客户端只会被替换成 `data`，其它具名导出
- * 读取不到；而 `blog.data.ts` 与 `banner.data.ts` 需要同一份解析。
- */
 export const blogPostsLoader = createContentLoader(BLOG_POSTS_GLOB, {
   transform(raw): BlogPost[] {
     return raw
