@@ -10,6 +10,7 @@ import Inspect from 'vite-plugin-inspect'
 import VueDevTools from 'vite-plugin-vue-devtools'
 import llmstxt from 'vitepress-plugin-llms'
 import { AbsoluteSiteLinks } from './markdown/absolute-site-links.ts'
+import { CommunityAssets } from './vite/community-assets.ts'
 import { PluginDataAssets } from './vite/plugin-data-assets.ts'
 import { PluginDocMarkdownTransform } from './vite/plugin-doc-md-transform.ts'
 import { CslAssets } from './vite/style-csl-assets.ts'
@@ -86,6 +87,7 @@ export default defineConfig({
     }),
 
     CslAssets(),
+    CommunityAssets(),
   ],
   ssr: {
     noExternal: ['element-plus', 'highcharts', 'highcharts-vue', '@highcharts/dashboards'],
