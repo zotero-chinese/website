@@ -86,7 +86,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="showBanner && currentItem" class="banner" :class="[`banner-${currentItem.type}`]">
+  <div v-if="showBanner && currentItem" class="banner" :class="`banner-${currentItem.type}`">
     <div class="banner-content">
       <template v-if="currentItem.url">
         <span>📢 社区博客有更新：</span>
@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
     <!-- 翻页控制（多个项目时显示） -->
     <div v-if="hasMultipleItems" class="banner-pagination">
       <button
-        class="btn pagination-btn prev-btn"
+        class="btn"
         title="上一条"
         @click="
           () => {
@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
       </button>
       <span class="pagination-indicator">{{ currentIndex + 1 }}/{{ visibleItems.length }}</span>
       <button
-        class="btn pagination-btn next-btn"
+        class="btn"
         title="下一条"
         @click="
           () => {
@@ -132,45 +132,40 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .banner {
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 50px;
-  color: white;
-  text-align: center;
-  padding: 12px 15px;
-  font-weight: bold;
-  z-index: 1000;
   position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  transition: all 0.3s ease-in-out;
+  /* 高度取脚本写入的变量，保证与页面让位的 --vp-layout-top-height 一致 */
+  height: var(--vp-layout-top-height, 50px);
+  padding: 0 15px;
+  color: white;
+  font-weight: bold;
+  text-align: center;
 }
 
-.banner.banner-blog {
+.banner-blog {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
-.banner.banner-announcement {
+.banner-announcement {
   background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
 }
 
 .banner-content {
+  flex: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  flex-wrap: wrap;
-  flex: 1;
-  min-height: 20px;
 }
 
 .banner-link {
-  color: white;
-  text-decoration: underline;
   font-weight: bold;
+  text-decoration: underline;
 }
 
 .banner-link:hover {
@@ -181,81 +176,63 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: 12px;
-  margin-right: 20px;
   white-space: nowrap;
 }
 
+.pagination-indicator {
+  min-width: 40px;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
 .btn {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  color: white;
-  font-size: 18px;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 32px;
   height: 32px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
 }
 
-.pagination-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+.btn:hover {
   border-color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.3);
 }
 
-.pagination-btn:active {
+.btn:active {
   background: rgba(255, 255, 255, 0.4);
 }
 
-.pagination-indicator {
-  font-size: 12px;
-  opacity: 0.9;
-  min-width: 40px;
-}
-
 .close-btn:hover {
+  border-color: #ff3b30;
   background: rgba(255, 59, 48, 0.8);
-  border-color: rgba(255, 59, 48, 1);
 }
 
 @media (max-width: 768px) {
   .banner {
+    padding: 0 8px;
     font-size: 12px;
-    padding: 10px 8px;
-    flex-wrap: nowrap;
-    justify-content: space-between;
+  }
+
+  .banner-announcement {
+    font-size: 14px;
   }
 
   .banner-content {
     gap: 6px;
-    flex: 1;
   }
 
   .banner-pagination {
     display: none;
-  }
-
-  .close-btn {
-    margin-left: auto;
-  }
-
-  .banner.banner-announcement {
-    font-size: 14px;
-  }
-
-  .pagination-btn {
-    min-width: 28px;
-    height: 28px;
-    font-size: 16px;
-  }
-
-  .pagination-indicator {
-    font-size: 11px;
-    min-width: 36px;
   }
 }
 </style>
