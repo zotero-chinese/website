@@ -27,9 +27,6 @@ export default defineConfig({
 
     // wiki 板块（百科全书），内容来自 `src/repos/wiki` 子模块
     'repos/wiki/index.md',
-    // 贡献者页改由本站 `src/contributors.md` 提供（内容取自 community 子模块的汇总图），
-    // 两者经 rewrites 后同为 `/contributors`，保留会重复
-    'repos/wiki/contributors.md',
     // 与 `repos/wiki/user-guide/index.md` 经 rewrites 后同为 `/user-guide/`，会产生重复页面
     'en/wiki/**',
     // 子模块的仓库说明与协作文档，站内无入口
