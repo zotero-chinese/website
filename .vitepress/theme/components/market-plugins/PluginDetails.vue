@@ -16,11 +16,19 @@ import PluginReleaseCard from './PluginReleaseCard.vue'
 
 const { params, lang } = useData()
 const locale = usePluginLocale()
+
+/** 由 `src/plugins/[owner]/[repo].paths.ts` 注入的相关插件摘要 */
+interface RelatedPluginItem {
+  repo: string
+  name: string
+  description: string
+  stars: number
+}
 const isEn = computed(() => lang.value.startsWith('en'))
 const pluginBasePath = computed(() => (isEn.value ? '/en/plugins' : '/plugins'))
 
 const plugin = computed<PluginFullInfo | undefined>(() => params.value?.plugin)
-const related = computed<Array<{ repo: string; name: string }>>(() => params.value?.related ?? [])
+const related = computed<RelatedPluginItem[]>(() => params.value?.related ?? [])
 const allTags = computed(() => getPluginTags(lang.value))
 
 const displayName = computed(() =>
@@ -50,6 +58,14 @@ const issuesUrl = computed(() =>
 )
 
 const latestRelease = computed(() => plugin.value?.releases[0])
+const latestVersion = computed(() => {
+  const release = latestRelease.value
+  if (!release) return ''
+  const date = release.releaseDate
+    ? `（${formatReleaseDate(release.releaseDate, lang.value)}）`
+    : ''
+  return `${release.xpiVersion}${date}`
+})
 const supportedVersions = computed(() =>
   plugin.value ? pluginZoteroVersions(plugin.value.releases).map((v) => `Zotero ${v}`) : [],
 )
@@ -114,16 +130,13 @@ const displayTags = computed(() => {
           </template>
         </el-descriptions-item>
         <el-descriptions-item :label="locale.pluginStars"
-          >★ {{ plugin.stars }}</el-descriptions-item
+          >⭐ {{ plugin.stars }}</el-descriptions-item
         >
         <el-descriptions-item :label="locale.repoLabel">
           <a :href="homepageUrl" target="_blank" rel="noopener">{{ plugin.repo }}</a>
         </el-descriptions-item>
-        <el-descriptions-item v-if="latestRelease" :label="locale.latestVersion">
-          <code>{{ latestRelease.xpiVersion }}</code>
-        </el-descriptions-item>
-        <el-descriptions-item v-if="plugin.lastUpdated" :label="locale.releaseUpdatedAt">
-          {{ formatReleaseDate(plugin.lastUpdated, lang) }}
+        <el-descriptions-item v-if="latestVersion" :label="locale.latestVersion">
+          <code>{{ latestVersion }}</code>
         </el-descriptions-item>
         <el-descriptions-item
           v-if="supportedVersions.length"
@@ -131,7 +144,7 @@ const displayTags = computed(() => {
           :span="2"
         >
           <el-space wrap>
-            <el-tag v-for="v in supportedVersions" :key="v" type="primary" effect="light">
+            <el-tag v-for="v in supportedVersions" :key="v" type="info" effect="light">
               {{ v }}
             </el-tag>
           </el-space>
@@ -189,8 +202,17 @@ const displayTags = computed(() => {
     <section v-if="related.length" aria-labelledby="related">
       <VPTitle id="related" :text="locale.relatedPlugins" />
       <div class="related-grid">
-        <a v-for="item in related" :key="item.repo" :href="`${pluginBasePath}/${item.repo}`">
-          <el-card shadow="hover" class="related-card">{{ item.name }}</el-card>
+        <a
+          v-for="item in related"
+          :key="item.repo"
+          :href="`${pluginBasePath}/${item.repo}`"
+          class="related-card"
+        >
+          <div class="related-header">
+            <strong>{{ item.name }}</strong>
+            <span class="related-stars">⭐ {{ item.stars }}</span>
+          </div>
+          <p class="related-desc">{{ item.description }}</p>
         </a>
       </div>
     </section>
@@ -208,8 +230,7 @@ const displayTags = computed(() => {
 }
 
 /* 栅格内由 gap 控制间距 */
-.release-grid :deep(.el-card),
-.related-grid :deep(.el-card) {
+.release-grid :deep(.el-card) {
   height: 100%;
   margin: 0;
 }
@@ -228,7 +249,7 @@ const displayTags = computed(() => {
 
 .related-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1rem;
 }
 
@@ -238,12 +259,44 @@ const displayTags = computed(() => {
   gap: 1rem;
 }
 
-.related-grid a {
+.related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background-color: var(--vp-c-bg-soft);
   text-decoration: none;
   color: inherit;
+  transition: border-color 0.2s;
 }
 
-.related-card {
-  font-weight: 500;
+.related-card:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.related-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.related-stars {
+  font-size: 0.82rem;
+  color: var(--vp-c-text-2);
+  white-space: nowrap;
+}
+
+.related-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 </style>

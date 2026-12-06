@@ -50,11 +50,6 @@
   text-decoration: none;
 }
 
-/* 不显示外链小图标 */
-.vp-doc a.el-button::after {
-  content: none;
-}
-
 ul.el-timeline {
   list-style: none;
 }

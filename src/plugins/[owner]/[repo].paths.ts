@@ -7,7 +7,7 @@ interface PluginDetailPathParams {
   owner: string
   repo: string
   plugin: PluginFullInfo
-  related: Array<{ repo: string; name: string }>
+  related: Array<{ repo: string; name: string; description: string; stars: number }>
 }
 
 function buildPluginDetailPaths(): Array<{ params: PluginDetailPathParams }> {
@@ -30,7 +30,12 @@ function buildPluginDetailPaths(): Array<{ params: PluginDetailPathParams }> {
       .filter((item) => item.score > 0)
       .sort((a, b) => b.score - a.score || b.other.stars - a.other.stars)
       .slice(0, 6)
-      .map(({ other }) => ({ repo: other.repo, name: other.name }))
+      .map(({ other }) => ({
+        repo: other.repo,
+        name: other.name,
+        description: other.description,
+        stars: other.stars,
+      }))
 
     return { params: { owner, repo, plugin, related } }
   })
