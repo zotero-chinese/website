@@ -9,6 +9,7 @@ import {
   getDownloadSourceLabel,
 } from './plugin-utils'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
+import DownloadIcon from '../icons/DownloadIcon.vue'
 
 const props = defineProps<{
   repo: string
@@ -38,7 +39,9 @@ const releaseDateText = computed(() => formatReleaseDate(props.release.releaseDa
 
     <dl class="release-meta">
       <dt>{{ locale.pluginVersion }}</dt>
-      <dd><code>{{ release.xpiVersion }}</code></dd>
+      <dd>
+        <code>{{ release.xpiVersion }}</code>
+      </dd>
       <dt>{{ locale.releaseDate }}</dt>
       <dd>{{ releaseDateText }}</dd>
       <dt>{{ locale.range }}</dt>
@@ -62,10 +65,11 @@ const releaseDateText = computed(() => formatReleaseDate(props.release.releaseDa
           tag="a"
           :href="url"
           :type="source === 'community' ? 'primary' : 'default'"
-          size="small"
+          size="default"
           rel="noopener"
         >
-          {{ getDownloadSourceLabel(String(source), locale) }}
+          <el-icon v-if="source === 'community'"><DownloadIcon /></el-icon>
+          <span>{{ getDownloadSourceLabel(String(source), locale) }}</span>
         </el-button>
       </el-space>
     </template>

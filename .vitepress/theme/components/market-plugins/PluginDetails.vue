@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { LATEST_ZOTERO_BETA_VERSION } from '@shared/plugin-constants'
 import type { PluginFullInfo } from '@shared/plugin-types'
 import type { PluginTag } from '@theme/locales/plugin-tags'
 import { useData } from 'vitepress'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { getPluginDocUrl } from './plugin-docs'
 import VPTitle from '../ui/VPTitle.vue'
 import { getPluginTags } from '@theme/locales/plugin-tags'
@@ -21,7 +22,9 @@ const locale = usePluginLocale()
 interface RelatedPluginItem {
   repo: string
   name: string
+  nameZh?: string
   description: string
+  summaryZh?: string
   stars: number
 }
 const isEn = computed(() => lang.value.startsWith('en'))
@@ -69,6 +72,55 @@ const latestVersion = computed(() => {
 const supportedVersions = computed(() =>
   plugin.value ? pluginZoteroVersions(plugin.value.releases).map((v) => `Zotero ${v}`) : [],
 )
+
+/** 该插件声明兼容的 Zotero 版本号（降序，用于版本切换按钮） */
+const availableZoteroVersions = computed(() => {
+  if (!plugin.value) return []
+  const versions = new Set<string>()
+  for (const release of plugin.value.releases) {
+    for (const version of release.targetZoteroVersion.split(',')) {
+      const trimmed = version.trim()
+      if (trimmed) versions.add(trimmed)
+    }
+  }
+  return [...versions].sort((a, b) => Number(b) - Number(a))
+})
+
+const selectedZoteroVersion = ref('')
+
+watch(
+  () => plugin.value?.repo,
+  () => {
+    const versions = availableZoteroVersions.value
+    if (!versions.length) {
+      selectedZoteroVersion.value = ''
+      return
+    }
+    const queryVersion = !import.meta.env.SSR
+      ? new URLSearchParams(window.location.search).get('zotero')
+      : null
+    if (queryVersion && versions.includes(queryVersion)) {
+      selectedZoteroVersion.value = queryVersion
+      return
+    }
+    // 默认优先选中最高正式版（跳过 Beta），无正式版时选最新版本
+    const stableVersion = versions.find((v) => Number(v) !== LATEST_ZOTERO_BETA_VERSION)
+    selectedZoteroVersion.value = stableVersion ?? versions[0]
+  },
+  { immediate: true },
+)
+
+const filteredReleases = computed(() => {
+  const releases = plugin.value?.releases ?? []
+  if (!selectedZoteroVersion.value) return releases
+  return releases.filter((release) =>
+    release.targetZoteroVersion.split(',').some((v) => v.trim() === selectedZoteroVersion.value),
+  )
+})
+
+function formatZoteroButtonLabel(version: string): string {
+  return `Zotero ${version}${Number(version) === LATEST_ZOTERO_BETA_VERSION ? ' Beta' : ''}`
+}
 const displayTags = computed(() => {
   if (!plugin.value) return []
   const seen = new Set<string>()
@@ -117,6 +169,34 @@ const displayTags = computed(() => {
         <el-button tag="a" :href="issuesUrl" target="_blank" rel="noopener">Issues</el-button>
       </el-space>
     </header>
+
+    <section aria-labelledby="downloads">
+      <VPTitle id="downloads" :text="locale.downloadLinks" />
+      <div v-if="availableZoteroVersions.length" class="version-switcher">
+        <span class="version-label">{{ locale.selectZoteroVersion }}：</span>
+        <el-space wrap :size="8">
+          <el-button
+            v-for="v in availableZoteroVersions"
+            :key="v"
+            :type="selectedZoteroVersion === v ? 'primary' : 'default'"
+            :aria-pressed="selectedZoteroVersion === v"
+            @click="selectedZoteroVersion = v"
+          >
+            {{ formatZoteroButtonLabel(v) }}
+          </el-button>
+        </el-space>
+      </div>
+      <div v-if="filteredReleases.length" class="release-grid">
+        <PluginReleaseCard
+          v-for="release in filteredReleases"
+          :key="`${release.xpiVersion}-${release.targetZoteroVersion}`"
+          :repo="plugin.repo"
+          :plugin-display-name="displayName"
+          :release="release"
+        />
+      </div>
+      <PluginDownloadTip class="download-tip" />
+    </section>
 
     <section aria-labelledby="overview">
       <VPTitle id="overview" :text="locale.pluginOverview" />
@@ -173,20 +253,6 @@ const displayTags = computed(() => {
       </el-descriptions>
     </section>
 
-    <section aria-labelledby="downloads">
-      <VPTitle id="downloads" :text="locale.downloadLinks" />
-      <PluginDownloadTip />
-      <div v-if="plugin.releases.length" class="release-grid">
-        <PluginReleaseCard
-          v-for="release in plugin.releases"
-          :key="`${release.xpiVersion}-${release.targetZoteroVersion}`"
-          :repo="plugin.repo"
-          :plugin-display-name="displayName"
-          :release="release"
-        />
-      </div>
-    </section>
-
     <section aria-labelledby="install">
       <VPTitle id="install" :text="locale.installGuide" />
       <ol>
@@ -209,10 +275,10 @@ const displayTags = computed(() => {
           class="related-card"
         >
           <div class="related-header">
-            <strong>{{ item.name }}</strong>
+            <strong>{{ getPluginDisplayName(item, lang) }}</strong>
             <span class="related-stars">⭐ {{ item.stars }}</span>
           </div>
-          <p class="related-desc">{{ item.description }}</p>
+          <p class="related-desc">{{ getPluginDescription(item, lang) }}</p>
         </a>
       </div>
     </section>
@@ -233,6 +299,24 @@ const displayTags = computed(() => {
 .release-grid :deep(.el-card) {
   height: 100%;
   margin: 0;
+}
+
+.version-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.version-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--vp-c-text-1);
+}
+
+.download-tip {
+  margin-top: 1rem;
 }
 
 .summary {

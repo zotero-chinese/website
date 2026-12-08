@@ -4,7 +4,7 @@
  * 完整插件数据（含全部版本与各镜像下载地址）由构建期脚本
  * 按仓库生成到 `public/plugin-data/<repo>.json`，此处按需 fetch。
  *
- * 供下载抽屉（PluginDownloadModal）与插件文档头部（PluginDocHeader）共用。
+ * 供插件文档头部（PluginDocHeader）使用。
  */
 import { ref, watch, type Ref } from 'vue'
 import type { PluginFullInfo } from '@shared/plugin-types'

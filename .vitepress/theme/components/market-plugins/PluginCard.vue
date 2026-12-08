@@ -5,7 +5,7 @@ import { getPluginDocUrl } from './plugin-docs'
 import { getPluginTags } from '@theme/locales/plugin-tags'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useTimeAgoIntl } from '@vueuse/core'
-import { useData } from 'vitepress'
+import { useData, useRouter } from 'vitepress'
 import { computed } from 'vue'
 import { getPluginDescription, getPluginDisplayName } from './plugin-utils'
 import DownloadIcon from '../icons/DownloadIcon.vue'
@@ -16,12 +16,15 @@ const props = defineProps<{
   plugin: PluginInfo
   /** 是否显示最后更新时间（仅在按更新时间排序时） */
   showLastUpdated?: boolean
+  /** 列表页当前筛选的 Zotero 版本（透传到详情页自动选中） */
+  zoteroVersion?: string
 }>()
 
-const emits = defineEmits(['showDownload', 'filterByAuthor'])
+const emits = defineEmits(['filterByAuthor'])
 
 const locale = usePluginLocale()
 const { lang } = useData()
+const router = useRouter()
 const allTags = computed(() => getPluginTags(lang.value))
 const displayName = computed(() => getPluginDisplayName(props.plugin, lang.value))
 const description = computed(() => getPluginDescription(props.plugin, lang.value))
@@ -37,10 +40,6 @@ const releaseLabel = computed(() =>
     : undefined,
 )
 
-function showDownload() {
-  emits('showDownload', props.plugin)
-}
-
 function filterByAuthor() {
   emits('filterByAuthor', props.plugin.author.name)
 }
@@ -50,6 +49,18 @@ const detailUrl = computed(() =>
     ? `/en/plugins/${props.plugin.repo}`
     : `/plugins/${props.plugin.repo}`,
 )
+
+const downloadUrl = computed(() => {
+  const query = props.zoteroVersion ? `?zotero=${encodeURIComponent(props.zoteroVersion)}` : ''
+  return `${detailUrl.value}${query}#downloads`
+})
+
+function openDetail(event: MouseEvent) {
+  if (window.getSelection()?.toString()) return
+  const target = event.target as HTMLElement | null
+  if (target?.closest('a, button')) return
+  router.go(detailUrl.value)
+}
 
 async function copyLink() {
   const link = `${window.location.origin}${detailUrl.value}`
@@ -67,20 +78,26 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
 </script>
 
 <template>
-  <el-card class="plugin-card" shadow="hover">
+  <el-card class="plugin-card" shadow="hover" @click="openDetail">
     <template #header>
       <div class="card-header">
-        <a :href="detailUrl" class="plugin-title-link">
-          <b>
-            <el-text tag="b" size="large">{{ displayName }}</el-text>
-          </b>
+        <a
+          :href="detailUrl"
+          class="plugin-title-link"
+          :title="
+            displayName !== props.plugin.name
+              ? `${displayName}（${props.plugin.name}）`
+              : displayName
+          "
+        >
+          <el-text tag="b" size="large">{{ displayName }}</el-text>
           <el-text
             v-if="displayName !== props.plugin.name"
             class="original-name"
             size="small"
             type="info"
           >
-            {{ props.plugin.name }}
+            （{{ props.plugin.name }}）
           </el-text>
         </a>
       </div>
@@ -159,10 +176,11 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
     <template #footer>
       <div class="footer_left">
         <el-button
+          tag="a"
+          :href="downloadUrl"
           type="primary"
           :icon="DownloadIcon"
           :auto-insert-space="true"
-          @click="showDownload"
         >
           {{ locale.download }}
         </el-button>
@@ -198,11 +216,32 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
 
 <style scoped>
 .plugin-card {
+  width: 100%;
+  height: calc(100% - 1rem);
+  display: flex;
+  flex-direction: column;
   container-type: inline-size;
+  cursor: pointer;
+}
+
+:deep(.el-card__body) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.tags {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .plugin-title-link {
   display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-decoration: none;
   color: inherit;
 }
@@ -212,7 +251,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
 }
 
 .original-name {
-  display: block;
+  display: inline;
 }
 
 .desc {

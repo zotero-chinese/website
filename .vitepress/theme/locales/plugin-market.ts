@@ -59,6 +59,7 @@ export interface PluginLocaleData {
   relatedPlugins: string
   originalDescription: string
   repoLabel: string
+  selectZoteroVersion: string
 
   // PluginAuthorCard
   publishedPlugins: string
@@ -151,6 +152,7 @@ export const zhLocale: PluginLocaleData = {
   relatedPlugins: '相关插件',
   originalDescription: '原版英文简介',
   repoLabel: '仓库',
+  selectZoteroVersion: '选择你的 Zotero 版本',
 
   // PluginAuthorCard
   publishedPlugins: '已发布插件',
@@ -246,6 +248,7 @@ export const enLocale: PluginLocaleData = {
   relatedPlugins: 'Related Plugins',
   originalDescription: 'Original Description',
   repoLabel: 'Repository',
+  selectZoteroVersion: 'Select your Zotero version',
 
   // PluginAuthorCard
   publishedPlugins: 'Published Plugins',

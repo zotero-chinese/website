@@ -7,7 +7,14 @@ interface PluginDetailPathParams {
   owner: string
   repo: string
   plugin: PluginFullInfo
-  related: Array<{ repo: string; name: string; description: string; stars: number }>
+  related: Array<{
+    repo: string
+    name: string
+    nameZh?: string
+    description: string
+    summaryZh?: string
+    stars: number
+  }>
 }
 
 function buildPluginDetailPaths(): Array<{ params: PluginDetailPathParams }> {
@@ -33,7 +40,9 @@ function buildPluginDetailPaths(): Array<{ params: PluginDetailPathParams }> {
       .map(({ other }) => ({
         repo: other.repo,
         name: other.name,
+        nameZh: other.nameZh,
         description: other.description,
+        summaryZh: other.summaryZh,
         stars: other.stars,
       }))
 

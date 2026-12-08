@@ -11,17 +11,14 @@ import MarketToolBar from '@theme/components/market/MarketToolbar.vue'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useUrlSearchParams } from '@vueuse/core'
 
-import { useData } from 'vitepress'
-import { computed, ref, watch } from 'vue'
+import { useData, useRouter } from 'vitepress'
+import { computed, watch } from 'vue'
 import PluginAuthorCard from './PluginAuthorCard.vue'
 import PluginCard from './PluginCard.vue'
-import PluginDownloadModal from './PluginDownloadModal.vue'
-
-const isShowDownload = ref(false)
-const selectedPlugin = ref<PluginInfo>()
 
 const locale = usePluginLocale()
 const { lang } = useData()
+const router = useRouter()
 
 const allTags = computed(() => getPluginTags(lang.value))
 
@@ -94,20 +91,17 @@ const authors = computed(() => {
   return [...new Set(plugins.map((plugin) => plugin.author.name))].sort()
 })
 
-function showDownload(plugin: PluginInfo) {
-  selectedPlugin.value = plugin
-  isShowDownload.value = true
-}
-
-// 打开 `#plugin=<repo>` 链接时自动弹出对应插件的下载抽屉；
-// 从全量数据中查找（不受筛选条件影响），打开后移除参数，避免刷新页面重复弹出
+// 打开 `#plugin=<repo>` 旧分享链接时自动跳转到对应插件详情页
 watch(
   pluginParam,
   (repo) => {
-    if (!repo) return
+    if (!repo || import.meta.env.SSR) return
     const plugin = plugins.find((p) => p.repo.toLowerCase() === repo.toLowerCase())
-    if (plugin) showDownload(plugin)
     delete query.plugin
+    if (plugin) {
+      const prefix = lang.value.startsWith('en') ? '/en/plugins' : '/plugins'
+      router.go(`${prefix}/${plugin.repo}`)
+    }
   },
   { immediate: true },
 )
@@ -222,7 +216,7 @@ function clearFilters() {
   />
 
   <!-- 插件卡片列表 -->
-  <el-row>
+  <el-row class="plugin-grid">
     <el-col
       v-for="plugin in filteredPlugins"
       :key="plugin.repo"
@@ -235,7 +229,7 @@ function clearFilters() {
       <PluginCard
         :plugin="plugin"
         :show-last-updated="sortBy === 'lastUpdated'"
-        @show-download="showDownload"
+        :zotero-version="zotero"
         @filter-by-author="setAuthorFilter"
       />
     </el-col>
@@ -250,14 +244,6 @@ function clearFilters() {
       {{ locale.searchAllVersions.replace('{count}', String(matchingPlugins.length)) }}
     </el-button>
   </el-empty>
-
-  <!-- 下载页面 -->
-  <PluginDownloadModal
-    v-if="isShowDownload && selectedPlugin"
-    v-model="isShowDownload"
-    :selected-plugin="selectedPlugin"
-    :zotero-version="zotero"
-  />
 
   <div class="plugin-list-footer">
     <p>
@@ -283,6 +269,10 @@ function clearFilters() {
 </template>
 
 <style scoped>
+.plugin-grid :deep(.el-col) {
+  display: flex;
+}
+
 .plugin-results {
   display: flex;
   align-items: center;
