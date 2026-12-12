@@ -401,6 +401,14 @@ export function resolveRoutePath(page: string): string {
   return isIndex ? `/${slug}/` : `/${slug}`
 }
 
+/** 站点所在时区（UTC+8）的偏移，用于把毫秒时间戳格式化成 `YYYY-MM-DD` */
+const SITE_TZ_OFFSET_MS = 8 * 60 * 60 * 1000
+
+/** 格式化 `dateUpdate`：取站点时区的日期部分，避免 UTC 跨日导致日期偏一天 */
+function formatDateUpdate(timestamp: number): string {
+  return new Date(timestamp + SITE_TZ_OFFSET_MS).toISOString().slice(0, 10)
+}
+
 /**
  * 补齐页面 head（`transformHead` 片段）：canonical、绝对化的 og 地址、
  * 语言互链与 JSON-LD 结构化数据。
@@ -417,8 +425,17 @@ export const attachPageHead: UserConfig['transformHead'] = async (ctx: Transform
 
   const head: HeadConfig[] = []
 
-  if (isIndexable(pageData.filePath)) {
+  const indexable = isIndexable(pageData.filePath)
+
+  if (indexable) {
     head.push(['link', { rel: 'canonical', href: canonical }])
+
+    // 百度的 `dateUpdate` 时间信号：与 JSON-LD 的 `dateModified` 同源，
+    // 按站点所在时区（UTC+8）给出 `YYYY-MM-DD`
+    const updatedAt = pageData.lastUpdated
+    if (updatedAt) {
+      head.push(['meta', { name: 'dateUpdate', content: formatDateUpdate(updatedAt) }])
+    }
   }
 
   const plugin = pageData.params?.plugin as PluginFullInfo | undefined

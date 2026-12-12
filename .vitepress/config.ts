@@ -48,6 +48,11 @@ export default defineConfig({
 
     // 博客板块
     'repos/blog/README.md',
+
+    // community 子模块（社区资料）只有生成物与脚本，不含站点页面；
+    // 其产物由 CommunityAssets 插件复制到 `public/community`，
+    // 而其中的 `scripts/*/config.ts` 会被 VitePress 误当成 `additionalConfig` 加载
+    'repos/community/**',
   ],
 
   rewrites: {

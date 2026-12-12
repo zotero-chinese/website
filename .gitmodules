@@ -8,3 +8,6 @@
 [submodule "src/repos/blog"]
 	path = src/repos/blog
 	url = https://github.com/zotero-chinese/blog.git
+[submodule "src/repos/community"]
+	path = src/repos/community
+	url = https://github.com/zotero-chinese/community.git

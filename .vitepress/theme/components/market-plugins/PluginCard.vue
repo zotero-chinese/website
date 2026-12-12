@@ -11,6 +11,7 @@ import { getPluginDescription, getPluginDisplayName } from './plugin-utils'
 import DownloadIcon from '../icons/DownloadIcon.vue'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 import ShareIcon from '../icons/ShareIcon.vue'
+import PluginDisclosure from './PluginDisclosure.vue'
 
 const props = defineProps<{
   plugin: PluginInfo
@@ -154,6 +155,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
         {{ description }}
       </el-text>
     </p>
+    <PluginDisclosure v-if="plugin.disclosure" :disclosure="plugin.disclosure" />
     <div class="tags">
       <el-tag
         v-for="tag in props.plugin.tags"
