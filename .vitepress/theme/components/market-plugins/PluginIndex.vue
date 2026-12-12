@@ -9,6 +9,8 @@ import MarketSearch from '@theme/components/market/MarketSearch.vue'
 import MarketTagsFilter from '@theme/components/market/MarketTagsFilter.vue'
 import MarketToolBar from '@theme/components/market/MarketToolbar.vue'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
+import { usePluginPageMounted } from '@theme/composables/usePluginPageMounted'
+import type { UrlParams } from '@vueuse/core'
 import { useUrlSearchParams } from '@vueuse/core'
 
 import { useData, useRouter } from 'vitepress'
@@ -23,12 +25,14 @@ const router = useRouter()
 const allTags = computed(() => getPluginTags(lang.value))
 
 const query = useUrlSearchParams('hash-params', { removeFalsyValues: false })
+const mounted = usePluginPageMounted()
+const filters = computed<UrlParams>(() => (mounted.value ? query : {}))
 
 // URL parameters may be repeated; a single-value control uses the first value.
 function stringParam(key: string, fallback = '') {
   return computed({
     get: () => {
-      const value = query[key]
+      const value = filters.value[key]
       return (Array.isArray(value) ? value[0] : value) ?? fallback
     },
     set: (value: string) => {
@@ -47,7 +51,7 @@ const searchText = stringParam('search')
 const selectedAuthor = stringParam('author')
 const pluginParam = stringParam('plugin')
 const selectedTags = computed({
-  get: () => [query.tags ?? []].flat().filter(Boolean),
+  get: () => [filters.value.tags ?? []].flat().filter(Boolean),
   set: (tags: string[]) => {
     if (tags.length) query.tags = tags
     else delete query.tags

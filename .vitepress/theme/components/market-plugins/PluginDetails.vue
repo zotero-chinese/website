@@ -10,6 +10,7 @@ import { getPluginTags } from '@theme/locales/plugin-tags'
 import { pluginZoteroVersions } from '@shared/plugin-zotero-versions'
 import { formatReleaseDate, getPluginDescription, getPluginDisplayName } from './plugin-utils'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
+import { usePluginPageMounted } from '@theme/composables/usePluginPageMounted'
 import DownloadIcon from '../icons/DownloadIcon.vue'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 import PluginDownloadTip from './PluginDownloadTip.vue'
@@ -87,16 +88,17 @@ const availableZoteroVersions = computed(() => {
 })
 
 const selectedZoteroVersion = ref('')
+const mounted = usePluginPageMounted()
 
 watch(
-  () => plugin.value?.repo,
+  [() => plugin.value?.repo, mounted],
   () => {
     const versions = availableZoteroVersions.value
     if (!versions.length) {
       selectedZoteroVersion.value = ''
       return
     }
-    const queryVersion = !import.meta.env.SSR
+    const queryVersion = mounted.value
       ? new URLSearchParams(window.location.search).get('zotero')
       : null
     if (queryVersion && versions.includes(queryVersion)) {
@@ -170,34 +172,6 @@ const displayTags = computed(() => {
       </el-space>
     </header>
 
-    <section aria-labelledby="downloads">
-      <VPTitle id="downloads" :text="locale.downloadLinks" />
-      <div v-if="availableZoteroVersions.length" class="version-switcher">
-        <span class="version-label">{{ locale.selectZoteroVersion }}：</span>
-        <el-space wrap :size="8">
-          <el-button
-            v-for="v in availableZoteroVersions"
-            :key="v"
-            :type="selectedZoteroVersion === v ? 'primary' : 'default'"
-            :aria-pressed="selectedZoteroVersion === v"
-            @click="selectedZoteroVersion = v"
-          >
-            {{ formatZoteroButtonLabel(v) }}
-          </el-button>
-        </el-space>
-      </div>
-      <div v-if="filteredReleases.length" class="release-grid">
-        <PluginReleaseCard
-          v-for="release in filteredReleases"
-          :key="`${release.xpiVersion}-${release.targetZoteroVersion}`"
-          :repo="plugin.repo"
-          :plugin-display-name="displayName"
-          :release="release"
-        />
-      </div>
-      <PluginDownloadTip class="download-tip" />
-    </section>
-
     <section aria-labelledby="overview">
       <VPTitle id="overview" :text="locale.pluginOverview" />
       <el-descriptions :column="2" border>
@@ -251,6 +225,34 @@ const displayTags = computed(() => {
           </el-space>
         </el-descriptions-item>
       </el-descriptions>
+    </section>
+
+    <section aria-labelledby="downloads">
+      <VPTitle id="downloads" :text="locale.downloadLinks" />
+      <div v-if="availableZoteroVersions.length" class="version-switcher">
+        <span class="version-label">{{ locale.selectZoteroVersion }}：</span>
+        <el-space wrap :size="8">
+          <el-button
+            v-for="v in availableZoteroVersions"
+            :key="v"
+            :type="selectedZoteroVersion === v ? 'primary' : 'default'"
+            :aria-pressed="selectedZoteroVersion === v"
+            @click="selectedZoteroVersion = v"
+          >
+            {{ formatZoteroButtonLabel(v) }}
+          </el-button>
+        </el-space>
+      </div>
+      <div v-if="filteredReleases.length" class="release-grid">
+        <PluginReleaseCard
+          v-for="release in filteredReleases"
+          :key="`${release.xpiVersion}-${release.targetZoteroVersion}`"
+          :repo="plugin.repo"
+          :plugin-display-name="displayName"
+          :release="release"
+        />
+      </div>
+      <PluginDownloadTip class="download-tip" />
     </section>
 
     <section aria-labelledby="install">
