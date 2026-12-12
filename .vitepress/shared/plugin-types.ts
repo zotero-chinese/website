@@ -1,4 +1,4 @@
-/** 插件市场的数据契约：索引页、下载弹窗与构建期数据源共用 */
+/** 插件市场的数据契约：索引页、详情页与构建期数据源共用 */
 
 export interface PluginDisclosure {
   pricing: ('free' | 'freemium' | 'subscription' | 'one-time' | 'usage-based' | 'other')[]
@@ -19,30 +19,7 @@ export interface PluginInfoBase {
    * 注意前后均无 `/`
    */
   repo: string
-  /**
-   * 插件的发布地址信息
-   */
-  releases: ReleaseInfoBase[]
-
   tags: PluginTagType[]
-  recommended: boolean
-}
-
-export interface ReleaseInfoBase {
-  /**
-   * 当前发布版对应的 Zotero 版本
-   */
-  targetZoteroVersion: string
-  /**
-   * 当前发布版对应的下载通道
-   *
-   * `latest`：最新正式发布；
-   * `pre`：最新预发布；
-   * `string`：发布对应的 `git.tag_name`；
-   * 注意 `git.tag_name` 有的有 `v` 而有的没有，可以通过发布链接来判断
-   * 程序执行后，`tagName` 将替换为实际的 `git.tag_name`
-   */
-  tagName: 'latest' | 'pre' | string
 }
 
 export interface PluginAuthor {
@@ -53,43 +30,35 @@ export interface PluginAuthor {
 
 /** 索引页使用的精简插件信息 */
 export interface PluginInfo extends PluginInfoBase {
-  /**
-   * 插件名称
-   */
   name: string
-  releases: ReleaseInfoSlim[]
-  /**
-   * 插件文件最新更新时间（ISO 8601），取自 releases 中最新的 releaseDate；
-   * 无 release 时为空字符串
-   */
+  /** 全部发布版声明兼容的 Zotero 版本号（去重、升序） */
+  zoteroVersions: string[]
+  /** 插件最新发布的时间（ISO 8601）；无 release 时为空字符串 */
   lastUpdated: string
   description: string
   stars: number
   author: PluginAuthor
 }
 
-/** 索引页使用的精简发布信息（仅保留筛选与排序所需字段） */
-export interface ReleaseInfoSlim extends ReleaseInfoBase {
-  releaseDate: string
-}
-
-/** 下载弹窗使用的完整插件信息（来自静态 JSON） */
+/** 详情页使用的完整插件信息（来自静态 JSON） */
 export interface PluginFullInfo extends PluginInfoBase {
   name: string
   releases: ReleaseInfo[]
+  /** 插件最新发布的时间（ISO 8601）；无 release 时为空字符串 */
+  lastUpdated: string
   description: string
   stars: number
   author: PluginAuthor
 }
 
-export interface ReleaseInfo extends ReleaseInfoBase {
-  /**
-   * 插件 ID，自 XPI 中提取
-   */
+export interface ReleaseInfo {
+  /** 当前发布版声明兼容的 Zotero 版本，多个时以 `,` 分隔 */
+  targetZoteroVersion: string
+  /** `git.tag_name`，部分带 `v` 前缀 */
+  tagName: string
+  /** 插件 ID，自 XPI 中提取 */
   id: string
-  /**
-   * 插件版本，自 XPI 中提取
-   */
+  /** 插件版本，自 XPI 中提取 */
   xpiVersion: string
   /**
    * 各镜像的下载地址（权威数据）。
@@ -98,9 +67,7 @@ export interface ReleaseInfo extends ReleaseInfoBase {
    * 因此必须原样保留，不能按固定格式推导。
    */
   xpiDownloadUrl?: Record<string, string>
-  /**
-   * xpi 文件名，仅当 `xpiDownloadUrl` 缺失时用于兜底推导 GitHub 系列链接
-   */
+  /** xpi 文件名，仅当 `xpiDownloadUrl` 缺失时用于兜底推导 GitHub 系列链接 */
   xpiFileName?: string
   releaseDate: string
   minZoteroVersion: string

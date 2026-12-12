@@ -5,8 +5,9 @@ import { getPluginDocUrl } from './plugin-docs'
 import { getPluginTags } from '@theme/locales/plugin-tags'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useTimeAgoIntl } from '@vueuse/core'
-import { useData } from 'vitepress'
+import { useData, useRouter } from 'vitepress'
 import { computed } from 'vue'
+import { getPluginDescription, getPluginDisplayName } from './plugin-utils'
 import DownloadIcon from '../icons/DownloadIcon.vue'
 import GitHubIcon from '../icons/GitHubIcon.vue'
 import ShareIcon from '../icons/ShareIcon.vue'
@@ -16,21 +17,18 @@ const props = defineProps<{
   plugin: PluginInfo
   /** 是否显示最后更新时间（仅在按更新时间排序时） */
   showLastUpdated?: boolean
+  /** 列表页当前筛选的 Zotero 版本（透传到详情页自动选中） */
+  zoteroVersion?: string
 }>()
 
-const emits = defineEmits(['showDownload', 'filterByAuthor'])
+const emits = defineEmits(['filterByAuthor'])
 
 const locale = usePluginLocale()
 const { lang } = useData()
+const router = useRouter()
 const allTags = computed(() => getPluginTags(lang.value))
-const displayName = computed(() =>
-  lang.value.startsWith('zh') ? props.plugin.nameZh || props.plugin.name : props.plugin.name,
-)
-const description = computed(() =>
-  lang.value.startsWith('zh')
-    ? props.plugin.summaryZh || props.plugin.description
-    : props.plugin.description,
-)
+const displayName = computed(() => getPluginDisplayName(props.plugin, lang.value))
+const description = computed(() => getPluginDescription(props.plugin, lang.value))
 // 相对时间（如“3 天前”），基于 Intl.RelativeTimeFormat，随语言切换
 const lastUpdatedText = useTimeAgoIntl(() => props.plugin.lastUpdated || Date.now(), {
   get locale() {
@@ -43,17 +41,30 @@ const releaseLabel = computed(() =>
     : undefined,
 )
 
-function showDownload() {
-  emits('showDownload', props.plugin)
-}
-
 function filterByAuthor() {
   emits('filterByAuthor', props.plugin.author.name)
 }
 
+const detailUrl = computed(() =>
+  lang.value.startsWith('en')
+    ? `/en/plugins/${props.plugin.repo}`
+    : `/plugins/${props.plugin.repo}`,
+)
+
+const downloadUrl = computed(() => {
+  const query = props.zoteroVersion ? `?zotero=${encodeURIComponent(props.zoteroVersion)}` : ''
+  return `${detailUrl.value}${query}#downloads`
+})
+
+function openDetail(event: MouseEvent) {
+  if (window.getSelection()?.toString()) return
+  const target = event.target as HTMLElement | null
+  if (target?.closest('a, button')) return
+  router.go(detailUrl.value)
+}
+
 async function copyLink() {
-  const base = `${window.location.origin}${window.location.pathname}`
-  const link = `${base}#plugin=${encodeURIComponent(props.plugin.repo)}`
+  const link = `${window.location.origin}${detailUrl.value}`
 
   try {
     await navigator.clipboard.writeText(link)
@@ -68,20 +79,28 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
 </script>
 
 <template>
-  <el-card class="plugin-card" shadow="hover">
+  <el-card class="plugin-card" shadow="hover" @click="openDetail">
     <template #header>
       <div class="card-header">
-        <b>
-          <el-text tag="b" size="large">{{ displayName }}</el-text>
-        </b>
-        <el-text
-          v-if="displayName !== props.plugin.name"
-          class="original-name"
-          size="small"
-          type="info"
+        <a
+          :href="detailUrl"
+          class="plugin-title-link"
+          :title="
+            displayName !== props.plugin.name
+              ? `${displayName}（${props.plugin.name}）`
+              : displayName
+          "
         >
-          {{ props.plugin.name }}
-        </el-text>
+          <el-text tag="b" size="large">{{ displayName }}</el-text>
+          <el-text
+            v-if="displayName !== props.plugin.name"
+            class="original-name"
+            size="small"
+            type="info"
+          >
+            （{{ props.plugin.name }}）
+          </el-text>
+        </a>
       </div>
     </template>
 
@@ -159,10 +178,11 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
     <template #footer>
       <div class="footer_left">
         <el-button
+          tag="a"
+          :href="downloadUrl"
           type="primary"
           :icon="DownloadIcon"
           :auto-insert-space="true"
-          @click="showDownload"
         >
           {{ locale.download }}
         </el-button>
@@ -198,11 +218,42 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
 
 <style scoped>
 .plugin-card {
+  width: 100%;
+  height: calc(100% - 1rem);
+  display: flex;
+  flex-direction: column;
   container-type: inline-size;
+  cursor: pointer;
+}
+
+:deep(.el-card__body) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.tags {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.plugin-title-link {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  color: inherit;
+}
+
+.plugin-title-link:hover :deep(.el-text) {
+  color: var(--vp-c-brand-1);
 }
 
 .original-name {
-  display: block;
+  display: inline;
 }
 
 .desc {
@@ -211,7 +262,6 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
 
 .desc span {
   line-height: 20px;
-  white-space: normal;
   overflow-wrap: anywhere;
 }
 
@@ -219,7 +269,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   padding: 12px;
 }
 
@@ -231,13 +281,12 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
   gap: 6px;
 }
 
-.footer_left .el-button {
+.footer_left .el-button,
+.footer_right .el-button {
   margin-left: 0;
-  padding-inline: 8px;
 }
 
 .footer_right .el-button {
-  margin-left: 0;
   width: 32px;
   padding: 0;
 }
@@ -255,8 +304,7 @@ const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
     display: none;
   }
 
-  .docs-label,
-  .footer_left :deep(.el-icon + span) {
+  .docs-label {
     margin-left: 0;
   }
 }

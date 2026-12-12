@@ -64,6 +64,14 @@ const totalStars = computed(() => props.plugins.reduce((sum, plugin) => sum + pl
 </template>
 
 <style scoped>
+.card-content {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
 .close-btn {
   position: absolute;
   top: 1rem;
@@ -71,52 +79,24 @@ const totalStars = computed(() => props.plugins.reduce((sum, plugin) => sum + pl
   z-index: 10;
 }
 
-.card-content {
-  display: flex;
-  position: relative;
-  flex-direction: row;
-  text-align: left;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-@media (max-width: 768px) {
-  .card-content {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-}
-
 .basic-info {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .info h3 {
   margin: 0;
   font-size: 1.2rem;
-  font-weight: bold;
 }
 
 .info .el-link {
   margin-top: 0.5rem;
-  display: inline-block;
 }
 
 .statistic {
   display: flex;
-  justify-content: space-evenly;
-  width: 80%;
-  padding: 0 10rem 0 0;
-}
-
-@media (max-width: 768px) {
-  .statistic {
-    width: 100%;
-    padding: 1rem 0 0 0;
-  }
+  gap: 2rem;
 }
 
 .el-statistic {
@@ -126,20 +106,23 @@ const totalStars = computed(() => props.plugins.reduce((sum, plugin) => sum + pl
 .watermark {
   position: absolute;
   top: 50%;
-  right: 5rem;
+  right: 4rem;
   transform: translateY(-50%);
-  font-family:
-    'French Script MT', 'Apple Chancery', 'Lucida Calligraphy', Cursive, 'Brush Script MT',
-    'Times New Roman';
+  font-family: 'French Script MT', 'Apple Chancery', 'Lucida Calligraphy', cursive;
   font-size: 3rem;
-  font-weight: bold;
   font-style: italic;
   color: var(--vp-c-text-3);
-  white-space: nowrap;
   pointer-events: none;
   user-select: none;
 }
+
 @media (max-width: 768px) {
+  .card-content {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
   .watermark {
     display: none;
   }

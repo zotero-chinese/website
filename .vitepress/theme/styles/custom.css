@@ -37,6 +37,19 @@
   margin-left: 8px;
 }
 
+/**
+ * Element Plus 按钮渲染为 <a> 时（`el-button tag="a"`），
+ * 会被 `.vp-doc a` 的链接样式覆盖文字颜色，暗色模式下与按钮背景几乎同色。
+ */
+.vp-doc a.el-button.el-button,
+.vp-doc a.el-button.el-button:hover,
+.dark .vp-doc a.el-button.el-button,
+.dark .vp-doc a.el-button.el-button:hover {
+  color: var(--el-button-text-color);
+  font-weight: var(--el-font-weight-primary);
+  text-decoration: none;
+}
+
 ul.el-timeline {
   list-style: none;
 }

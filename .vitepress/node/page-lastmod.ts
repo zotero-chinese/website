@@ -1,6 +1,7 @@
 import type { PageData } from 'vitepress'
 import { sitePageTimestamp } from './git/git.ts'
 import { getUpdateTime } from '../data/plugin-update-time.ts'
+import type { PluginFullInfo } from '../shared/plugin-types.ts'
 import type { Translator } from '../shared/translator-types.ts'
 
 /**
@@ -15,6 +16,13 @@ export function applyPageLastUpdated(pageData: PageData): void {
   if (override === false) return
   if (override instanceof Date) {
     pageData.lastUpdated = override.getTime()
+    return
+  }
+
+  // 插件详情页由模板文件渲染，拿不到自己的提交，时间取自插件数据
+  const plugin = pageData.params?.plugin as PluginFullInfo | undefined
+  if (plugin) {
+    pageData.lastUpdated = toMs(plugin.lastUpdated) ?? sitePageTimestamp(pageData)
     return
   }
 

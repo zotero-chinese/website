@@ -4,16 +4,12 @@ import { isFeedPage } from '../.vitepress/node/page-kind.ts'
 import { filterItems, itemKey, transformItems } from '../.vitepress/node/sitemap.ts'
 import { getPage, normalizeKey, recordPage, resetPages } from '../.vitepress/node/site-index.ts'
 
-/** 构造一个最小可用的 `pageData`，`rawTitle` 由 SEO 片段写入 */
 function fakePage(options: {
   relativePath: string
   filePath: string
   title?: string
   rawTitle?: string
-  description?: string
-  indexable?: boolean
   lastUpdated?: number
-  date?: string
   draft?: boolean
   contributors?: string[]
   params?: Record<string, unknown>
@@ -24,14 +20,12 @@ function fakePage(options: {
     relativePath: options.relativePath,
     filePath: options.filePath,
     title,
-    // 真实流程里由 `attachSEOPageMeta` 写入，这里直接给
     rawTitle: options.rawTitle ?? title,
-    description: options.description ?? '描述',
-    frontmatter: { date: options.date, draft: options.draft, ...options.frontmatter },
+    description: '描述',
+    frontmatter: { draft: options.draft, ...options.frontmatter },
     params: options.params,
-    // 真实流程里由 `applyPageLastUpdated` 写入
     lastUpdated: options.lastUpdated,
-    // 真实流程里由 `transformGitPageData` 写入；更新时间取自 changelog 首条
+
     git:
       options.contributors || options.lastUpdated
         ? {
@@ -40,11 +34,9 @@ function fakePage(options: {
           }
         : undefined,
   }
-  // 类型在测试里不重要，只验证取值与拼装逻辑
   return pageData as never
 }
 
-/** 记一页并取回它的索引条目 */
 function record(options: Parameters<typeof fakePage>[0]) {
   recordPage(fakePage(options) as never)
   return getPage(normalizeKey(options.relativePath))
@@ -52,13 +44,11 @@ function record(options: Parameters<typeof fakePage>[0]) {
 
 describe('site index', () => {
   it('normalizes both pageData paths and sitemap entries to the same key', () => {
-    // 记录时用 relativePath（rewrites 后），查询时用 sitemap 条目，两者形状不同
     expect(normalizeKey('index.md')).toBe('')
     expect(normalizeKey('about.md')).toBe('about')
     expect(normalizeKey('plugins/index.md')).toBe('plugins/')
     expect(normalizeKey('user-guide/install.md')).toBe('user-guide/install')
 
-    // sitemap 条目不带 .md；`/` 前缀与 `.html` 后缀都要能吸收
     expect(itemKey('about')).toBe('about')
     expect(itemKey('plugins/')).toBe('plugins/')
     expect(itemKey('/about')).toBe('about')
@@ -66,7 +56,7 @@ describe('site index', () => {
     expect(itemKey('https://zotero-chinese.com/about')).toBe('about')
   })
 
-  it('takes the update time and rawTitle from pageData, not from arguments', () => {
+  it('reads the page update time and rawTitle off pageData rather than as arguments', () => {
     resetPages()
     const page = record({
       relativePath: 'user-guide/install.md',
@@ -77,16 +67,12 @@ describe('site index', () => {
     })
     expect(page?.lastUpdated).toBe(1_700_000_000_000)
     expect(page?.rawTitle).toBe('安装')
-    expect(page?.description).toBe('描述')
   })
 
   it('only treats wiki docs and blog posts as feed pages', () => {
     expect(isFeedPage('repos/wiki/user-guide/install.md')).toBe(true)
     expect(isFeedPage('repos/blog/posts/zotero-8.md')).toBe(true)
-    // 只按目录形态判断；`repos/wiki/README.md` 这类仍算内容页形态，
-    // 是否收录由 `isIndexable` 另行把关（`recordPage` 里取与）
     expect(isFeedPage('repos/wiki/README.md')).toBe(true)
-    // 博客的列表页与数据文件不在 `posts/` 下
     expect(isFeedPage('repos/blog/index.md')).toBe(false)
     expect(isFeedPage('repos/blog/posts.data.ts')).toBe(false)
     expect(isFeedPage('about.md')).toBe(false)
@@ -94,14 +80,12 @@ describe('site index', () => {
 
   it('derives both indexable and feed from pageData alone', () => {
     resetPages()
-    // 同目录下的行为准则具备内容页形态，但不是可收录页面，因此不进订阅源
     expect(
       record({
         relativePath: 'wiki/code_of_conduct.md',
         filePath: 'repos/wiki/code_of_conduct.md',
       }),
     ).toMatchObject({ indexable: false, feed: false })
-    // 草稿是内容页但不应发布
     expect(
       record({
         relativePath: 'blog/posts/draft-post.md',
@@ -109,7 +93,6 @@ describe('site index', () => {
         draft: true,
       }),
     ).toMatchObject({ indexable: true, feed: false })
-    // 正常文章两条皆真
     expect(
       record({ relativePath: 'blog/posts/zotero-8.md', filePath: 'repos/blog/posts/zotero-8.md' }),
     ).toMatchObject({ indexable: true, feed: true })
@@ -124,19 +107,39 @@ describe('site index', () => {
     })
     expect(page?.authors).toEqual(['Northword', 'YDX-2147483647'])
   })
+
+  it('records the page update time computed on pageData', () => {
+    resetPages()
+    const time = Date.parse('2026-10-01T08:00:00Z')
+    const page = record({
+      relativePath: 'plugins/00sapo/zotero-sidebrowser.md',
+      filePath: 'plugins/[owner]/[repo].md',
+      params: { plugin: { lastUpdated: '2026-10-01T08:00:00Z' } },
+      lastUpdated: time,
+    })
+    expect(page?.lastUpdated).toBe(time)
+  })
 })
 
 describe('page update time', () => {
-  /** 走一遍 `transformPageData` 里的写入，再读回页面上的值 */
   function updatedAt(options: Parameters<typeof fakePage>[0]) {
     const pageData = fakePage(options) as { lastUpdated?: number }
     applyPageLastUpdated(pageData as never)
     return pageData.lastUpdated
   }
 
+  it('takes a plugin detail page time from its latest release, not from the template file', () => {
+    const time = Date.parse('2026-10-01T08:00:00Z')
+    expect(
+      updatedAt({
+        relativePath: 'plugins/00sapo/zotero-sidebrowser.md',
+        filePath: 'plugins/[owner]/[repo].md',
+        params: { plugin: { lastUpdated: '2026-10-01T08:00:00Z' } },
+      }),
+    ).toBe(time)
+  })
+
   it('prefers the git changelog, so style pages take commits rather than metadata dates', () => {
-    // 样式页的正文由 metadata 生成，但它的 `updated` 只随内容手改而变，
-    // 提交换算的时间（含批量格式化之外的修复）才是真实的页面更新时间。
     const time = Date.UTC(2026, 7, 10)
     expect(
       updatedAt({
@@ -157,17 +160,6 @@ describe('page update time', () => {
         params,
       }),
     ).toBe(Date.parse('2026-09-02T00:00:00Z'))
-  })
-
-  it('leaves plugin detail pages to their template, as the data carries no page time yet', () => {
-    // 一个模板文件承载全部插件详情页，页面时间要等插件数据提供
-    expect(
-      updatedAt({
-        relativePath: 'plugins/00sapo/zotero-sidebrowser.md',
-        filePath: 'plugins/[owner]/[repo].md',
-        params: { plugin: { lastUpdated: '2026-10-01T08:00:00Z' } },
-      }),
-    ).toBeUndefined()
   })
 
   it('never leaves a plugin list page without a time', () => {
@@ -221,7 +213,6 @@ describe('sitemap items', () => {
 
   it('prefers the recorded page when deciding whether a path is indexable', async () => {
     resetPages()
-    // 索引里查得到的页面按记录的 `isIndexable` 判定，而不是看路径正则
     record({ relativePath: 'README.md', filePath: 'README.md' })
     record({ relativePath: 'about.md', filePath: 'about.md' })
     const kept = await transformItems([{ url: 'README' }, { url: 'about' }])
@@ -230,7 +221,6 @@ describe('sitemap items', () => {
 
   it('keeps the lastmod VitePress already wrote and the hreflang links', async () => {
     resetPages()
-    // lastmod 由 VitePress 依 `pageMetaMap` 写入，这里只需保证过滤不会丢掉它
     const lastmod = new Date(Date.UTC(2026, 0, 24)).toISOString()
     const links = [{ url: 'https://zotero-chinese.com/en/styles/', lang: 'en-US' }]
     const [item] = await transformItems([{ url: 'styles/', lastmod, links }])

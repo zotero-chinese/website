@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { PluginInfo } from '@shared/plugin-types'
-
 import { LATEST_ZOTERO_BETA_VERSION } from '@shared/plugin-constants'
 import { data as plugins } from '@data/plugins.data'
 import { data as pluginDocs } from '@data/plugin-docs.data'
@@ -10,29 +9,30 @@ import MarketSearch from '@theme/components/market/MarketSearch.vue'
 import MarketTagsFilter from '@theme/components/market/MarketTagsFilter.vue'
 import MarketToolBar from '@theme/components/market/MarketToolbar.vue'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
+import { usePluginPageMounted } from '@theme/composables/usePluginPageMounted'
+import type { UrlParams } from '@vueuse/core'
 import { useUrlSearchParams } from '@vueuse/core'
 
-import { useData } from 'vitepress'
-import { computed, ref, watch } from 'vue'
+import { useData, useRouter } from 'vitepress'
+import { computed, watch } from 'vue'
 import PluginAuthorCard from './PluginAuthorCard.vue'
 import PluginCard from './PluginCard.vue'
-import PluginDownloadModal from './PluginDownloadModal.vue'
-
-const isShowDownload = ref(false)
-const selectedPlugin = ref<PluginInfo>()
 
 const locale = usePluginLocale()
 const { lang } = useData()
+const router = useRouter()
 
 const allTags = computed(() => getPluginTags(lang.value))
 
 const query = useUrlSearchParams('hash-params', { removeFalsyValues: false })
+const mounted = usePluginPageMounted()
+const filters = computed<UrlParams>(() => (mounted.value ? query : {}))
 
 // URL parameters may be repeated; a single-value control uses the first value.
 function stringParam(key: string, fallback = '') {
   return computed({
     get: () => {
-      const value = query[key]
+      const value = filters.value[key]
       return (Array.isArray(value) ? value[0] : value) ?? fallback
     },
     set: (value: string) => {
@@ -51,7 +51,7 @@ const searchText = stringParam('search')
 const selectedAuthor = stringParam('author')
 const pluginParam = stringParam('plugin')
 const selectedTags = computed({
-  get: () => [query.tags ?? []].flat().filter(Boolean),
+  get: () => [filters.value.tags ?? []].flat().filter(Boolean),
   set: (tags: string[]) => {
     if (tags.length) query.tags = tags
     else delete query.tags
@@ -71,11 +71,7 @@ const matchingPlugins = computed(() => {
 
 const filteredPlugins = computed(() => {
   const filtered = matchingPlugins.value.filter(
-    (plugin) =>
-      !zotero.value ||
-      plugin.releases.some((release) =>
-        release.targetZoteroVersion.split(',').some((v) => v.trim() === zotero.value),
-      ),
+    (plugin) => !zotero.value || plugin.zoteroVersions.includes(zotero.value),
   )
 
   // 排序
@@ -99,20 +95,17 @@ const authors = computed(() => {
   return [...new Set(plugins.map((plugin) => plugin.author.name))].sort()
 })
 
-function showDownload(plugin: PluginInfo) {
-  selectedPlugin.value = plugin
-  isShowDownload.value = true
-}
-
-// 打开 `#plugin=<repo>` 链接时自动弹出对应插件的下载抽屉；
-// 从全量数据中查找（不受筛选条件影响），打开后移除参数，避免刷新页面重复弹出
+// 打开 `#plugin=<repo>` 旧分享链接时自动跳转到对应插件详情页
 watch(
   pluginParam,
   (repo) => {
-    if (!repo) return
+    if (!repo || import.meta.env.SSR) return
     const plugin = plugins.find((p) => p.repo.toLowerCase() === repo.toLowerCase())
-    if (plugin) showDownload(plugin)
     delete query.plugin
+    if (plugin) {
+      const prefix = lang.value.startsWith('en') ? '/en/plugins' : '/plugins'
+      router.go(`${prefix}/${plugin.repo}`)
+    }
   },
   { immediate: true },
 )
@@ -227,7 +220,7 @@ function clearFilters() {
   />
 
   <!-- 插件卡片列表 -->
-  <el-row>
+  <el-row class="plugin-grid">
     <el-col
       v-for="plugin in filteredPlugins"
       :key="plugin.repo"
@@ -240,7 +233,7 @@ function clearFilters() {
       <PluginCard
         :plugin="plugin"
         :show-last-updated="sortBy === 'lastUpdated'"
-        @show-download="showDownload"
+        :zotero-version="zotero"
         @filter-by-author="setAuthorFilter"
       />
     </el-col>
@@ -255,14 +248,6 @@ function clearFilters() {
       {{ locale.searchAllVersions.replace('{count}', String(matchingPlugins.length)) }}
     </el-button>
   </el-empty>
-
-  <!-- 下载页面 -->
-  <PluginDownloadModal
-    v-if="isShowDownload && selectedPlugin"
-    v-model="isShowDownload"
-    :selected-plugin="selectedPlugin"
-    :zotero-version="zotero"
-  />
 
   <div class="plugin-list-footer">
     <p>
@@ -288,6 +273,10 @@ function clearFilters() {
 </template>
 
 <style scoped>
+.plugin-grid :deep(.el-col) {
+  display: flex;
+}
+
 .plugin-results {
   display: flex;
   align-items: center;
