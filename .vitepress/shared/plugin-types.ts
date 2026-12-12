@@ -1,6 +1,13 @@
 /** 插件市场的数据契约：索引页、下载弹窗与构建期数据源共用 */
 
+export interface PluginDisclosure {
+  pricing: ('free' | 'freemium' | 'subscription' | 'one-time' | 'usage-based' | 'other')[]
+  openSource: 'open' | 'partial' | 'closed'
+  pricingNotes: string
+}
+
 export interface PluginInfoBase {
+  disclosure?: PluginDisclosure
   nameZh?: string
   summaryZh?: string
   keywords?: string[]

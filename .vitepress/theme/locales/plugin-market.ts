@@ -1,3 +1,5 @@
+import type { PluginDisclosure } from '@shared/plugin-types'
+
 export interface PluginLocaleData {
   dataUpdatedAt: string
   releaseUpdatedAt: string
@@ -33,6 +35,11 @@ export interface PluginLocaleData {
 
   // PluginCard
   viewAuthorPlugins: string
+  pricingLabel: string
+  openSourceLabel: string
+  pricingNotesLabel: string
+  pricingModels: Record<PluginDisclosure['pricing'][number], string>
+  sourceStatuses: Record<PluginDisclosure['openSource'], string>
   pluginStars: string
   download: string
   visitHomepage: string
@@ -107,6 +114,18 @@ export const zhLocale: PluginLocaleData = {
 
   // PluginCard
   viewAuthorPlugins: '查看该作者所有插件',
+  pricingLabel: '付费形式',
+  openSourceLabel: '是否开源',
+  pricingNotesLabel: '插件付费备注',
+  pricingModels: {
+    free: '免费',
+    freemium: '部分免费',
+    subscription: '订阅',
+    'one-time': '买断',
+    'usage-based': '按量／点数',
+    other: '其他付费形式',
+  },
+  sourceStatuses: { open: '开源', partial: '部分开源', closed: '非开源' },
   pluginStars: '插件星标量',
   download: '下载',
   visitHomepage: '访问插件主页',
@@ -183,6 +202,22 @@ export const enLocale: PluginLocaleData = {
 
   // PluginCard
   viewAuthorPlugins: 'View all plugins from this author',
+  pricingLabel: 'Pricing model',
+  openSourceLabel: 'Open source status',
+  pricingNotesLabel: 'Plugin pricing notes',
+  pricingModels: {
+    free: 'Free',
+    freemium: 'Freemium',
+    subscription: 'Subscription',
+    'one-time': 'One-time purchase',
+    'usage-based': 'Usage-based or credits',
+    other: 'Other paid model',
+  },
+  sourceStatuses: {
+    open: 'Open source',
+    partial: 'Partially open source',
+    closed: 'Not open source',
+  },
   pluginStars: 'Plugin stars',
   download: 'Download',
   visitHomepage: 'Visit plugin homepage',

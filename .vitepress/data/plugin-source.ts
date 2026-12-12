@@ -11,6 +11,7 @@ import path from 'node:path'
 import { LATEST_ZOTERO_BETA_VERSION } from '../shared/plugin-constants.ts'
 import type {
   PluginAuthor,
+  PluginDisclosure,
   PluginFullInfo,
   PluginInfo,
   PluginTagType,
@@ -23,6 +24,7 @@ export const pluginsRemotePath =
   'https://raw.githubusercontent.com/zotero-chinese/zotero-plugins/gh-pages/dist/plugins.json'
 
 interface RawPlugin {
+  disclosure?: PluginDisclosure
   nameZh?: string
   summaryZh?: string
   keywords?: string[]
@@ -113,6 +115,7 @@ export function transformPlugins(raw: RawPlugin[]): PluginFullInfo[] {
       nameZh: p.nameZh,
       summaryZh: p.summaryZh,
       keywords: p.keywords,
+      disclosure: p.disclosure,
       description: p.description,
       stars: p.stars,
       author: normalizeAuthor(p.author, p.repo),
@@ -164,6 +167,7 @@ export function toPluginSummary(plugin: PluginFullInfo): PluginInfo {
     nameZh: plugin.nameZh,
     summaryZh: plugin.summaryZh,
     keywords: plugin.keywords,
+    disclosure: plugin.disclosure,
     description: plugin.description,
     stars: plugin.stars,
     author: plugin.author,
