@@ -7,35 +7,47 @@ on:
     types:
       - completed
 
-env:
-  PR_NUM: 0
-
 jobs:
-  on-success:
-    name: 推送到 Netlify
+  preview:
+    name: 部署 PR 预览
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       pull-requests: write
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: >-
+      ${{ github.event.workflow_run.event == 'pull_request' &&
+          (github.event.workflow_run.conclusion == 'success' ||
+           github.event.workflow_run.conclusion == 'failure') }}
     steps:
       - name: 下载工作流信息
         uses: dawidd6/action-download-artifact@v28
         with:
-          workflow_conclusion: success
           run_id: ${{ github.event.workflow_run.id }}
           name: pr-num
           path: pr-num
           allow_forks: true
 
-      - name: 获取 PR 编号
-        id: pr-num
+      - name: 核对 PR 和提交
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          echo "PR_NUM=$(cat pr-num/pr_num)" >> $GITHUB_ENV
+          pr_num=$(cat pr-num/pr_num)
+          if [[ ! "$pr_num" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::PR 编号无效"
+            exit 1
+          fi
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr_num" --jq 'select(.state == "open") | .head.sha')
+          printf 'number=%s\n' "$pr_num" >> "$GITHUB_OUTPUT"
+          if [[ "$head_sha" == "$SOURCE_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: 下载构建内容
+        if: ${{ steps.pr.outputs.current == 'true' && github.event.workflow_run.conclusion == 'success' }}
         uses: dawidd6/action-download-artifact@v28
         with:
-          workflow_conclusion: success
           run_id: ${{ github.event.workflow_run.id }}
           name: build-result
           allow_forks: true
@@ -43,12 +55,13 @@ jobs:
 
       - name: 推送到 Netlify
         id: netlify
+        if: ${{ steps.pr.outputs.current == 'true' && github.event.workflow_run.conclusion == 'success' }}
         uses: nwtgck/actions-netlify@v4.0
         with:
           publish-dir: dist
-          deploy-message: 'Deploy from GitHub Actions PR #${{ env.PR_NUM }}'
+          deploy-message: 'Deploy from GitHub Actions PR #${{ steps.pr.outputs.number }}'
           production-deploy: false
-          alias: deploy-preview-${{ env.PR_NUM }}
+          alias: deploy-preview-${{ steps.pr.outputs.number }}
           enable-commit-comment: false
           enable-pull-request-comment: false
           enable-commit-status: false
@@ -56,76 +69,52 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        timeout-minutes: 1
+        timeout-minutes: 5
+
+      - name: 生成预览结果
+        id: result
+        if: ${{ !cancelled() && steps.pr.outputs.current == 'true' }}
+        env:
+          PR_CHECKS: ${{ github.event.workflow_run.conclusion }}
+          DEPLOY_OUTCOME: ${{ steps.netlify.outcome }}
+          DEPLOY_URL: ${{ steps.netlify.outputs.deploy-url }}
+        run: |
+          if [[ "$PR_CHECKS" == 'failure' ]]; then
+            heading='❌ PR 检查失败'
+            preview='请查看 PR 检查日志。'
+          elif [[ "$DEPLOY_OUTCOME" == 'success' ]]; then
+            heading='✅ 成功部署预览！'
+            preview="$DEPLOY_URL"
+          else
+            heading='❌ 部署预览失败'
+            preview='请查看预览部署日志。'
+          fi
+          printf 'heading=%s\npreview=%s\n' "$heading" "$preview" >> "$GITHUB_OUTPUT"
 
       - name: 查找评论 ID
+        if: ${{ !cancelled() && steps.result.outcome == 'success' }}
         uses: peter-evans/find-comment@v4
         id: fc
         with:
-          issue-number: ${{ env.PR_NUM }}
+          issue-number: ${{ steps.pr.outputs.number }}
           comment-author: 'github-actions[bot]'
           body-includes: <!-- auto message -->
 
       - name: 创建或更新评论
+        if: ${{ !cancelled() && steps.fc.outcome == 'success' }}
         uses: peter-evans/create-or-update-comment@v5
         with:
           comment-id: ${{ steps.fc.outputs.comment-id }}
-          issue-number: ${{ env.PR_NUM }}
+          issue-number: ${{ steps.pr.outputs.number }}
           body: |
-            ## ✅ 成功部署预览！
+            ## ${{ steps.result.outputs.heading }}
 
-            | 类型         | 链接                                                                                                 |
-            |:-----------:|:----------------------------------------------------------------------------------------------------:|
-            | 预览地址     | ${{ steps.netlify.outputs.deploy-url }}                                                              |
-            | 最新提交     | ${{ github.sha }}                                                                                    |
-            | 部署日志     | [${{ github.event.workflow_run.name }} #${{ github.event.workflow_run.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}) |
-
-            <!-- auto message -->
-
-          edit-mode: replace
-
-  on-failure:
-    name: 提示构建预览失败
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
-    steps:
-      - name: 下载构建内容 (工作流信息)
-        uses: dawidd6/action-download-artifact@v28
-        with:
-          workflow_conclusion: success
-          run_id: ${{ github.event.workflow_run.id }}
-          name: pr-num
-          path: pr-num
-          allow_forks: true
-
-      - name: 获取 PR 编号
-        id: pr-num
-        run: |
-          echo "PR_NUM=$(cat pr-num/pr_num)" >> $GITHUB_ENV
-
-      - name: 查找评论 ID
-        uses: peter-evans/find-comment@v4
-        id: fc
-        with:
-          issue-number: ${{ env.PR_NUM }}
-          comment-author: 'github-actions[bot]'
-          body-includes: <!-- auto message -->
-
-      - name: 创建或更新评论：失败
-        uses: peter-evans/create-or-update-comment@v5
-        with:
-          comment-id: ${{ steps.fc.outputs.comment-id }}
-          issue-number: ${{ env.PR_NUM }}
-          body: |
-            ## ❌ 部署预览失败
-
-            | 类型         | 链接                                                                                                 |
-            |:-----------:|:----------------------------------------------------------------------------------------------------:|
-            | 预览地址     | 部署失败，请查看工作流运行日志。                                                                        |
-            | 最新提交     | ${{ github.sha }}                                                                                    |
-            | 部署日志     | [${{ github.event.workflow_run.name }} #${{ github.event.workflow_run.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}) |
+            | 类型 | 链接 |
+            | :--- | :--- |
+            | 预览状态 | ${{ steps.result.outputs.preview }} |
+            | PR 提交 | ${{ github.event.workflow_run.head_sha }} |
+            | PR 检查 | [ci-pr #${{ github.event.workflow_run.run_number }}](${{ github.event.workflow_run.html_url }}) |
+            | 预览部署 | [deploy-preview #${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) |
 
             <!-- auto message -->
 
