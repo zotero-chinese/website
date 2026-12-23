@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PluginInfo } from '@shared/plugin-types'
-import { LATEST_ZOTERO_BETA_VERSION } from '@shared/plugin-constants'
+import { LATEST_ZOTERO_VERSION } from '@shared/plugin-constants'
 import { data as plugins } from '@data/plugins.data'
 import { data as pluginDocs } from '@data/plugin-docs.data'
 import { searchPlugins } from './plugin-search'
@@ -42,9 +42,9 @@ function stringParam(key: string, fallback = '') {
 }
 
 const sortBy = stringParam('sort', 'stars')
-const defaultZoteroVersion = String(LATEST_ZOTERO_BETA_VERSION - 1)
+const defaultZoteroVersion = String(LATEST_ZOTERO_VERSION)
 const zotero = stringParam('zotero', defaultZoteroVersion)
-const allSupportedZotero = Array.from({ length: LATEST_ZOTERO_BETA_VERSION - 5 }, (_, i) =>
+const allSupportedZotero = Array.from({ length: LATEST_ZOTERO_VERSION - 5 }, (_, i) =>
   String(i + 6),
 )
 const searchText = stringParam('search')
@@ -150,12 +150,7 @@ function clearFilters() {
         </el-icon>
       </template>
       <el-option :label="locale.zoteroAll" value="" />
-      <el-option
-        v-for="v in allSupportedZotero"
-        :key="v"
-        :label="`Zotero ${v}${+v === LATEST_ZOTERO_BETA_VERSION ? ' Beta' : ''}`"
-        :value="v"
-      />
+      <el-option v-for="v in allSupportedZotero" :key="v" :label="`Zotero ${v}`" :value="v" />
     </el-select>
 
     <!-- 排序 -->

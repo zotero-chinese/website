@@ -1,1 +1,1 @@
-export const LATEST_ZOTERO_BETA_VERSION = 11
+export const LATEST_ZOTERO_VERSION = 11

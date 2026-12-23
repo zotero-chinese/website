@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LATEST_ZOTERO_BETA_VERSION } from '@shared/plugin-constants'
+import { LATEST_ZOTERO_VERSION } from '@shared/plugin-constants'
 import type { PluginFullInfo } from '@shared/plugin-types'
 import type { PluginTag } from '@theme/locales/plugin-tags'
 import { useData } from 'vitepress'
@@ -105,8 +105,7 @@ watch(
       selectedZoteroVersion.value = queryVersion
       return
     }
-    // 默认优先选中最高正式版（跳过 Beta），无正式版时选最新版本
-    const stableVersion = versions.find((v) => Number(v) !== LATEST_ZOTERO_BETA_VERSION)
+    const stableVersion = versions.find((v) => Number(v) <= LATEST_ZOTERO_VERSION)
     selectedZoteroVersion.value = stableVersion ?? versions[0]
   },
   { immediate: true },
@@ -120,9 +119,6 @@ const filteredReleases = computed(() => {
   )
 })
 
-function formatZoteroButtonLabel(version: string): string {
-  return `Zotero ${version}${Number(version) === LATEST_ZOTERO_BETA_VERSION ? ' Beta' : ''}`
-}
 const displayTags = computed(() => {
   if (!plugin.value) return []
   const seen = new Set<string>()
@@ -239,7 +235,7 @@ const displayTags = computed(() => {
             :aria-pressed="selectedZoteroVersion === v"
             @click="selectedZoteroVersion = v"
           >
-            {{ formatZoteroButtonLabel(v) }}
+            Zotero {{ v }}
           </el-button>
         </el-space>
       </div>
