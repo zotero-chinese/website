@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { BannerItem } from '@shared/banner'
 import { data as items } from '@data/banner.data'
+import { useData } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const LOCAL_STORAGE_KEY = 'banner-dismissed-items'
 const TURN_INTERVAL_MS = 10_000
 const BANNER_HEIGHT = '50px'
 
+const { lang } = useData()
 const dismissedIds = ref<Set<string>>(new Set())
 const visibleItems = computed<BannerItem[]>(() =>
   items.filter((item) => !dismissedIds.value.has(item.id)),
@@ -18,6 +20,10 @@ const timer = ref<ReturnType<typeof setInterval> | null>(null)
 const currentItem = computed(() => {
   if (visibleItems.value.length === 0) return null
   return visibleItems.value[currentIndex.value % visibleItems.value.length]
+})
+const currentText = computed(() => {
+  const item = currentItem.value
+  return lang.value.startsWith('en') && item?.textEn ? item.textEn : item?.text
 })
 const hasMultipleItems = computed(() => visibleItems.value.length > 1)
 
@@ -88,13 +94,9 @@ onBeforeUnmount(() => {
 <template>
   <div v-if="showBanner && currentItem" class="banner" :class="`banner-${currentItem.type}`">
     <div class="banner-content">
-      <template v-if="currentItem.url">
-        <span>📢 社区博客有更新：</span>
-        <a :href="currentItem.url" class="banner-link">{{ currentItem.text }}</a>
-      </template>
-      <template v-else>
-        <span>{{ currentItem.text }}</span>
-      </template>
+      <span v-if="currentItem.type === 'blog'">📢 社区博客有更新：</span>
+      <a v-if="currentItem.url" :href="currentItem.url" class="banner-link">{{ currentText }}</a>
+      <span v-else>{{ currentText }}</span>
     </div>
 
     <!-- 翻页控制（多个项目时显示） -->
@@ -168,8 +170,20 @@ onBeforeUnmount(() => {
   text-decoration: underline;
 }
 
-.banner-link:hover {
+.banner-blog .banner-link:hover {
   opacity: 0.8;
+}
+
+.banner-announcement .banner-link {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  color: #20132c;
+}
+
+.banner-announcement .banner-link:hover {
+  text-decoration-thickness: 2px;
 }
 
 .banner-pagination {
