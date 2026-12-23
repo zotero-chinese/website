@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { LATEST_ZOTERO_BETA_VERSION } from '../shared/plugin-constants.ts'
+import { LATEST_ZOTERO_VERSION } from '../shared/plugin-constants.ts'
 import type {
   PluginAuthor,
   PluginDisclosure,
@@ -206,9 +206,8 @@ function mergeReleasesByXpiVersion(releases: RawRelease[]): RawRelease[] {
 
       if (versions.length > 0) {
         merged.targetZoteroVersion = versions
-          // 爬虫仓库提前写到了 v11，但部分插件的 strict_max_version 写的过大
-          // 导致网站侧出现了 Zotero 11 的信息，容易造成误导
-          .filter((v) => v <= LATEST_ZOTERO_BETA_VERSION)
+          // 部分插件声明的兼容上限高于已发布的 Zotero 主版本
+          .filter((v) => v <= LATEST_ZOTERO_VERSION)
           .map(String)
           .join(',')
       }

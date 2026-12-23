@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { getBilingualHreflang, resolveRoutePath } from '../.vitepress/node/seo.ts'
 import { pluginZoteroVersions } from '../.vitepress/shared/plugin-zotero-versions.ts'
+import { enLocale } from '../.vitepress/theme/locales/plugin-market.ts'
 import {
   buildCommunityDownloadUrl,
   buildPluginDownloadUrls,
+  formatTargetZoteroVersions,
   getPluginDisplayName,
 } from '../.vitepress/theme/components/market-plugins/plugin-utils.ts'
 
@@ -72,7 +74,10 @@ describe('plugin helpers', () => {
   it('formats supported Zotero versions and display names', () => {
     expect(
       pluginZoteroVersions([{ targetZoteroVersion: '8,7' }, { targetZoteroVersion: '6,8,11' }]),
-    ).toEqual(['6', '7', '8', '11 Beta'])
+    ).toEqual(['6', '7', '8', '11'])
+    expect(formatTargetZoteroVersions({ targetZoteroVersion: '10,11' }, enLocale)).toBe(
+      'Download plugin for Zotero 10, 11',
+    )
     expect(
       getPluginDisplayName({ name: 'Jasminum', nameZh: '茉莉花', description: '' }, 'zh-CN'),
     ).toBe('茉莉花')

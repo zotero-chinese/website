@@ -11,6 +11,8 @@ export interface BannerItem {
   type: 'announcement' | 'blog'
   /** 展示文本：公告正文或博文标题 */
   text: string
-  /** 博文链接；公告没有链接 */
+  /** 英文页面可使用单独的公告文案 */
+  textEn?: string
+  /** 博文链接或公告原文链接 */
   url?: string
 }

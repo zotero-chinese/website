@@ -1,6 +1,5 @@
 import type { PluginLocaleData } from '@theme/locales/plugin-market.ts'
 import type { ReleaseInfo } from '@shared/plugin-types.ts'
-import { LATEST_ZOTERO_BETA_VERSION } from '@shared/plugin-constants.ts'
 
 const COMMUNITY_ADDONS_MIRROR_BASE = 'https://ftp.zotero-chinese.com/addons'
 
@@ -32,9 +31,7 @@ export function formatTargetZoteroVersions(
 ): string {
   return locale.downloadForZotero.replace(
     '{version}',
-    release.targetZoteroVersion
-      .replaceAll(',', ', ')
-      .replace(`${LATEST_ZOTERO_BETA_VERSION}`, `${LATEST_ZOTERO_BETA_VERSION}-beta`),
+    release.targetZoteroVersion.replaceAll(',', ', '),
   )
 }
 

@@ -6,15 +6,21 @@ import { defineLoader } from 'vitepress'
 const BLOG_WINDOW_MS = 7 * DAY_MS
 
 /** 人工维护的公告或贺词 */
-interface Announcement {
-  text: string
+interface Announcement extends Pick<BannerItem, 'text' | 'textEn' | 'url'> {
   /** 生效日期，ISO 8601 格式: '2026-01-01'，当天 0 点（UTC+8）起展示 */
   startDate: string
   /** 失效日期，ISO 8601 格式: '2026-01-31'，当天 24 点（UTC+8）止展示 */
   endDate: string
 }
 
-const announcements = [
+const announcements: readonly Announcement[] = [
+  {
+    text: '🎉 Zotero 11 正式发布，查看官方公告',
+    textEn: '🎉 Zotero 11 is here! Read the release announcement',
+    url: 'https://www.zotero.org/blog/zotero-11/',
+    startDate: '2026-12-23',
+    endDate: '2026-12-29',
+  },
   {
     text: '🎉 新年快乐！Zotero 中文社区祝全球学者万事如意，阖家幸福！🎊',
     startDate: '2026-02-13',
@@ -26,7 +32,7 @@ const announcements = [
   //   startDate: '2026-02-01',
   //   endDate: '2026-02-28',
   // },
-] as const satisfies readonly Announcement[]
+]
 
 declare const data: BannerItem[]
 export { data }
@@ -53,10 +59,12 @@ export default defineLoader({
         const endTime = parseSourceDate(endDate).getTime() + DAY_MS
         return now >= startTime && now < endTime
       })
-      .map(({ startDate, text }) => ({
+      .map(({ startDate, text, textEn, url }) => ({
         id: `announcement-${startDate}`,
         type: 'announcement',
         text,
+        textEn,
+        url,
       }))
 
     return [...posts, ...currentAnnouncements]
