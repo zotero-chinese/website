@@ -42,13 +42,18 @@ export function getDownloadSourceLabel(source: string, locale: PluginLocaleData)
   return source
 }
 
+type DownloadRelease = Pick<
+  ReleaseInfo,
+  'tagName' | 'xpiVersion' | 'xpiFileName' | 'xpiDownloadUrl' | 'communityMirror'
+>
+
 /**
  * 构造 Zotero 中文社区自建 FTP 镜像直链：
  * `https://ftp.zotero-chinese.com/addons/<owner>/<repo>/<versionDir>/<fileName>`
  */
 export function buildCommunityDownloadUrl(
   repo: string,
-  release: Pick<ReleaseInfo, 'tagName' | 'xpiVersion' | 'xpiFileName' | 'xpiDownloadUrl'>,
+  release: DownloadRelease,
 ): string | undefined {
   if (!repo) return undefined
   const rawUrl =
@@ -57,12 +62,8 @@ export function buildCommunityDownloadUrl(
   if (!fileName) return undefined
 
   const isGitee = Boolean(release.xpiDownloadUrl?.github?.includes('gitee.com'))
-  const rawVersion =
-    isGitee && release.xpiVersion
-      ? release.xpiVersion
-      : release.tagName && release.tagName !== 'latest' && release.tagName !== 'pre'
-        ? release.tagName
-        : release.xpiVersion
+  const useXpiVersion = isGitee || ['custom', 'latest', 'pre', ''].includes(release.tagName)
+  const rawVersion = useXpiVersion ? release.xpiVersion : release.tagName
   if (!rawVersion) return undefined
 
   const versionDir = /^[vV]/.test(rawVersion) ? rawVersion : `v${rawVersion}`
@@ -77,18 +78,28 @@ export function buildCommunityDownloadUrl(
  */
 export function buildPluginDownloadUrls(
   repo: string | undefined,
-  release: Pick<ReleaseInfo, 'tagName' | 'xpiVersion' | 'xpiFileName' | 'xpiDownloadUrl'>,
+  release: DownloadRelease,
 ): Record<string, string> {
   if (!repo) return {}
   const result: Record<string, string> = {}
 
-  const communityUrl = buildCommunityDownloadUrl(repo, release)
+  const communityUrl =
+    release.communityMirror === undefined
+      ? buildCommunityDownloadUrl(repo, release)
+      : release.communityMirror
   if (communityUrl) {
     result.community = communityUrl
   }
 
   if (release.xpiDownloadUrl && Object.keys(release.xpiDownloadUrl).length > 0) {
-    return { ...result, ...release.xpiDownloadUrl }
+    const urls = { ...result, ...release.xpiDownloadUrl }
+    // 采集数据也会为扇贝、Gitee 等站外地址拼接 GitHub 代理，实际返回 404。
+    if (
+      urls.ghProxy === `https://gh-proxy.org/${urls.github}` &&
+      !/^https:\/\/(github\.com|raw\.githubusercontent\.com)\//.test(urls.github)
+    )
+      delete urls.ghProxy
+    return urls
   }
   if (!release.xpiFileName) return result
   const github = `https://github.com/${repo}/releases/download/${release.tagName}/${release.xpiFileName}`

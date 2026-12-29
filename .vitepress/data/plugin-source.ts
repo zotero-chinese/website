@@ -20,7 +20,8 @@ export const pluginsLocalPath = path.resolve('.vitepress/data/raw/plugins.json')
 export const pluginsRemotePath =
   'https://raw.githubusercontent.com/zotero-chinese/zotero-plugins/gh-pages/dist/plugins.json'
 
-interface RawPlugin {
+export interface RawPlugin {
+  aliases?: string[]
   disclosure?: PluginDisclosure
   nameZh?: string
   summaryZh?: string
@@ -41,6 +42,8 @@ interface RawPlugin {
 }
 
 interface RawRelease {
+  assetId?: number | string
+  communityMirror?: string | null
   targetZoteroVersion: string
   tagName: string
   xpiDownloadUrl?: Record<string, string>
@@ -95,6 +98,7 @@ export function transformPlugins(raw: RawPlugin[]): PluginFullInfo[] {
           xpiVersion: r.xpiVersion,
           targetZoteroVersion: r.targetZoteroVersion,
           tagName: r.tagName,
+          communityMirror: r.communityMirror,
           releaseDate: r.releaseDate,
           minZoteroVersion: r.minZoteroVersion,
           maxZoteroVersion: r.maxZoteroVersion,

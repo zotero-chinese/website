@@ -53,6 +53,14 @@ describe('plugin helpers', () => {
     ).toBe('https://ftp.zotero-chinese.com/addons/MuiseDestiny/zotero-gpt/v3.1.196/zotero-gpt.xpi')
 
     expect(
+      buildCommunityDownloadUrl('shanbay/shanbay-translate', {
+        tagName: 'custom',
+        xpiVersion: '0.1.14',
+        xpiDownloadUrl: { github: 'https://media-zip1.baydn.com/files/translate.zip' },
+      }),
+    ).toBe('https://ftp.zotero-chinese.com/addons/shanbay/shanbay-translate/v0.1.14/translate.zip')
+
+    expect(
       buildCommunityDownloadUrl('l0o0/jasminum', { tagName: 'v1.0.0', xpiVersion: '1.0.0' }),
     ).toBeUndefined()
   })
@@ -69,6 +77,20 @@ describe('plugin helpers', () => {
       },
     })
     expect(Object.keys(urls)).toEqual(['community', 'github', 'ghProxy'])
+  })
+
+  it('omits generated GitHub proxies for third-party downloads', () => {
+    const github = 'https://media-zip1.baydn.com/files/translate.zip'
+    const urls = buildPluginDownloadUrls('shanbay/shanbay-translate', {
+      tagName: 'custom',
+      xpiVersion: '0.1.14',
+      xpiDownloadUrl: { github, ghProxy: `https://gh-proxy.org/${github}` },
+    })
+    expect(urls).toEqual({
+      community:
+        'https://ftp.zotero-chinese.com/addons/shanbay/shanbay-translate/v0.1.14/translate.zip',
+      github,
+    })
   })
 
   it('formats supported Zotero versions and display names', () => {
