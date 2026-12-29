@@ -6,6 +6,7 @@ import { themeConfig } from './config/theme-config.ts'
 import { feed } from './node/feed.ts'
 import { transformGitPageData } from './node/git/index.ts'
 import { applyPageLastUpdated } from './node/page-lastmod.ts'
+import { writePluginRedirects } from './node/plugin-redirects.ts'
 import { attachPageHead, attachSEOPageMeta } from './node/seo.ts'
 import { recordPage } from './node/site-index.ts'
 import { transformItems } from './node/sitemap.ts'
@@ -92,6 +93,7 @@ export default defineConfig({
   ignoreDeadLinks: [/^https?:\/\/localhost/],
 
   async buildEnd(config) {
+    writePluginRedirects(config.outDir)
     await feed(config)
   },
   vite,

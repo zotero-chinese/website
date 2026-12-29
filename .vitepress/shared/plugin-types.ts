@@ -52,6 +52,8 @@ export interface PluginFullInfo extends PluginInfoBase {
 }
 
 export interface ReleaseInfo {
+  /** 构建时已确认的镜像地址。null 表示尚未同步，未检查的版本按常规路径生成。 */
+  communityMirror?: string | null
   /** 当前发布版声明兼容的 Zotero 版本，多个时以 `,` 分隔 */
   targetZoteroVersion: string
   /** `git.tag_name`，部分带 `v` 前缀 */
