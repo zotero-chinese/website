@@ -50,3 +50,12 @@
   - 最后更新时间：2023/11/12
   - 停止维护原因：Zotero 7 beta 55 起内建深色模式
   - 记录时间：2024/3/5
+
+- 研读 · PaperDesk for Zotero
+  - 作者：Bing（Geezer565）
+  - 原仓库：`Geezer565/zotero-paperdesk`（[收录记录](https://github.com/zotero-chinese/zotero-plugins/issues/482)）
+  - 描述：在 PDF 侧栏进行论文问答，将摘录保存到 Obsidian，或离线制作演示文稿。
+  - 最后收录版本：0.3.0（2026/12/17）
+  - 最后适配 Zotero 版本：10.0.x
+  - 移出商店原因：原仓库和发布页均无法公开访问，未找到可核实的新地址。
+  - 记录时间：2026/12/30
