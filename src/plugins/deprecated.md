@@ -2,7 +2,7 @@
 
 [返回插件列表](./index.md)
 
-以下插件已停止维护：
+本页收录已停止维护或原发布地址已失效的插件。
 
 ::: danger
 
@@ -58,4 +58,31 @@
   - 最后收录版本：0.3.0（2026/12/17）
   - 最后适配 Zotero 版本：10.0.x
   - 移出商店原因：原仓库和发布页均无法公开访问，未找到可核实的新地址。
+  - 记录时间：2026/12/30
+
+- BibTeX Clean
+  - 作者：cislunarspace
+  - 原仓库：`cislunarspace/bibtex-clean`
+  - 描述：清理 Zotero 条目字段，规范 BibTeX 导出。
+  - 最后收录版本：1.3.2（2026/9/20）
+  - 适配范围：Zotero 7 至 10.0.x
+  - 移出商店原因：原仓库和安装包均无法公开访问，[上游已移除该条目](https://github.com/syt2/zotero-addons-scraper/commit/2f4f0db2c485ffbbb252d63abd44c29c7485c9ff)。
+  - 记录时间：2026/12/30
+
+- Career Tracker
+  - 作者：Jianjun Xiao（etShaw-zh）
+  - 原仓库：`etShaw-zh/zotero-career-tracker`
+  - 描述：根据 Zotero 文库统计生成阅读和发表时间线。
+  - 最后收录版本：1.0.3（2026/2/24）
+  - 适配范围：Zotero 7、8
+  - 移出商店原因：原仓库和安装包均无法公开访问，[上游已移除该条目](https://github.com/syt2/zotero-addons-scraper/commit/2f4f0db2c485ffbbb252d63abd44c29c7485c9ff)。
+  - 记录时间：2026/12/30
+
+- MinerU HTML Parser
+  - 作者：understandlxy
+  - 原仓库：`understandlxy/mineru-html-parser-zotero`
+  - 描述：通过 MinerU 将 PDF 附件解析为 HTML，并将生成的文件附加到原条目。
+  - 最后收录版本：0.1.97（2026/5/17）
+  - 适配范围：Zotero 8 至 9.0.x
+  - 移出商店原因：原仓库和安装包均无法公开访问，[上游已移除该条目](https://github.com/syt2/zotero-addons-scraper/commit/e0813b9e0bbf7784293da312106c6c85ed222139)。
   - 记录时间：2026/12/30
