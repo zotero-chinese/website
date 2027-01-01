@@ -13,6 +13,7 @@ import { AbsoluteSiteLinks } from './markdown/absolute-site-links.ts'
 import { CommunityAssets } from './vite/community-assets.ts'
 import { PluginDataAssets } from './vite/plugin-data-assets.ts'
 import { PluginDocMarkdownTransform } from './vite/plugin-doc-md-transform.ts'
+import { StableChunkNames } from './vite/stable-chunk-names.ts'
 import { CslAssets } from './vite/style-csl-assets.ts'
 import { StyleDataAssets } from './vite/style-data-assets.ts'
 import { StyleMarkdownTransform } from './vite/style-md-transform.ts'
@@ -88,6 +89,7 @@ export default defineConfig({
 
     CslAssets(),
     CommunityAssets(),
+    StableChunkNames(),
   ],
   ssr: {
     noExternal: ['element-plus', 'highcharts', 'highcharts-vue', '@highcharts/dashboards'],
