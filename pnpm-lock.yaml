@@ -193,7 +193,7 @@ importers:
         version: 3.1.1(vue@3.5.47(typescript@6.0.3))
       '@highcharts/dashboards':
         specifier: 3.6.0
-        version: 3.6.0(highcharts@12.6.2)
+        version: 3.6.0(highcharts@13.1.1)
       '@iconify-json/ep':
         specifier: ^1.2.4
         version: 1.2.4
@@ -231,11 +231,11 @@ importers:
         specifier: 11.4.1
         version: 11.4.1
       highcharts:
-        specifier: 12.6.2
-        version: 12.6.2
+        specifier: 13.1.1
+        version: 13.1.1
       highcharts-vue:
         specifier: 2.0.2
-        version: 2.0.2(highcharts@12.6.2)(vue@3.5.47(typescript@6.0.3))
+        version: 2.0.2(highcharts@13.1.1)(vue@3.5.47(typescript@6.0.3))
       nprogress:
         specifier: ^0.2.0
         version: 0.2.0
@@ -1883,8 +1883,8 @@ packages:
       highcharts: '>=5.0.0'
       vue: '>=3.0.0'
 
-  highcharts@12.6.2:
-    resolution: {integrity: sha512-I089uxv6AN2+qIQGhOSzFMjZJFnW+TAuP3WaEj1qRrH7XN3UR8wYzPsoIYX1sDTdQiHl4KJwGd+4bAwhaF1/3w==}
+  highcharts@13.1.1:
+    resolution: {integrity: sha512-k/smhxCgaqHDsuy9ZCWs8FJNTPrbzc8BmMA4M/8f9JMwv9HgmNZjulyWwZ9q9ly6AzHpskL9mhlW8vgsSqnstg==}
     peerDependencies:
       jspdf: ^4.1.0
       svg2pdf.js: ^2.7.0
@@ -3213,9 +3213,9 @@ snapshots:
       giscus: 1.6.0
       vue: 3.5.47(typescript@6.0.3)
 
-  '@highcharts/dashboards@3.6.0(highcharts@12.6.2)':
+  '@highcharts/dashboards@3.6.0(highcharts@13.1.1)':
     dependencies:
-      highcharts: 12.6.2
+      highcharts: 13.1.1
 
   '@iconify-json/ep@1.2.4':
     dependencies:
@@ -4282,12 +4282,12 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
 
-  highcharts-vue@2.0.2(highcharts@12.6.2)(vue@3.5.47(typescript@6.0.3)):
+  highcharts-vue@2.0.2(highcharts@13.1.1)(vue@3.5.47(typescript@6.0.3)):
     dependencies:
-      highcharts: 12.6.2
+      highcharts: 13.1.1
       vue: 3.5.47(typescript@6.0.3)
 
-  highcharts@12.6.2: {}
+  highcharts@13.1.1: {}
 
   hookable@5.5.3: {}
 
