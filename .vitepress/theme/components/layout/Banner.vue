@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BannerItem } from '@shared/banner'
-import { data as items } from '@data/banner.data'
+import { useSiteData } from '@theme/composables/useSiteData'
 import { useData } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -9,9 +9,10 @@ const TURN_INTERVAL_MS = 10_000
 const BANNER_HEIGHT = '50px'
 
 const { lang } = useData()
+const { data: items, raw: itemsRaw, elementId: itemsElementId } = useSiteData('banner')
 const dismissedIds = ref<Set<string>>(new Set())
 const visibleItems = computed<BannerItem[]>(() =>
-  items.filter((item) => !dismissedIds.value.has(item.id)),
+  (items.value ?? []).filter((item) => !dismissedIds.value.has(item.id)),
 )
 const showBanner = ref(true)
 const currentIndex = ref(0)
@@ -85,6 +86,14 @@ watch(showBanner, (visible) => {
   applyLayoutTopHeight(visible ? BANNER_HEIGHT : '0px')
 })
 
+// 客户端站内跳转时数据是异步 fetch 的，拿到后再显示并启动轮播
+watch(visibleItems, (items) => {
+  if (typeof window === 'undefined') return
+  showBanner.value = items.length > 0
+  if (items.length > 0) startAutoScroll()
+  else stopAutoScroll()
+})
+
 onBeforeUnmount(() => {
   stopAutoScroll()
   applyLayoutTopHeight('0px')
@@ -92,6 +101,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <div :id="itemsElementId" hidden aria-hidden="true" v-html="itemsRaw"></div>
   <div v-if="showBanner && currentItem" class="banner" :class="`banner-${currentItem.type}`">
     <div class="banner-content">
       <span v-if="currentItem.type === 'blog'">📢 社区博客有更新：</span>

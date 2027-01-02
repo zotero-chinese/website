@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import { useData } from 'vitepress'
 import { usePluginDownloads } from '@theme/composables/usePluginDownloads'
-import { data as plugins } from '@data/plugins.data'
+import { useSiteData } from '@theme/composables/useSiteData'
 import type { PluginInfo } from '@shared/plugin-types'
 import { pluginZoteroVersions } from '@shared/plugin-zotero-versions'
 import GitHubIcon from '../icons/GitHubIcon.vue'
@@ -19,9 +19,17 @@ const repoRef = computed(() => repo.value)
 const { full } = usePluginDownloads(repoRef)
 
 // 元数据优先取商店数据（构建期可得，SSR 即可渲染），其次取按需加载的完整数据
-const storePlugin = computed(() =>
-  (plugins as PluginInfo[]).find((p) => p.repo.toLowerCase() === repo.value?.toLowerCase()),
-)
+const {
+  data: storePluginData,
+  raw: storePluginRaw,
+  elementId: storePluginElementId,
+} = useSiteData('plugins', {
+  pick: (data) =>
+    (data.plugins as PluginInfo[]).find(
+      (p) => p.repo.toLowerCase() === repo.value?.toLowerCase(),
+    ) ?? null,
+})
+const storePlugin = computed(() => storePluginData.value ?? undefined)
 const pluginName = computed(() => storePlugin.value?.name ?? full.value?.name ?? repo.value ?? '')
 const stars = computed(() => storePlugin.value?.stars ?? full.value?.stars)
 const author = computed(() => storePlugin.value?.author ?? full.value?.author)
@@ -46,6 +54,7 @@ const storeUrl = computed(() => (repo.value ? `/plugins/${repo.value}` : ''))
 </script>
 
 <template>
+  <div :id="storePluginElementId" hidden aria-hidden="true" v-html="storePluginRaw"></div>
   <el-card v-if="repo" shadow="hover" class="plugin-doc-header">
     <div class="info">
       <strong>{{ pluginName }}</strong>

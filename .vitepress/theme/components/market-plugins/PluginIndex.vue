@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import type { PluginInfo } from '@shared/plugin-types'
 import { LATEST_ZOTERO_VERSION } from '@shared/plugin-constants'
-import { data as plugins } from '@data/plugins.data'
-import { data as pluginDocs } from '@data/plugin-docs.data'
+import { useSiteData } from '@theme/composables/useSiteData'
+import { getPluginDocUrl } from './plugin-docs'
 import { searchPlugins } from './plugin-search'
 import { getPluginTags } from '@theme/locales/plugin-tags'
 import MarketSearch from '@theme/components/market/MarketSearch.vue'
@@ -21,6 +20,14 @@ import PluginCard from './PluginCard.vue'
 const locale = usePluginLocale()
 const { lang } = useData()
 const router = useRouter()
+
+const {
+  data: pluginStore,
+  raw: pluginStoreRaw,
+  elementId: pluginStoreElementId,
+} = useSiteData('plugins')
+const plugins = computed(() => pluginStore.value?.plugins ?? [])
+const pluginDocs = computed(() => pluginStore.value?.docs ?? [])
 
 const allTags = computed(() => getPluginTags(lang.value))
 
@@ -60,7 +67,7 @@ const selectedTags = computed({
 
 const matchingPlugins = computed(() => {
   const langSuffix = lang.value.startsWith('en') ? '_en' : '_zh'
-  return searchPlugins(plugins, searchText.value, pluginDocs).filter(
+  return searchPlugins(plugins.value, searchText.value, pluginDocs.value).filter(
     (plugin) =>
       (!selectedAuthor.value || plugin.author.name === selectedAuthor.value) &&
       selectedTags.value.every((tag) =>
@@ -92,7 +99,7 @@ const filteredPlugins = computed(() => {
 })
 
 const authors = computed(() => {
-  return [...new Set(plugins.map((plugin) => plugin.author.name))].sort()
+  return [...new Set(plugins.value.map((plugin) => plugin.author.name))].sort()
 })
 
 // 打开 `#plugin=<repo>` 旧分享链接时自动跳转到对应插件详情页
@@ -100,7 +107,7 @@ watch(
   pluginParam,
   (repo) => {
     if (!repo || import.meta.env.SSR) return
-    const plugin = plugins.find((p) => p.repo.toLowerCase() === repo.toLowerCase())
+    const plugin = plugins.value.find((p) => p.repo.toLowerCase() === repo.toLowerCase())
     delete query.plugin
     if (plugin) {
       const prefix = lang.value.startsWith('en') ? '/en/plugins' : '/plugins'
@@ -135,6 +142,7 @@ function clearFilters() {
 </script>
 
 <template>
+  <div :id="pluginStoreElementId" hidden aria-hidden="true" v-html="pluginStoreRaw"></div>
   <MarketToolBar>
     <!-- Zotero 版本筛选 -->
     <el-select
@@ -229,6 +237,7 @@ function clearFilters() {
         :plugin="plugin"
         :show-last-updated="sortBy === 'lastUpdated'"
         :zotero-version="zotero"
+        :doc-url="getPluginDocUrl(plugin.repo, pluginDocs)"
         @filter-by-author="setAuthorFilter"
       />
     </el-col>

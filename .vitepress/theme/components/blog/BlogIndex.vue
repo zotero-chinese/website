@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { data as posts } from '@data/blog.data'
+import { useSiteData } from '@theme/composables/useSiteData'
+import { computed } from 'vue'
+
+const { data: postsData, raw: postsRaw, elementId: postsElementId } = useSiteData('blog')
+const posts = computed(() => postsData.value ?? [])
 
 function getDateTime(time: number) {
   return new Date(time).toLocaleString('zh-CN')
@@ -7,6 +11,7 @@ function getDateTime(time: number) {
 </script>
 
 <template>
+  <div :id="postsElementId" hidden aria-hidden="true" v-html="postsRaw"></div>
   <div class="blog-list-warpper vp-doc">
     <ul v-if="posts.length !== 0" class="blog-list">
       <li v-for="post of posts" :key="post.url" class="blog-entry">

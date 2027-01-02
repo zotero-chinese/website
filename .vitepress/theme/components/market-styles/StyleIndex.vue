@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Ref } from 'vue'
 
-import { data as styles } from '@data/styles.data'
+import { useSiteData } from '@theme/composables/useSiteData'
 import { getStyleFieldOptions } from '@shared/style-fields'
 
 import MarketSearch from '@theme/components/market/MarketSearch.vue'
@@ -14,16 +14,21 @@ import { STYLE_FORMAT_OPTIONS } from './style-format'
 import StyleCardWithPop from './StyleCardWithPop.vue'
 import StyleCardWithPreview from './StyleCardWithPreview.vue'
 
-const allTags = [...new Set(styles.flatMap((style) => style.tags ?? []))]
-  .sort((a, b) => a.localeCompare(b, 'zh'))
-  .map((v) => {
-    return {
-      label: v,
-      value: v,
-    }
-  })
+const { data: stylesData, raw: stylesRaw, elementId: stylesElementId } = useSiteData('styles')
+const styles = computed(() => stylesData.value ?? [])
 
-const allFields = getStyleFieldOptions(styles.flatMap((style) => style.field))
+const allTags = computed(() =>
+  [...new Set(styles.value.flatMap((style) => style.tags ?? []))]
+    .sort((a, b) => a.localeCompare(b, 'zh'))
+    .map((v) => {
+      return {
+        label: v,
+        value: v,
+      }
+    }),
+)
+
+const allFields = computed(() => getStyleFieldOptions(styles.value.flatMap((style) => style.field)))
 
 const query = useUrlSearchParams('hash-params', { removeFalsyValues: true })
 const format = toRef(query, 'format', '') as Ref<string>
@@ -41,7 +46,7 @@ syncRef(_selectedTags, selectedTags, {
 })
 
 const filtered = computed(() => {
-  let filtered = styles
+  let filtered = styles.value
   // 搜索
   if (searchText.value !== '') {
     const searchTextLower = searchText.value.toLowerCase()
@@ -91,6 +96,7 @@ const filtered = computed(() => {
 </script>
 
 <template>
+  <div :id="stylesElementId" hidden aria-hidden="true" v-html="stylesRaw"></div>
   <MarketToolBar>
     <!-- 引文格式 -->
     <el-select v-model="format" placeholder="引文格式" size="large">

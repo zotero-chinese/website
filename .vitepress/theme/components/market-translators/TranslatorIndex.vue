@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Ref } from 'vue'
 
-import { data } from '@data/translators.data'
+import { useSiteData } from '@theme/composables/useSiteData'
 import MarketSearch from '@theme/components/market/MarketSearch.vue'
 import MarketTagsFilter from '@theme/components/market/MarketTagsFilter.vue'
 
@@ -12,16 +12,24 @@ import { computed, ref, toRef } from 'vue'
 import { itemTypeLabel, compareItemTypeLabels } from '@shared/zotero-labels'
 import TranslatorCard from './TranslatorCard.vue'
 
-const translatorTypes = data.allItemTypes
-  .map((v) => {
-    return {
-      label: itemTypeLabel(v),
-      value: v,
-    }
-  })
-  .sort((a, b) => {
-    return compareItemTypeLabels(a.label, b.label)
-  })
+const {
+  data: translatorData,
+  raw: translatorDataRaw,
+  elementId: translatorDataElementId,
+} = useSiteData('translators')
+
+const translatorTypes = computed(() =>
+  (translatorData.value?.allItemTypes ?? [])
+    .map((v) => {
+      return {
+        label: itemTypeLabel(v),
+        value: v,
+      }
+    })
+    .sort((a, b) => {
+      return compareItemTypeLabels(a.label, b.label)
+    }),
+)
 
 const query = useUrlSearchParams('hash-params', { removeFalsyValues: true })
 const searchText = toRef(query, 'search', '') as Ref<string>
@@ -34,9 +42,9 @@ syncRef(_selectedTags, selectedTags, {
   },
 })
 
-const translators = data.translators
+const translators = computed(() => translatorData.value?.translators ?? [])
 const filtered = computed(() => {
-  let filtered = translators
+  let filtered = translators.value
 
   if (searchText.value !== '') {
     const searchTextLower = searchText.value.toLowerCase()
@@ -59,6 +67,7 @@ const filtered = computed(() => {
 </script>
 
 <template>
+  <div :id="translatorDataElementId" hidden aria-hidden="true" v-html="translatorDataRaw"></div>
   <MarketToolBar>
     <!-- 搜索 -->
     <MarketSearch v-model="searchText" placeholder="搜索转换器名称或匹配网址..." />

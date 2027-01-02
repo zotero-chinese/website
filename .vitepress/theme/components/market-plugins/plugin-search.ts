@@ -1,5 +1,5 @@
 import type { PluginInfo } from '@shared/plugin-types'
-import type { PluginDoc } from './plugin-docs'
+import type { PluginDoc } from '@shared/site-data'
 
 /** Search source metadata and existing Chinese documentation without a second alias catalog. */
 export function searchPlugins(

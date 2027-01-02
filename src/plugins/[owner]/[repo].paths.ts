@@ -1,4 +1,5 @@
 // paths 文件由 Vite 的 config loader 单独打包，不走站点的别名，故用相对路径
+import { loadPluginDocs } from '../../../.vitepress/data/plugin-doc-source.ts'
 import { readRawPlugins, transformPlugins } from '../../../.vitepress/data/plugin-source.ts'
 import type { PluginFullInfo } from '../../../.vitepress/shared/plugin-types.ts'
 
@@ -7,6 +8,7 @@ interface PluginDetailPathParams {
   owner: string
   repo: string
   plugin: PluginFullInfo
+  docUrl?: string
   related: Array<{
     repo: string
     name: string
@@ -19,6 +21,7 @@ interface PluginDetailPathParams {
 
 function buildPluginDetailPaths(): Array<{ params: PluginDetailPathParams }> {
   const plugins = transformPlugins(readRawPlugins()).filter((p) => p.repo.includes('/'))
+  const docs = loadPluginDocs()
 
   return plugins.map((plugin) => {
     const [owner, repo] = plugin.repo.split('/')
@@ -46,7 +49,8 @@ function buildPluginDetailPaths(): Array<{ params: PluginDetailPathParams }> {
         stars: other.stars,
       }))
 
-    return { params: { owner, repo, plugin, related } }
+    const docUrl = docs.find((doc) => doc.repo === plugin.repo.toLowerCase())?.url
+    return { params: { owner, repo, plugin, docUrl, related } }
   })
 }
 

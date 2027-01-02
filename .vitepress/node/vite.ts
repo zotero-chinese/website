@@ -13,6 +13,8 @@ import { AbsoluteSiteLinks } from './markdown/absolute-site-links.ts'
 import { CommunityAssets } from './vite/community-assets.ts'
 import { PluginDataAssets } from './vite/plugin-data-assets.ts'
 import { PluginDocMarkdownTransform } from './vite/plugin-doc-md-transform.ts'
+import { SearchIndexData } from './vite/search-index-data.ts'
+import { SiteData } from './vite/site-data.ts'
 import { CslAssets } from './vite/style-csl-assets.ts'
 import { StyleDataAssets } from './vite/style-data-assets.ts'
 import { StyleMarkdownTransform } from './vite/style-md-transform.ts'
@@ -65,6 +67,12 @@ export default defineConfig({
     // 生成 public/{styles,plugin}-data/ 下按需 fetch 的 JSON
     StyleDataAssets(),
     PluginDataAssets(),
+
+    // 生成 public/site-data/ 下的稳定 JSON，并通过 virtual:site-data 提供 SSR 数据
+    SiteData(),
+
+    // 本地搜索索引改为运行时读取稳定 JSON，避免内容更新改变 JS chunk hash
+    SearchIndexData(),
 
     // 生成 llms.txt / llms-full.txt，跳过纯数据页
     llmstxt({
