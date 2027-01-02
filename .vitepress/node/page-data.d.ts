@@ -12,3 +12,10 @@ declare module 'vitepress' {
     rawTitle: string
   }
 }
+
+declare module 'virtual:site-data' {
+  import type { SiteData } from '../shared/site-data.ts'
+
+  /** SSR 构建中为完整站点数据；客户端构建中为 undefined，由页面按需 fetch */
+  export const serverData: SiteData | undefined
+}

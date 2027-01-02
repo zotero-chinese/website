@@ -22,7 +22,7 @@ export interface FeedItem {
   date: Date
 }
 
-/** 解析博客 frontmatter 的 `date`，统一按东八区零点解释（与 `blog.data.ts` 一致） */
+/** 解析博客 frontmatter 的 `date`，统一按东八区零点解释（与 `blog-source.ts` 一致） */
 function parseBlogDate(raw: unknown): Date | undefined {
   if (raw instanceof Date) return Number.isNaN(raw.getTime()) ? undefined : raw
   if (typeof raw === 'number') {

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { PluginInfo } from '@shared/plugin-types'
 import type { PluginTag } from '@theme/locales/plugin-tags'
-import { getPluginDocUrl } from './plugin-docs'
 import { getPluginTags } from '@theme/locales/plugin-tags'
 import { usePluginLocale } from '@theme/composables/usePluginLocale'
 import { useTimeAgoIntl } from '@vueuse/core'
@@ -19,6 +18,8 @@ const props = defineProps<{
   showLastUpdated?: boolean
   /** 列表页当前筛选的 Zotero 版本（透传到详情页自动选中） */
   zoteroVersion?: string
+  /** 插件介绍文档地址（由父级从稳定数据中匹配后传入） */
+  docUrl?: string
 }>()
 
 const emits = defineEmits(['filterByAuthor'])
@@ -75,7 +76,7 @@ async function copyLink() {
 }
 
 // 插件介绍文档入口（有对应文档时显示，zh/en 列表通用，文档为中文）
-const docUrl = computed(() => getPluginDocUrl(props.plugin.repo))
+const docUrl = computed(() => props.docUrl)
 </script>
 
 <template>

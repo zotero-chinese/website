@@ -4,7 +4,6 @@ import type { PluginFullInfo } from '@shared/plugin-types'
 import type { PluginTag } from '@theme/locales/plugin-tags'
 import { useData } from 'vitepress'
 import { computed, ref, watch } from 'vue'
-import { getPluginDocUrl } from './plugin-docs'
 import VPTitle from '../ui/VPTitle.vue'
 import { getPluginTags } from '@theme/locales/plugin-tags'
 import { pluginZoteroVersions } from '@shared/plugin-zotero-versions'
@@ -52,7 +51,7 @@ const showOriginalDescription = computed(
     plugin.value?.summaryZh !== plugin.value?.description,
 )
 
-const docUrl = computed(() => (plugin.value ? getPluginDocUrl(plugin.value.repo) : undefined))
+const docUrl = computed(() => params.value?.docUrl as string | undefined)
 const homepageUrl = computed(() => (plugin.value ? `https://github.com/${plugin.value.repo}` : ''))
 const releasesUrl = computed(() =>
   plugin.value ? `https://github.com/${plugin.value.repo}/releases` : '',

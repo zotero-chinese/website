@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Board } from '@highcharts/dashboards'
-// @ts-expect-error data 是 vitepress 的隐式导出
-import { data as chartsData } from '@data/charts.data'
+import { loadSiteData } from '@theme/composables/useSiteData'
 
 import Dashboards from '@highcharts/dashboards'
 import DataGrid from '@highcharts/dashboards/datagrid'
@@ -36,10 +35,11 @@ onMounted(() => {
     if (pos < 2.5 / 2.75) return 7.5625 * (pos -= 2.25 / 2.75) * pos + 0.9375
     return 7.5625 * (pos -= 2.625 / 2.75) * pos + 0.984375
   }
-  loadChartsJson()
+  void loadChartsJson().catch((error) => console.error(error))
 })
 
-function loadChartsJson() {
+async function loadChartsJson() {
+  const chartsData = await loadSiteData('charts')
   for (const com of chartsData.components) {
     if (com.chartOptions?.exporting) {
       ;(com.chartOptions.exporting.menuItemDefinitions.invertSelection as any).onclick = function (

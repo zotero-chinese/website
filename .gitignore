@@ -28,6 +28,9 @@ dist
 **/public/styles-data/
 **/public/plugin-data/
 
+# SiteData 插件生成的稳定 JSON
+**/public/site-data/
+
 # Local Netlify folder
 .netlify
 
